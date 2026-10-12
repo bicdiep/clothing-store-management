@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- Cat Mascot: cute face with pointy ears, whiskers, cute eyes -->
+  <!-- Ears -->
+  <polygon points="4,11 6,3 11,8" fill="#FF69B4" />
+  <polygon points="5.5,9.5 7,5 10,8" fill="#FFB6C1" />
+  <polygon points="20,11 18,3 13,8" fill="#FF69B4" />
+  <polygon points="18.5,9.5 17,5 14,8" fill="#FFB6C1" />
+  <!-- Head -->
+  <ellipse cx="12" cy="14" rx="9" ry="7.5" fill="#FF69B4" />
+  <ellipse cx="12" cy="14.5" rx="7.8" ry="6.2" fill="#FFFFFF" />
+  <!-- Eyes -->
+  <ellipse cx="9" cy="13.5" rx="1.2" ry="1.5" fill="#2D2D2D" />
+  <circle cx="8.5" cy="13" r="0.4" fill="#FFFFFF" />
+  <ellipse cx="15" cy="13.5" rx="1.2" ry="1.5" fill="#2D2D2D" />
+  <circle cx="14.5" cy="13" r="0.4" fill="#FFFFFF" />
+  <!-- Cheeks blush -->
+  <ellipse cx="7" cy="15.5" rx="1.2" ry="0.7" fill="#FF85A2" opacity="0.7" />
+  <ellipse cx="17" cy="15.5" rx="1.2" ry="0.7" fill="#FF85A2" opacity="0.7" />
+  <!-- Nose and mouth -->
+  <polygon points="12,15 11.3,14.3 12.7,14.3" fill="#FF69B4" />
+  <path d="M 10.8 15.6 Q 12 16.5 12 15.2 Q 12 16.5 13.2 15.6" stroke="#2D2D2D" stroke-width="0.8" fill="none" stroke-linecap="round" />
+  <!-- Whiskers -->
+  <line x1="4.5" y1="13.5" x2="7.5" y2="14" stroke="#FF85A2" stroke-width="0.7" stroke-linecap="round" />
+  <line x1="4.5" y1="15.5" x2="7.5" y2="15" stroke="#FF85A2" stroke-width="0.7" stroke-linecap="round" />
+  <line x1="19.5" y1="13.5" x2="16.5" y2="14" stroke="#FF85A2" stroke-width="0.7" stroke-linecap="round" />
+  <line x1="19.5" y1="15.5" x2="16.5" y2="15" stroke="#FF85A2" stroke-width="0.7" stroke-linecap="round" />
+</svg>

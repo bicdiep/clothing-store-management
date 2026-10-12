@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page x:Class="catstume.Shared.DiscountPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" Background="Transparent">
+    <Grid Padding="32">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
+            <FontIcon Glyph="&#xE8EC;" FontSize="48" Foreground="{StaticResource PrimaryPinkLightBrush}" HorizontalAlignment="Center"/>
+            <TextBlock Text="Ưu đãi dành cho bạn" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+            <TextBlock Text="Trang này đang được phát triển ✨" FontSize="14" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+            <Border Background="{StaticResource BackgroundPinkBrush}" CornerRadius="{StaticResource LargeRadius}" Padding="24,16" HorizontalAlignment="Center">
+                <TextBlock Text="🎁 Nhiều ưu đãi hấp dẫn sắp được cập nhật~" FontSize="13" Foreground="{StaticResource PrimaryPinkBrush}"/>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Page>

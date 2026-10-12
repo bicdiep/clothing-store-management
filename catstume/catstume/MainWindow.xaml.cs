@@ -1,50 +1,94 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
-using catstume.Core; // Đã thêm thư viện Core của project bạn
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+using Microsoft.UI;
+using WinRT.Interop;
 
 namespace catstume
 {
     /// <summary>
-    /// An empty window that can be used on its own or navigated to within a Frame.
+    /// MainWindow - Cửa sổ chính của ứng dụng Catstume.
+    /// Quản lý navigation sidebar và frame content.
     /// </summary>
     public sealed partial class MainWindow : Window
     {
+        private Button? _activeNavButton;
+        private readonly List<Button> _navButtons = new();
+
         public MainWindow()
         {
             InitializeComponent();
-            RootGrid.Loaded += RootGrid_Loaded; // Đã thêm gọi hàm kiểm tra lúc mở app
+
+            // Set minimum window size
+            var hWnd = WindowNative.GetWindowHandle(this);
+            var windowId = Win32Interop.GetWindowIdFromWindow(hWnd);
+            var appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
+            if (appWindow != null)
+            {
+                appWindow.Resize(new Windows.Graphics.SizeInt32(1400, 900));
+                appWindow.Title = "Catstume - Cửa hàng thời trang";
+            }
+
+            // Initialize nav buttons list for state management
+            RootGrid.Loaded += RootGrid_Loaded;
         }
 
-        // Đã thêm hàm xử lý hiển thị lỗi kết nối database
-        private async void RootGrid_Loaded(object sender, RoutedEventArgs e)
+        private void RootGrid_Loaded(object sender, RoutedEventArgs e)
         {
-            RootGrid.Loaded -= RootGrid_Loaded;   // chỉ kiểm tra một lần
-            var (ok, message) = await Database.TestConnectionAsync();
-            if (!ok)
+            RootGrid.Loaded -= RootGrid_Loaded;
+
+            // Collect nav buttons
+            _navButtons.AddRange(new[] { NavHome, NavCategory, NavDiscount, NavOrder, NavFavorite });
+            _activeNavButton = NavHome;
+
+            // Navigate to HomePage
+            ContentFrame.Navigate(typeof(Shared.HomePage));
+        }
+
+        private void NavButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button clickedButton) return;
+
+            // Update active states
+            SetActiveNavButton(clickedButton);
+
+            // Navigate based on tag
+            var tag = clickedButton.Tag?.ToString();
+            switch (tag)
             {
-                var dialog = new ContentDialog
+                case "Home":
+                    ContentFrame.Navigate(typeof(Shared.HomePage));
+                    break;
+                case "Category":
+                    ContentFrame.Navigate(typeof(Shared.CategoryPage));
+                    break;
+                case "Discount":
+                    ContentFrame.Navigate(typeof(Shared.DiscountPage));
+                    break;
+                case "Order":
+                    ContentFrame.Navigate(typeof(Shared.OrderPage));
+                    break;
+                case "Favorite":
+                    ContentFrame.Navigate(typeof(Shared.FavoritePage));
+                    break;
+            }
+        }
+
+        private void SetActiveNavButton(Button activeButton)
+        {
+            foreach (var btn in _navButtons)
+            {
+                if (btn == activeButton)
                 {
-                    Title = "Không kết nối được cơ sở dữ liệu",
-                    Content = message,
-                    CloseButtonText = "Đóng",
-                    XamlRoot = RootGrid.XamlRoot
-                };
-                await dialog.ShowAsync();
+                    btn.Style = (Style)Application.Current.Resources["CatstumeNavButtonActive"];
+                    _activeNavButton = btn;
+                }
+                else
+                {
+                    btn.Style = (Style)Application.Current.Resources["CatstumeNavButton"];
+                }
             }
         }
     }

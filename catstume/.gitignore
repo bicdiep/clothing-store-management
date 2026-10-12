@@ -482,3 +482,9 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+# ----- Thông tin cấu hình cá nhân, không được commit -----
+
+.env.*
+!.env.example
+appsettings.local.json
+*.local.json 

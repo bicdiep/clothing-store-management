@@ -24,26 +24,27 @@ Tài liệu này áp dụng cho cả 4 thành viên. Mục tiêu: code không đ
 
 ## 3. Quy ước commit
 
-Message viết **bằng tiếng Anh**, bắt đầu bằng **động từ nguyên mẫu**, ngắn gọn, nói rõ thay đổi gì.
+Message viết **bằng tiếng Anh**, tuân theo chuẩn **Conventional Commits** (có tiền tố phân loại), theo sau là **động từ nguyên mẫu**, ngắn gọn, nói rõ thay đổi gì.
 
-Ví dụ tốt:
+**Cú pháp:** `loại_commit: Mô tả thay đổi` (có thể thêm mã Issue nếu cần, ví dụ: `[T3] feat: ...`)
 
+**Các tiền tố (type) bắt buộc:**
+- `feat:` Thêm một tính năng mới cho ứng dụng.
+- `fix:` Sửa lỗi (bug).
+- `chore:` Cập nhật cấu hình, build process, thư viện, hoặc các việc lặt vặt không tác động đến mã nguồn chính.
+- `docs:` Chỉ cập nhật tài liệu (README, comment...).
+- `refactor:` Viết lại code nhưng không thêm tính năng mới cũng không sửa lỗi (thường để code sạch và tối ưu hơn).
+- `style:` Thay đổi định dạng code (khoảng trắng, dấu phẩy, format code...) không ảnh hưởng đến logic.
+
+**Ví dụ tốt:**
+
+```text
+feat: create database schema
+feat: implement product list and add form
+fix: correct order total calculation
+docs: update README with setup guide
+chore: add .env.example and ignore local config
 ```
-Create database schema
-Implement product list and add form
-Add customer search by phone number
-Fix order total calculation
-Update README with setup guide
-```
-
-Tránh: `update`, `fix`, `abc`, `final`, `done`, `test123`.
-
-Quy tắc:
-
-- Mỗi commit làm **một việc** (ví dụ: một chức năng nhỏ, một lần sửa lỗi).
-- Commit **ít nhất một lần mỗi ngày làm việc**.
-- Trước khi commit, chạy `git status` và kiểm tra không có file `.env`, mật khẩu, file tạm trong danh sách.
-
 ## 4. Quy trình Pull Request
 
 1. **Lấy `main` mới nhất:**

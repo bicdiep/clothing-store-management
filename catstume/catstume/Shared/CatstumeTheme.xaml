@@ -3,155 +3,112 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- ============================================ -->
-    <!-- CATSTUME THEME - Pink-Red / Strawberry & Peach -->
-    <!-- Sang trọng, tươi sáng, sắc nét, không sến sẩm -->
-    <!-- ============================================ -->
+    <!-- ======================================================== -->
+    <!-- CATSTUME THEME - LUXURY GLASSMORPHISM & RED-PINK GRADIENT -->
+    <!-- Hiện đại, sang chảnh, hiệu ứng kính mờ (Glassmorphism)    -->
+    <!-- ======================================================== -->
 
-    <!-- ========== COLORS ========== -->
-    <!-- Tông chủ đạo: Hồng dâu ngả đỏ (Strawberry Pink-Red) -->
-    <Color x:Key="PrimaryBrandColor">#F43F5E</Color>         <!-- Rose/Crimson đỏ hồng sắc nét -->
-    <Color x:Key="PrimaryBrandDarkColor">#E11D48</Color>     <!-- Đỏ hồng đậm -->
-    <Color x:Key="PrimaryBrandLightColor">#FDA4AF</Color>    <!-- Hồng dâu phấn nhẹ -->
-    <Color x:Key="PrimaryBrandSoftColor">#FFF1F2</Color>     <!-- Nền hồng phấn dịu nhẹ -->
-    <Color x:Key="PrimaryBrandGradientEnd">#FB7185</Color>
-
-    <!-- Màu phụ trợ (Pastel tươi hiện đại) -->
-    <Color x:Key="SkyBlueColor">#38BDF8</Color>
-    <Color x:Key="SkyLightColor">#E0F2FE</Color>
-    <Color x:Key="MintGreenColor">#10B981</Color>
-    <Color x:Key="MintLightColor">#ECFDF5</Color>
-    <Color x:Key="SunsetYellowColor">#F59E0B</Color>
-    <Color x:Key="SunsetLightColor">#FEF3C7</Color>
-    <Color x:Key="LavenderPurpleColor">#8B5CF6</Color>
-    <Color x:Key="LavenderLightColor">#F5F3FF</Color>
-
-    <!-- Nền và Card -->
-    <Color x:Key="WindowBgColor">#FDFCFD</Color>
-    <Color x:Key="CardBgColor">#FFFFFF</Color>
-    <Color x:Key="SidebarBgColor">#FAFAFB</Color>
-    <Color x:Key="BorderSubtleColor">#F1F1F4</Color>
-    <Color x:Key="BorderPinkColor">#FFE4E6</Color>
-
-    <!-- Chữ (Typography) -->
-    <Color x:Key="TextMainColor">#1E293B</Color>            <!-- Slate-800 sang trọng, rõ nét -->
-    <Color x:Key="TextSubColor">#64748B</Color>             <!-- Slate-500 -->
-    <Color x:Key="TextMutedColor">#94A3B8</Color>           <!-- Slate-400 -->
-
-    <!-- ========== BRUSHES ========== -->
-    <SolidColorBrush x:Key="PrimaryBrandBrush" Color="{StaticResource PrimaryBrandColor}" />
-    <SolidColorBrush x:Key="PrimaryBrandDarkBrush" Color="{StaticResource PrimaryBrandDarkColor}" />
-    <SolidColorBrush x:Key="PrimaryBrandLightBrush" Color="{StaticResource PrimaryBrandLightColor}" />
-    <SolidColorBrush x:Key="PrimaryBrandSoftBrush" Color="{StaticResource PrimaryBrandSoftColor}" />
+    <!-- ========== BASE COLORS ========== -->
+    <Color x:Key="RedCrimsonColor">#E11D48</Color>           <!-- Đỏ hoa hồng nhung -->
+    <Color x:Key="RedRoseColor">#F43F5E</Color>              <!-- Đỏ hồng dâu tây -->
+    <Color x:Key="PinkFlamingoColor">#FB7185</Color>         <!-- Hồng phấn tươi -->
+    <Color x:Key="PinkBlushLightColor">#FFE4E6</Color>       <!-- Hồng phấn trong mờ -->
     
-    <SolidColorBrush x:Key="SkyBlueBrush" Color="{StaticResource SkyBlueColor}" />
-    <SolidColorBrush x:Key="SkyLightBrush" Color="{StaticResource SkyLightColor}" />
-    <SolidColorBrush x:Key="MintGreenBrush" Color="{StaticResource MintGreenColor}" />
-    <SolidColorBrush x:Key="SunsetYellowBrush" Color="{StaticResource SunsetYellowColor}" />
-    <SolidColorBrush x:Key="LavenderPurpleBrush" Color="{StaticResource LavenderPurpleColor}" />
+    <!-- Text Colors -->
+    <Color x:Key="TextHeaderColor">#0F172A</Color>           <!-- Đen than sắc nét -->
+    <Color x:Key="TextBodyColor">#334155</Color>             <!-- Xám Slate cao cấp -->
+    <Color x:Key="TextMutedColor">#94A3B8</Color>
 
-    <SolidColorBrush x:Key="CardBgBrush" Color="{StaticResource CardBgColor}" />
-    <SolidColorBrush x:Key="SidebarBgBrush" Color="{StaticResource SidebarBgColor}" />
-    <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
-    <SolidColorBrush x:Key="BorderPinkBrush" Color="{StaticResource BorderPinkColor}" />
+    <!-- Glass Borders & Highlights -->
+    <Color x:Key="GlassBorderColor">#60FFFFFF</Color>        <!-- Viền kính sáng bóng -->
+    <Color x:Key="GlassBorderDarkColor">#20E11D48</Color>
 
-    <SolidColorBrush x:Key="TextMainBrush" Color="{StaticResource TextMainColor}" />
-    <SolidColorBrush x:Key="TextSubBrush" Color="{StaticResource TextSubColor}" />
+    <!-- ========== SOLID BRUSHES ========== -->
+    <SolidColorBrush x:Key="TextHeaderBrush" Color="{StaticResource TextHeaderColor}" />
+    <SolidColorBrush x:Key="TextBodyBrush" Color="{StaticResource TextBodyColor}" />
     <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+    <SolidColorBrush x:Key="RedRoseBrush" Color="{StaticResource RedRoseColor}" />
+    <SolidColorBrush x:Key="RedCrimsonBrush" Color="{StaticResource RedCrimsonColor}" />
 
-    <!-- ========== GRADIENT BRUSHES ========== -->
-    <!-- Banner: Bầu trời xanh mây trắng chuyển dần sang hồng cam hoàng hôn lung linh -->
-    <LinearGradientBrush x:Key="SkyBannerGradientBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#7DD3FC" Offset="0.0" />   <!-- Xanh da trời tươi sáng -->
-        <GradientStop Color="#BAE6FD" Offset="0.3" />
-        <GradientStop Color="#FED7AA" Offset="0.75" />  <!-- Cam đào dịu -->
-        <GradientStop Color="#FECDD3" Offset="1.0" />   <!-- Hồng phấn -->
+    <!-- ========== GRADIENT BRUSHES: ĐỎ GRADIENT HỒNG (LUXURY) ========== -->
+    
+    <!-- 1. Gradient chủ đạo: Đỏ Ruby -> Hồng Cam Đào (Rực rỡ, quyền lực, trendy) -->
+    <LinearGradientBrush x:Key="LuxuryRedPinkGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#BE123C" Offset="0.0" />   <!-- Đỏ thẫm sang trọng -->
+        <GradientStop Color="#E11D48" Offset="0.35" />  <!-- Đỏ hồng nồng nàn -->
+        <GradientStop Color="#F43F5E" Offset="0.75" />  <!-- Đỏ hồng dâu -->
+        <GradientStop Color="#FB7185" Offset="1.0" />   <!-- Hồng flamingo sáng -->
     </LinearGradientBrush>
 
-    <!-- Nền App nhẹ nhàng, hiện đại -->
-    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FFFBFD" Offset="0.0" />
-        <GradientStop Color="#F8FAFC" Offset="0.6" />
-        <GradientStop Color="#F0F9FF" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <!-- Nút chính Brand (Hồng ngả đỏ quyến rũ) -->
-    <LinearGradientBrush x:Key="BrandButtonBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#F43F5E" Offset="0.0" />
-        <GradientStop Color="#FB7185" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <!-- Trụ cột kim loại / Biển hiệu 3D -->
-    <LinearGradientBrush x:Key="PoleMetalBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#CBD5E1" Offset="0.0" />
-        <GradientStop Color="#F8FAFC" Offset="0.5" />
-        <GradientStop Color="#94A3B8" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="SignboardJacketBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#F43F5E" Offset="0.0" />
-        <GradientStop Color="#E11D48" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="SignboardTshirtBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#0284C7" Offset="0.0" />
-        <GradientStop Color="#38BDF8" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="SignboardSkirtBrush" StartPoint="0,0" EndPoint="1,1">
+    <!-- 2. Gradient Nút bấm nổi bật (Button CTA) -->
+    <LinearGradientBrush x:Key="ButtonGlowGradientBrush" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#E11D48" Offset="0.0" />
-        <GradientStop Color="#F43F5E" Offset="1.0" />
+        <GradientStop Color="#F43F5E" Offset="0.5" />
+        <GradientStop Color="#FDA4AF" Offset="1.0" />
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="SignboardPantsBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#7C3AED" Offset="0.0" />
-        <GradientStop Color="#A855F7" Offset="1.0" />
+    <!-- 3. Gradient Kính viền Glow (Glass Rim) -->
+    <LinearGradientBrush x:Key="GlassRimGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#B0FFFFFF" Offset="0.0" />
+        <GradientStop Color="#30FFFFFF" Offset="0.5" />
+        <GradientStop Color="#40F43F5E" Offset="1.0" />
     </LinearGradientBrush>
 
-    <!-- ========== CORNER RADIUS ========== -->
-    <CornerRadius x:Key="RadiusSmall">6</CornerRadius>
-    <CornerRadius x:Key="RadiusMedium">12</CornerRadius>
-    <CornerRadius x:Key="RadiusLarge">18</CornerRadius>
-    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+    <!-- 4. Gradient Thẻ Kính (Glassmorphism Card Surface) -->
+    <LinearGradientBrush x:Key="GlassSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EEFFFFFF" Offset="0.0" />
+        <GradientStop Color="#D6FFFFFF" Offset="1.0" />
+    </LinearGradientBrush>
 
-    <!-- ========== STYLES ========== -->
-    <Style x:Key="NavButtonStyle" TargetType="Button">
+    <!-- 5. Gradient Nền App tổng thể (Aura phát sáng nhẹ) -->
+    <LinearGradientBrush x:Key="AppAuraBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFF5F7" Offset="0.0" />
+        <GradientStop Color="#F8FAFC" Offset="0.4" />
+        <GradientStop Color="#EFF6FF" Offset="0.8" />
+        <GradientStop Color="#FFF1F2" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- 6. Hero Banner Sky Gradient (Trời xanh hòa hoàng hôn hồng ngọc) -->
+    <LinearGradientBrush x:Key="HeroSkyLuxuryBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0284C7" Offset="0.0" />   <!-- Xanh thẳm thiên thanh -->
+        <GradientStop Color="#38BDF8" Offset="0.3" />   <!-- Xanh da trời mướt -->
+        <GradientStop Color="#BAE6FD" Offset="0.6" />
+        <GradientStop Color="#FED7AA" Offset="0.85" />  <!-- Cam ánh kim hoàng hôn -->
+        <GradientStop Color="#FDA4AF" Offset="1.0" />   <!-- Hồng dâu cuối chiều -->
+    </LinearGradientBrush>
+
+    <!-- ========== GLASS BOARD SHADOW EFFECT (Mô phỏng bằng nhiều lớp Glow) ========== -->
+    <SolidColorBrush x:Key="GlassShadowBrush" Color="#18E11D48" />
+    <SolidColorBrush x:Key="GlassSubtleShadowBrush" Color="#0D0F172A" />
+
+    <!-- ========== STYLES CHO NÚT BẤM VÀ CÁC THÀNH PHẦN ========== -->
+    
+    <!-- Nav Button Bình thường -->
+    <Style x:Key="GlassNavBtnStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource TextSubBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextBodyBrush}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Height" Value="46" />
+        <Setter Property="Height" Value="48" />
         <Setter Property="Padding" Value="14,10" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="CornerRadius" Value="14" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="BorderThickness" Value="0" />
     </Style>
 
-    <Style x:Key="NavButtonActiveStyle" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource PrimaryBrandSoftBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource PrimaryBrandColor}" />
+    <!-- Nav Button Active: Phong cách Đỏ Gradient Hồng có viền phát sáng -->
+    <Style x:Key="GlassNavBtnActiveStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource LuxuryRedPinkGradientBrush}" />
+        <Setter Property="Foreground" Value="White" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Height" Value="46" />
-        <Setter Property="Padding" Value="14,10" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderPinkBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-    </Style>
-
-    <Style x:Key="RightMenuBtnStyle" TargetType="Button">
-        <Setter Property="Background" Value="White" />
-        <Setter Property="Foreground" Value="{StaticResource TextMainBrush}" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Height" Value="48" />
-        <Setter Property="Padding" Value="14,0" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="BorderThickness" Value="0" />
     </Style>
 
 </ResourceDictionary>

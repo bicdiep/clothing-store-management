@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -19,32 +20,46 @@ namespace catstume
 
         public MainWindow()
         {
-            InitializeComponent();
-
-            // Set minimum window size
-            var hWnd = WindowNative.GetWindowHandle(this);
-            var windowId = Win32Interop.GetWindowIdFromWindow(hWnd);
-            var appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
-            if (appWindow != null)
+            try
             {
-                appWindow.Resize(new Windows.Graphics.SizeInt32(1400, 900));
-                appWindow.Title = "Catstume - Cửa hàng thời trang";
-            }
+                InitializeComponent();
 
-            // Initialize nav buttons list for state management
-            RootGrid.Loaded += RootGrid_Loaded;
+                // Set minimum window size
+                var hWnd = WindowNative.GetWindowHandle(this);
+                var windowId = Win32Interop.GetWindowIdFromWindow(hWnd);
+                var appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
+                if (appWindow != null)
+                {
+                    appWindow.Resize(new Windows.Graphics.SizeInt32(1400, 900));
+                    appWindow.Title = "Catstume - Luxury Fashion Store";
+                }
+
+                // Initialize nav buttons list for state management
+                RootGrid.Loaded += RootGrid_Loaded;
+            }
+            catch (Exception ex)
+            {
+                File.WriteAllText("mainwindow_init_error.txt", ex.ToString());
+            }
         }
 
         private void RootGrid_Loaded(object sender, RoutedEventArgs e)
         {
             RootGrid.Loaded -= RootGrid_Loaded;
 
-            // Collect nav buttons
-            _navButtons.AddRange(new[] { NavHome, NavCategory, NavDiscount, NavOrder, NavFavorite });
-            _activeNavButton = NavHome;
+            try
+            {
+                // Collect nav buttons
+                _navButtons.AddRange(new[] { NavHome, NavCategory, NavDiscount, NavOrder, NavFavorite });
+                _activeNavButton = NavHome;
 
-            // Navigate to HomePage
-            ContentFrame.Navigate(typeof(Shared.HomePage));
+                // Navigate to HomePage
+                ContentFrame.Navigate(typeof(Shared.HomePage));
+            }
+            catch (Exception ex)
+            {
+                File.WriteAllText("navigation_error.txt", ex.ToString());
+            }
         }
 
         private void NavButton_Click(object sender, RoutedEventArgs e)

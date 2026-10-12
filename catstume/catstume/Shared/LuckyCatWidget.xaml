@@ -92,7 +92,7 @@
                     <TextBlock x:Name="SpeechText"
                                Text="Cùng mình khám phá những item xinh xắn nhất hôm nay nhé! (Chạm vào mình nha~)"
                                FontSize="11.5"
-                               Foreground="{StaticResource TextMainBrush}"
+                               Foreground="{StaticResource TextHeaderBrush}"
                                TextWrapping="Wrap"
                                LineHeight="16"/>
                 </Border>

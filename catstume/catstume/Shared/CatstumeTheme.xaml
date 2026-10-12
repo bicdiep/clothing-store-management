@@ -36,6 +36,7 @@
 
     <!-- ========== SOLID BRUSHES ========== -->
     <SolidColorBrush x:Key="TextHeaderBrush" Color="{StaticResource TextHeaderColor}" />
+    <SolidColorBrush x:Key="TextMainBrush" Color="{StaticResource TextHeaderColor}" />
     <SolidColorBrush x:Key="TextBodyBrush" Color="{StaticResource TextBodyColor}" />
     <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
     <SolidColorBrush x:Key="RedRoseBrush" Color="{StaticResource RedRoseColor}" />

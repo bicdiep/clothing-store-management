@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "catstume (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "catstume (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

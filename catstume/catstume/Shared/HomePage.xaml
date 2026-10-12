@@ -10,517 +10,474 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
-                  Padding="24,20,24,24">
-        <StackPanel Spacing="20" MaxWidth="1000">
+                  Padding="22,16,22,24">
+        <StackPanel Spacing="22" MaxWidth="1100">
 
-            <!-- ============================================ -->
-            <!-- HERO BANNER                                  -->
-            <!-- ============================================ -->
-            <Border Background="{StaticResource BannerGradientBrush}"
-                    CornerRadius="{StaticResource XLargeRadius}"
-                    Height="200"
-                    Padding="0">
+            <!-- ========================================================= -->
+            <!-- 1. HERO BANNER: BẦU TRỜI XANH + TRỤ BẢNG HIỆU 3D CATSTUME  -->
+            <!-- ========================================================= -->
+            <Border Background="{StaticResource SkyBannerGradientBrush}"
+                    CornerRadius="20"
+                    Height="240"
+                    Padding="0"
+                    BorderBrush="#BAE6FD"
+                    BorderThickness="1">
                 <Grid>
-                    <!-- Decorative background circles -->
-                    <Ellipse Width="120" Height="120" 
-                             Fill="#20FF69B4"
-                             HorizontalAlignment="Left" VerticalAlignment="Top"
-                             Margin="-20,-20,0,0"/>
-                    <Ellipse Width="80" Height="80" 
-                             Fill="#15D8B4FE"
-                             HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                             Margin="0,0,-10,-10"/>
-                    <Ellipse Width="60" Height="60" 
-                             Fill="#15FFB6C1"
-                             HorizontalAlignment="Center" VerticalAlignment="Top"
-                             Margin="100,-15,0,0"/>
+                    <!-- BACKGROUND CLOUDS (Mây bồng bềnh trên bầu trời xanh) -->
+                    <!-- Cloud 1 (Left top) -->
+                    <Canvas HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,15,0,0">
+                        <Ellipse Width="70" Height="28" Fill="White" Opacity="0.85"/>
+                        <Ellipse Width="45" Height="38" Canvas.Left="15" Canvas.Top="-12" Fill="White" Opacity="0.85"/>
+                        <Ellipse Width="35" Height="28" Canvas.Left="35" Canvas.Top="-6" Fill="White" Opacity="0.85"/>
+                    </Canvas>
+                    
+                    <!-- Cloud 2 (Right top) -->
+                    <Canvas HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,40,0">
+                        <Ellipse Width="90" Height="32" Fill="White" Opacity="0.75"/>
+                        <Ellipse Width="55" Height="44" Canvas.Left="20" Canvas.Top="-15" Fill="White" Opacity="0.75"/>
+                        <Ellipse Width="40" Height="32" Canvas.Left="50" Canvas.Top="-8" Fill="White" Opacity="0.75"/>
+                    </Canvas>
 
-                    <!-- Banner Content -->
-                    <Grid Padding="32,24">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <!-- Khinh khí cầu / Mèo bay nhỏ trang trí xa xa -->
+                    <Canvas HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,35,160,0">
+                        <Ellipse Width="24" Height="28" Fill="#F43F5E" Opacity="0.65"/>
+                        <Rectangle Width="6" Height="6" Canvas.Left="9" Canvas.Top="32" Fill="#E2E8F0" Opacity="0.65"/>
+                    </Canvas>
 
-                        <!-- Left side - Text -->
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="8">
-                            <Border Background="#30FFFFFF" CornerRadius="20" 
-                                    Padding="12,6" HorizontalAlignment="Left">
-                                <TextBlock Text="THỜI TRANG NĂM - NỮ - UNISEX" 
-                                           FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{StaticResource PrimaryPinkDarkBrush}"/>
-                            </Border>
+                    <!-- Main Grid: Cột trụ chỉ dẫn + Bảng hiệu 3D trung tâm -->
+                    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                            <TextBlock Text="Catstume" FontSize="36" FontWeight="Bold"
-                                       FontStyle="Italic"
-                                       Foreground="{StaticResource PrimaryPinkBrush}"
-                                       Margin="0,4,0,0"/>
-
-                            <!-- Category signpost arrows -->
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                                <Border Background="#FF69B4" CornerRadius="6" Padding="10,5">
-                                    <TextBlock Text="ÁO KHOÁC" FontSize="10" FontWeight="Bold"
-                                               Foreground="White"/>
-                                </Border>
-                                <Border Background="#D8B4FE" CornerRadius="6" Padding="10,5">
-                                    <TextBlock Text="ÁO THUN" FontSize="10" FontWeight="Bold"
-                                               Foreground="White"/>
-                                </Border>
-                                <Border Background="#98D8AA" CornerRadius="6" Padding="10,5">
-                                    <TextBlock Text="QUẦN" FontSize="10" FontWeight="Bold"
-                                               Foreground="White"/>
+                        <!-- TOP HEADER: SHOPPING BAG LOGO & BRAND NAME -->
+                        <Border Grid.Row="0"
+                                Background="White"
+                                BorderBrush="{StaticResource PrimaryBrandBrush}"
+                                BorderThickness="3"
+                                CornerRadius="24"
+                                Padding="28,10"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <!-- Shopping Bag Cute Icon -->
+                                <Canvas Width="28" Height="28" VerticalAlignment="Center">
+                                    <!-- Bag handle -->
+                                    <Path Data="M 7,12 Q 14,0 21,12" Stroke="{StaticResource PrimaryBrandBrush}" StrokeThickness="2.5" Fill="Transparent"/>
+                                    <!-- Bag body -->
+                                    <Rectangle Width="26" Height="20" Canvas.Left="1" Canvas.Top="8" RadiusX="5" RadiusY="5" Fill="{StaticResource PrimaryBrandBrush}"/>
+                                    <!-- Cat face on bag -->
+                                    <Ellipse Width="12" Height="10" Canvas.Left="8" Canvas.Top="12" Fill="White"/>
+                                    <Polygon Points="9,13 11,9 13,12" Fill="White"/>
+                                    <Polygon Points="15,12 17,9 19,13" Fill="White"/>
+                                </Canvas>
+                                
+                                <TextBlock Text="Catstume"
+                                           FontSize="30"
+                                           FontWeight="ExtraBold"
+                                           FontStyle="Italic"
+                                           Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                                
+                                <Border Background="{StaticResource PrimaryBrandDarkBrush}" CornerRadius="12" Padding="8,2" VerticalAlignment="Center">
+                                    <TextBlock Text="BOUTIQUE" FontSize="9.5" FontWeight="ExtraBold" Foreground="White"/>
                                 </Border>
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                                <Border Background="#FFB6C1" CornerRadius="6" Padding="10,5">
-                                    <TextBlock Text="VÁY" FontSize="10" FontWeight="Bold"
-                                               Foreground="White"/>
-                                </Border>
-                                <Border Background="#FF6B6B" CornerRadius="6" Padding="10,5">
-                                    <TextBlock Text="PHỤ KIỆN →" FontSize="10" FontWeight="Bold"
-                                               Foreground="White"/>
-                                </Border>
-                            </StackPanel>
-                        </StackPanel>
+                        </Border>
 
-                        <!-- Right side - Decorative cat icon -->
-                        <Grid Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
-                            <Canvas Width="80" Height="80">
-                                <!-- Large cat face decoration -->
-                                <Ellipse Width="72" Height="64" Canvas.Left="4" Canvas.Top="16" 
-                                         Fill="#30FF69B4"/>
-                                <Polygon Points="12,24 4,0 28,16" Fill="#40FF69B4"/>
-                                <Polygon Points="52,16 76,0 68,24" Fill="#40FF69B4"/>
-                                <Ellipse Width="10" Height="12" Canvas.Left="22" Canvas.Top="36" 
-                                         Fill="#50FF1493"/>
-                                <Ellipse Width="10" Height="12" Canvas.Left="48" Canvas.Top="36" 
-                                         Fill="#50FF1493"/>
-                                <Ellipse Width="6" Height="5" Canvas.Left="37" Canvas.Top="46" 
-                                         Fill="#40FF69B4"/>
-                                <TextBlock Canvas.Left="16" Canvas.Top="60" 
-                                           Text="✿ ✿ ✿" FontSize="10" Opacity="0.5"
-                                           Foreground="#FF69B4"/>
-                            </Canvas>
+                        <!-- TRỤ CHỈ HƯỚNG 3D (CENTRAL POLE & DIRECTIONAL SIGNBOARDS) -->
+                        <Grid Grid.Row="1" HorizontalAlignment="Center">
+                            <!-- Metal Column Pole (Trụ kim loại màu xám đổ bóng) -->
+                            <Border Width="22" Height="110"
+                                    Background="{StaticResource PoleMetalBrush}"
+                                    CornerRadius="4"
+                                    BorderBrush="#64748B"
+                                    BorderThickness="1"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"/>
+
+                            <!-- Directional Signs Grid (Bảng biển tên chỉ sang các hướng) -->
+                            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                                
+                                <!-- Tầng 1: Áo Khoác (Đỏ hồng nổi bật) & Váy (Hồng cam) -->
+                                <StackPanel Orientation="Horizontal" Spacing="24" HorizontalAlignment="Center">
+                                    <!-- Biển: Áo khoác (Chỉ trái) -->
+                                    <Border Background="{StaticResource SignboardJacketBrush}"
+                                            CornerRadius="12"
+                                            Padding="16,8"
+                                            BorderBrush="White"
+                                            BorderThickness="2"
+                                            Width="160">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                            <TextBlock Text="←" FontSize="14" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                            <FontIcon Glyph="&#xE7C8;" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
+                                            <TextBlock Text="ÁO KHOÁC" FontSize="13" FontWeight="ExtraBold" Foreground="White" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Biển: Váy (Chỉ phải) -->
+                                    <Border Background="{StaticResource SignboardSkirtBrush}"
+                                            CornerRadius="12"
+                                            Padding="16,8"
+                                            BorderBrush="White"
+                                            BorderThickness="2"
+                                            Width="160">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                            <TextBlock Text="VÁY" FontSize="13" FontWeight="ExtraBold" Foreground="White" VerticalAlignment="Center"/>
+                                            <FontIcon Glyph="&#xE815;" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
+                                            <TextBlock Text="→" FontSize="14" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Tầng 2: Áo Thun (Xanh dương tươi) & Quần (Tím hiện đại) -->
+                                <StackPanel Orientation="Horizontal" Spacing="24" HorizontalAlignment="Center">
+                                    <!-- Biển: Áo thun (Chỉ trái) -->
+                                    <Border Background="{StaticResource SignboardTshirtBrush}"
+                                            CornerRadius="12"
+                                            Padding="16,8"
+                                            BorderBrush="White"
+                                            BorderThickness="2"
+                                            Width="160">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                            <TextBlock Text="←" FontSize="14" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                            <FontIcon Glyph="&#xE8D5;" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
+                                            <TextBlock Text="ÁO THUN" FontSize="13" FontWeight="ExtraBold" Foreground="White" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Biển: Quần (Chỉ phải) -->
+                                    <Border Background="{StaticResource SignboardPantsBrush}"
+                                            CornerRadius="12"
+                                            Padding="16,8"
+                                            BorderBrush="White"
+                                            BorderThickness="2"
+                                            Width="160">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                            <TextBlock Text="QUẦN" FontSize="13" FontWeight="ExtraBold" Foreground="White" VerticalAlignment="Center"/>
+                                            <FontIcon Glyph="&#xE88A;" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
+                                            <TextBlock Text="→" FontSize="14" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                            </StackPanel>
                         </Grid>
                     </Grid>
                 </Grid>
             </Border>
 
-            <!-- ============================================ -->
-            <!-- SEARCH BAR                                   -->
-            <!-- ============================================ -->
+            <!-- ========================================================= -->
+            <!-- 2. SEARCH BAR & QUICK TRUST BADGES                        -->
+            <!-- ========================================================= -->
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Search Input -->
+                <!-- Search Input với viền nét, icon tìm kiếm -->
                 <Grid Grid.Column="0">
-                    <TextBox Style="{StaticResource CatstumeSearchBox}"
-                             PlaceholderText="Tìm kiếm tên, danh mục, thương hiệu..."/>
+                    <TextBox Background="White"
+                             BorderBrush="{StaticResource BorderSubtleBrush}"
+                             BorderThickness="1.5"
+                             CornerRadius="14"
+                             Height="48"
+                             Padding="44,12,16,12"
+                             FontSize="14"
+                             PlaceholderText="Tìm kiếm quần áo, phụ kiện, danh mục, thương hiệu..."/>
                     <FontIcon Glyph="&#xE721;" FontSize="16"
                               Foreground="{StaticResource TextMutedBrush}"
                               HorizontalAlignment="Left"
                               VerticalAlignment="Center"
-                              Margin="14,0,0,0"
+                              Margin="16,0,0,0"
                               IsHitTestVisible="False"/>
                 </Grid>
 
-                <!-- Quick Links -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16"
-                            VerticalAlignment="Center" Margin="16,0,0,0">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE8EC;" FontSize="14"
-                                  Foreground="{StaticResource TextMutedBrush}"/>
-                        <TextBlock Text="Ưu đãi hôm nay" FontSize="12"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE806;" FontSize="14"
-                                  Foreground="{StaticResource TextMutedBrush}"/>
-                        <TextBlock Text="Miễn phí vận chuyển" FontSize="12"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
+                <!-- Quick info badges -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center" Margin="18,0,0,0">
+                    <!-- Badge Ưu đãi -->
+                    <Border Background="{StaticResource PrimaryBrandSoftBrush}" CornerRadius="10" Padding="12,8">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE8EC;" FontSize="14" Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                            <TextBlock Text="Ưu đãi hôm nay" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Badge Freeship -->
+                    <Border Background="#ECFDF5" CornerRadius="10" Padding="12,8">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE806;" FontSize="14" Foreground="{StaticResource MintGreenBrush}"/>
+                            <TextBlock Text="Miễn phí vận chuyển" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource MintGreenBrush}"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Grid>
 
-            <!-- ============================================ -->
-            <!-- CATEGORY ICONS ROW                           -->
-            <!-- ============================================ -->
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" 
-                          VerticalScrollBarVisibility="Disabled"
-                          Margin="0,4,0,0">
-                <StackPanel Orientation="Horizontal" Spacing="16" Padding="4">
-                    
-                    <!-- Áo khoác -->
-                    <StackPanel Spacing="8" Width="90">
-                        <Grid>
-                            <Border Style="{StaticResource CatstumeCategoryCard}">
-                                <Grid>
-                                    <!-- Jacket placeholder -->
-                                    <Canvas Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Rectangle Width="30" Height="28" Canvas.Left="5" Canvas.Top="6" 
-                                                   RadiusX="4" RadiusY="4" Fill="#FF85A2" Opacity="0.3"/>
-                                        <Rectangle Width="24" Height="20" Canvas.Left="8" Canvas.Top="10"
-                                                   RadiusX="3" RadiusY="3" Fill="#FF85A2"/>
-                                        <Rectangle Width="6" Height="16" Canvas.Left="2" Canvas.Top="12"
-                                                   RadiusX="2" RadiusY="2" Fill="#FF85A2" Opacity="0.7"/>
-                                        <Rectangle Width="6" Height="16" Canvas.Left="32" Canvas.Top="12"
-                                                   RadiusX="2" RadiusY="2" Fill="#FF85A2" Opacity="0.7"/>
-                                    </Canvas>
-                                </Grid>
-                            </Border>
-                            <!-- Badge -->
-                            <Border Background="{StaticResource PrimaryPinkBrush}" 
-                                    CornerRadius="10" Width="20" Height="20"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top"
-                                    Margin="0,-4,-4,0">
-                                <TextBlock Text="5" FontSize="10" FontWeight="Bold"
-                                           Foreground="White" 
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </Grid>
-                        <TextBlock Text="Áo khoác" FontSize="12" HorizontalAlignment="Center"
-                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                    </StackPanel>
+            <!-- ========================================================= -->
+            <!-- 3. CATEGORIES CARDS (CHAU CHUỐT TỪNG ELEMENT)            -->
+            <!-- ========================================================= -->
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,2,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="16" Padding="2">
 
-                    <!-- Áo thun -->
-                    <StackPanel Spacing="8" Width="90">
-                        <Grid>
-                            <Border Style="{StaticResource CatstumeCategoryCard}">
-                                <Canvas Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Rectangle Width="26" Height="24" Canvas.Left="7" Canvas.Top="10"
-                                               RadiusX="3" RadiusY="3" Fill="#7BC8F6"/>
-                                    <Rectangle Width="8" Height="12" Canvas.Left="0" Canvas.Top="10"
-                                               RadiusX="3" RadiusY="3" Fill="#7BC8F6" Opacity="0.7"/>
-                                    <Rectangle Width="8" Height="12" Canvas.Left="32" Canvas.Top="10"
-                                               RadiusX="3" RadiusY="3" Fill="#7BC8F6" Opacity="0.7"/>
-                                    <Ellipse Width="10" Height="6" Canvas.Left="15" Canvas.Top="7" Fill="#5BA8D6"/>
-                                </Canvas>
+                    <!-- Áo khoác (Hồng dâu ngả đỏ) -->
+                    <Button Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="16" Padding="14,12" Width="130" Height="100">
+                        <StackPanel Spacing="8" HorizontalAlignment="Center">
+                            <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource PrimaryBrandSoftBrush}">
+                                <FontIcon Glyph="&#xE7C8;" FontSize="20" Foreground="{StaticResource PrimaryBrandDarkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <Border Background="{StaticResource PrimaryPinkBrush}" 
-                                    CornerRadius="10" Width="20" Height="20"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top"
-                                    Margin="0,-4,-4,0">
-                                <TextBlock Text="8" FontSize="10" FontWeight="Bold"
-                                           Foreground="White"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </Grid>
-                        <TextBlock Text="Áo thun" FontSize="12" HorizontalAlignment="Center"
-                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                    </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="Áo khoác" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}"/>
+                                <Border Background="{StaticResource PrimaryBrandBrush}" CornerRadius="6" Padding="4,1">
+                                    <TextBlock Text="12" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
 
-                    <!-- Áo sơ mi -->
-                    <StackPanel Spacing="8" Width="90">
-                        <Grid>
-                            <Border Style="{StaticResource CatstumeCategoryCard}">
-                                <Canvas Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Rectangle Width="26" Height="26" Canvas.Left="7" Canvas.Top="8"
-                                               RadiusX="3" RadiusY="3" Fill="#B4D8E7"/>
-                                    <Polygon Points="15,8 20,14 25,8" Fill="#8BBDD4"/>
-                                    <Rectangle Width="2" Height="16" Canvas.Left="19" Canvas.Top="14" Fill="#8BBDD4"/>
-                                </Canvas>
+                    <!-- Áo thun (Xanh dương tươi) -->
+                    <Button Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="16" Padding="14,12" Width="130" Height="100">
+                        <StackPanel Spacing="8" HorizontalAlignment="Center">
+                            <Border Width="44" Height="44" CornerRadius="12" Background="#E0F2FE">
+                                <FontIcon Glyph="&#xE8D5;" FontSize="20" Foreground="#0284C7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <Border Background="{StaticResource PrimaryPinkBrush}" 
-                                    CornerRadius="10" Width="20" Height="20"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top"
-                                    Margin="0,-4,-4,0">
-                                <TextBlock Text="3" FontSize="10" FontWeight="Bold"
-                                           Foreground="White"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </Grid>
-                        <TextBlock Text="Áo sơ mi" FontSize="12" HorizontalAlignment="Center"
-                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                    </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="Áo thun" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}"/>
+                                <Border Background="#0284C7" CornerRadius="6" Padding="4,1">
+                                    <TextBlock Text="28" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
 
-                    <!-- Quần -->
-                    <StackPanel Spacing="8" Width="90">
-                        <Grid>
-                            <Border Style="{StaticResource CatstumeCategoryCard}">
-                                <Canvas Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Rectangle Width="28" Height="8" Canvas.Left="6" Canvas.Top="6"
-                                               RadiusX="2" RadiusY="2" Fill="#98D8AA"/>
-                                    <Rectangle Width="11" Height="24" Canvas.Left="7" Canvas.Top="14"
-                                               RadiusX="2" RadiusY="2" Fill="#98D8AA"/>
-                                    <Rectangle Width="11" Height="24" Canvas.Left="22" Canvas.Top="14"
-                                               RadiusX="2" RadiusY="2" Fill="#98D8AA"/>
-                                </Canvas>
+                    <!-- Áo sơ mi (Xanh mint thanh lịch) -->
+                    <Button Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="16" Padding="14,12" Width="130" Height="100">
+                        <StackPanel Spacing="8" HorizontalAlignment="Center">
+                            <Border Width="44" Height="44" CornerRadius="12" Background="#ECFDF5">
+                                <FontIcon Glyph="&#xE815;" FontSize="20" Foreground="{StaticResource MintGreenBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <Border Background="{StaticResource PrimaryPinkBrush}" 
-                                    CornerRadius="10" Width="20" Height="20"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top"
-                                    Margin="0,-4,-4,0">
-                                <TextBlock Text="6" FontSize="10" FontWeight="Bold"
-                                           Foreground="White"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </Grid>
-                        <TextBlock Text="Quần" FontSize="12" HorizontalAlignment="Center"
-                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                    </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="Áo sơ mi" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}"/>
+                                <Border Background="{StaticResource MintGreenBrush}" CornerRadius="6" Padding="4,1">
+                                    <TextBlock Text="15" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
 
-                    <!-- Váy -->
-                    <StackPanel Spacing="8" Width="90">
-                        <Grid>
-                            <Border Style="{StaticResource CatstumeCategoryCard}">
-                                <Canvas Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Rectangle Width="16" Height="10" Canvas.Left="12" Canvas.Top="6"
-                                               RadiusX="2" RadiusY="2" Fill="#FFB6C1"/>
-                                    <Polygon Points="8,16 32,16 36,38 4,38" Fill="#FFB6C1"/>
-                                </Canvas>
+                    <!-- Quần (Tím pastel) -->
+                    <Button Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="16" Padding="14,12" Width="130" Height="100">
+                        <StackPanel Spacing="8" HorizontalAlignment="Center">
+                            <Border Width="44" Height="44" CornerRadius="12" Background="#F5F3FF">
+                                <FontIcon Glyph="&#xE88A;" FontSize="20" Foreground="{StaticResource LavenderPurpleBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <Border Background="{StaticResource PrimaryPinkBrush}" 
-                                    CornerRadius="10" Width="20" Height="20"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top"
-                                    Margin="0,-4,-4,0">
-                                <TextBlock Text="4" FontSize="10" FontWeight="Bold"
-                                           Foreground="White"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </Grid>
-                        <TextBlock Text="Váy" FontSize="12" HorizontalAlignment="Center"
-                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                    </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="Quần" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}"/>
+                                <Border Background="{StaticResource LavenderPurpleBrush}" CornerRadius="6" Padding="4,1">
+                                    <TextBlock Text="19" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
 
-                    <!-- Phụ kiện -->
-                    <StackPanel Spacing="8" Width="90">
-                        <Grid>
-                            <Border Style="{StaticResource CatstumeCategoryCard}">
-                                <Canvas Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Rectangle Width="28" Height="20" Canvas.Left="6" Canvas.Top="14"
-                                               RadiusX="4" RadiusY="4" Fill="#FF6B6B"/>
-                                    <Rectangle Width="12" Height="4" Canvas.Left="14" Canvas.Top="10"
-                                               RadiusX="2" RadiusY="2" Fill="#FF6B6B"/>
-                                    <Ellipse Width="8" Height="8" Canvas.Left="16" Canvas.Top="6"
-                                             Fill="#FF6B6B" Opacity="0.6"/>
-                                </Canvas>
+                    <!-- Váy (Hồng cam nữ tính) -->
+                    <Button Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="16" Padding="14,12" Width="130" Height="100">
+                        <StackPanel Spacing="8" HorizontalAlignment="Center">
+                            <Border Width="44" Height="44" CornerRadius="12" Background="#FFF1F2">
+                                <FontIcon Glyph="&#xE82D;" FontSize="20" Foreground="#E11D48" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <Border Background="{StaticResource PrimaryPinkBrush}" 
-                                    CornerRadius="10" Width="20" Height="20"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top"
-                                    Margin="0,-4,-4,0">
-                                <TextBlock Text="7" FontSize="10" FontWeight="Bold"
-                                           Foreground="White"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="Váy" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}"/>
+                                <Border Background="#E11D48" CornerRadius="6" Padding="4,1">
+                                    <TextBlock Text="8" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Phụ kiện (Vàng ấm) -->
+                    <Button Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="16" Padding="14,12" Width="130" Height="100">
+                        <StackPanel Spacing="8" HorizontalAlignment="Center">
+                            <Border Width="44" Height="44" CornerRadius="12" Background="#FEF3C7">
+                                <FontIcon Glyph="&#xE719;" FontSize="20" Foreground="#D97706" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                        </Grid>
-                        <TextBlock Text="Phụ kiện" FontSize="12" HorizontalAlignment="Center"
-                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                    </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="Phụ kiện" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}"/>
+                                <Border Background="#D97706" CornerRadius="6" Padding="4,1">
+                                    <TextBlock Text="34" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
 
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- ============================================ -->
-            <!-- SẢN PHẨM NỔI BẬT (Featured Products)       -->
-            <!-- ============================================ -->
-            <StackPanel Spacing="16" Margin="{StaticResource SectionMargin}">
+            <!-- ========================================================= -->
+            <!-- 4. SẢN PHẨM NỔI BẬT (FEATURED PRODUCTS)                    -->
+            <!-- ========================================================= -->
+            <StackPanel Spacing="14">
                 <!-- Section Header -->
                 <Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="🔥" FontSize="18"/>
-                        <TextBlock Text="Sản phẩm nổi bật" 
-                                   Style="{StaticResource CatstumeSectionTitle}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Border Background="{StaticResource PrimaryBrandSoftBrush}" CornerRadius="8" Padding="6">
+                            <FontIcon Glyph="&#xE735;" FontSize="15" Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                        </Border>
+                        <TextBlock Text="Sản phẩm nổi bật" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextMainBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <HyperlinkButton Content="Xem tất cả →" 
-                                     Style="{StaticResource CatstumeSeeAllLink}"
-                                     HorizontalAlignment="Right"
-                                     VerticalAlignment="Center"/>
+                    <HyperlinkButton Content="Xem tất cả →" Foreground="{StaticResource PrimaryBrandDarkBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
 
-                <!-- Products Row -->
-                <ScrollViewer HorizontalScrollBarVisibility="Auto" 
-                              VerticalScrollBarVisibility="Disabled">
-                    <StackPanel Orientation="Horizontal" Spacing="14" Padding="4">
+                <!-- Product Cards Row -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal" Spacing="16" Padding="2">
 
-                        <!-- Product 1: Áo khoác hoodie Catstume -->
-                        <Border Style="{StaticResource CatstumeProductCard}">
+                        <!-- Item 1: Áo khoác hoodie Catstume -->
+                        <Border Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="18" Width="190">
                             <StackPanel>
-                                <!-- Product Image -->
-                                <Grid Height="160" CornerRadius="16,16,0,0">
-                                    <Border Background="#FFF0F5" CornerRadius="16,16,0,0">
-                                        <Canvas Width="80" Height="80" 
-                                                HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Rectangle Width="60" Height="50" Canvas.Left="10" Canvas.Top="20"
-                                                       RadiusX="6" RadiusY="6" Fill="#FF85A2" Opacity="0.6"/>
-                                            <Rectangle Width="50" Height="40" Canvas.Left="15" Canvas.Top="24"
-                                                       RadiusX="4" RadiusY="4" Fill="#FF85A2"/>
-                                            <Ellipse Width="16" Height="12" Canvas.Left="32" Canvas.Top="12"
-                                                     Fill="#FF85A2" Opacity="0.5"/>
-                                            <Rectangle Width="12" Height="25" Canvas.Left="2" Canvas.Top="24"
-                                                       RadiusX="4" RadiusY="4" Fill="#FF85A2" Opacity="0.5"/>
-                                            <Rectangle Width="12" Height="25" Canvas.Left="66" Canvas.Top="24"
-                                                       RadiusX="4" RadiusY="4" Fill="#FF85A2" Opacity="0.5"/>
+                                <Grid Height="170" CornerRadius="18,18,0,0">
+                                    <Border Background="#FFF1F2" CornerRadius="18,18,0,0">
+                                        <Canvas Width="70" Height="70" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Rectangle Width="52" Height="44" Canvas.Left="9" Canvas.Top="18" RadiusX="6" RadiusY="6" Fill="#F43F5E"/>
+                                            <Rectangle Width="10" Height="26" Canvas.Left="0" Canvas.Top="20" RadiusX="4" RadiusY="4" Fill="#FB7185"/>
+                                            <Rectangle Width="10" Height="26" Canvas.Left="60" Canvas.Top="20" RadiusX="4" RadiusY="4" Fill="#FB7185"/>
+                                            <Ellipse Width="16" Height="10" Canvas.Left="27" Canvas.Top="10" Fill="#FDA4AF"/>
                                         </Canvas>
                                     </Border>
-                                    <!-- Tag -->
-                                    <Border Style="{StaticResource CatstumeTagBadge}"
-                                            HorizontalAlignment="Left" VerticalAlignment="Top"
-                                            Margin="8,8,0,0">
-                                        <TextBlock Text="Phổ biến" FontSize="10" FontWeight="SemiBold"
-                                                   Foreground="White"/>
+                                    <!-- Badge -->
+                                    <Border Background="{StaticResource PrimaryBrandDarkBrush}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0">
+                                        <TextBlock Text="Yêu thích" FontSize="10" FontWeight="Bold" Foreground="White"/>
                                     </Border>
                                     <!-- Heart -->
-                                    <Button HorizontalAlignment="Right" VerticalAlignment="Top"
-                                            Margin="0,6,6,0" Padding="4"
-                                            Background="Transparent" BorderThickness="0">
-                                        <FontIcon Glyph="&#xEB51;" FontSize="16"
-                                                  Foreground="{StaticResource PrimaryPinkLightBrush}"/>
+                                    <Button Background="White" BorderThickness="0" CornerRadius="15" Width="30" Height="30" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0">
+                                        <FontIcon Glyph="&#xEB51;" FontSize="13" Foreground="{StaticResource PrimaryBrandBrush}"/>
                                     </Button>
                                 </Grid>
-                                <!-- Info -->
-                                <StackPanel Padding="12,8,12,12" Spacing="4">
-                                    <TextBlock Style="{StaticResource CatstumeProductName}"
-                                               Text="Áo khoác hoodie Catstume"/>
-                                    <TextBlock Style="{StaticResource CatstumePriceText}"
-                                               Text="399.000đ"/>
+                                <StackPanel Padding="14,10,14,14" Spacing="6">
+                                    <TextBlock Text="Áo khoác hoodie Catstume" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    <Grid Margin="0,4,0,0">
+                                        <TextBlock Text="399.000đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryBrandDarkBrush}" VerticalAlignment="Center"/>
+                                        <Button Background="{StaticResource PrimaryBrandSoftBrush}" BorderThickness="0" CornerRadius="8" Width="32" Height="32" Padding="0" HorizontalAlignment="Right">
+                                            <FontIcon Glyph="&#xE7BF;" FontSize="13" Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                                        </Button>
+                                    </Grid>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Product 2: Áo thun form rộng Lucky Cat -->
-                        <Border Style="{StaticResource CatstumeProductCard}">
+                        <!-- Item 2: Áo thun form rộng Lucky Cat (-20%) -->
+                        <Border Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="18" Width="190">
                             <StackPanel>
-                                <Grid Height="160" CornerRadius="16,16,0,0">
-                                    <Border Background="#F0F5FF" CornerRadius="16,16,0,0">
-                                        <Canvas Width="80" Height="80"
-                                                HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Rectangle Width="50" Height="40" Canvas.Left="15" Canvas.Top="24"
-                                                       RadiusX="4" RadiusY="4" Fill="#7BC8F6"/>
-                                            <Rectangle Width="14" Height="20" Canvas.Left="4" Canvas.Top="24"
-                                                       RadiusX="4" RadiusY="4" Fill="#7BC8F6" Opacity="0.6"/>
-                                            <Rectangle Width="14" Height="20" Canvas.Left="62" Canvas.Top="24"
-                                                       RadiusX="4" RadiusY="4" Fill="#7BC8F6" Opacity="0.6"/>
-                                            <Ellipse Width="14" Height="8" Canvas.Left="33" Canvas.Top="16"
-                                                     Fill="#5BA8D6"/>
+                                <Grid Height="170" CornerRadius="18,18,0,0">
+                                    <Border Background="#F0F9FF" CornerRadius="18,18,0,0">
+                                        <Canvas Width="70" Height="70" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Rectangle Width="50" Height="42" Canvas.Left="10" Canvas.Top="18" RadiusX="6" RadiusY="6" Fill="#0284C7"/>
+                                            <Rectangle Width="12" Height="22" Canvas.Left="0" Canvas.Top="18" RadiusX="4" RadiusY="4" Fill="#38BDF8"/>
+                                            <Rectangle Width="12" Height="22" Canvas.Left="58" Canvas.Top="18" RadiusX="4" RadiusY="4" Fill="#38BDF8"/>
+                                            <Ellipse Width="14" Height="8" Canvas.Left="28" Canvas.Top="12" Fill="#BAE6FD"/>
                                         </Canvas>
                                     </Border>
-                                    <!-- Discount Tag -->
-                                    <Border Style="{StaticResource CatstumeDiscountBadge}"
-                                            HorizontalAlignment="Left" VerticalAlignment="Top"
-                                            Margin="8,8,0,0">
-                                        <TextBlock Text="-20%" FontSize="10" FontWeight="Bold"
-                                                   Foreground="White"/>
+                                    <!-- Discount Badge -->
+                                    <Border Background="#EF4444" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0">
+                                        <TextBlock Text="-20%" FontSize="10" FontWeight="Bold" Foreground="White"/>
                                     </Border>
-                                    <Button HorizontalAlignment="Right" VerticalAlignment="Top"
-                                            Margin="0,6,6,0" Padding="4"
-                                            Background="Transparent" BorderThickness="0">
-                                        <FontIcon Glyph="&#xEB51;" FontSize="16"
-                                                  Foreground="{StaticResource PrimaryPinkLightBrush}"/>
+                                    <Button Background="White" BorderThickness="0" CornerRadius="15" Width="30" Height="30" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0">
+                                        <FontIcon Glyph="&#xEB51;" FontSize="13" Foreground="{StaticResource TextMutedBrush}"/>
                                     </Button>
                                 </Grid>
-                                <StackPanel Padding="12,8,12,12" Spacing="4">
-                                    <TextBlock Style="{StaticResource CatstumeProductName}"
-                                               Text="Áo thun form rộng Lucky Cat"/>
-                                    <TextBlock Style="{StaticResource CatstumePriceText}"
-                                               Text="199.000đ"/>
+                                <StackPanel Padding="14,10,14,14" Spacing="6">
+                                    <TextBlock Text="Áo thun form rộng Lucky Cat" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    <Grid Margin="0,4,0,0">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="199.000đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                                            <TextBlock Text="249.000đ" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextDecorations="Strikethrough"/>
+                                        </StackPanel>
+                                        <Button Background="{StaticResource PrimaryBrandSoftBrush}" BorderThickness="0" CornerRadius="8" Width="32" Height="32" Padding="0" HorizontalAlignment="Right">
+                                            <FontIcon Glyph="&#xE7BF;" FontSize="13" Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                                        </Button>
+                                    </Grid>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Product 3: Quần cargo basic -->
-                        <Border Style="{StaticResource CatstumeProductCard}">
+                        <!-- Item 3: Quần cargo basic -->
+                        <Border Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="18" Width="190">
                             <StackPanel>
-                                <Grid Height="160" CornerRadius="16,16,0,0">
-                                    <Border Background="#F0FFF5" CornerRadius="16,16,0,0">
-                                        <Canvas Width="80" Height="80"
-                                                HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Rectangle Width="50" Height="14" Canvas.Left="15" Canvas.Top="12"
-                                                       RadiusX="3" RadiusY="3" Fill="#98D8AA"/>
-                                            <Rectangle Width="20" Height="44" Canvas.Left="16" Canvas.Top="26"
-                                                       RadiusX="3" RadiusY="3" Fill="#98D8AA"/>
-                                            <Rectangle Width="20" Height="44" Canvas.Left="44" Canvas.Top="26"
-                                                       RadiusX="3" RadiusY="3" Fill="#98D8AA"/>
-                                            <Rectangle Width="8" Height="8" Canvas.Left="20" Canvas.Top="38"
-                                                       RadiusX="1" RadiusY="1" Fill="#7BC09A" Opacity="0.5"/>
-                                            <Rectangle Width="8" Height="8" Canvas.Left="52" Canvas.Top="38"
-                                                       RadiusX="1" RadiusY="1" Fill="#7BC09A" Opacity="0.5"/>
+                                <Grid Height="170" CornerRadius="18,18,0,0">
+                                    <Border Background="#F5F3FF" CornerRadius="18,18,0,0">
+                                        <Canvas Width="70" Height="70" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Rectangle Width="50" Height="14" Canvas.Left="10" Canvas.Top="10" RadiusX="4" RadiusY="4" Fill="#7C3AED"/>
+                                            <Rectangle Width="20" Height="46" Canvas.Left="11" Canvas.Top="22" RadiusX="4" RadiusY="4" Fill="#8B5CF6"/>
+                                            <Rectangle Width="20" Height="46" Canvas.Left="39" Canvas.Top="22" RadiusX="4" RadiusY="4" Fill="#8B5CF6"/>
                                         </Canvas>
                                     </Border>
-                                    <Button HorizontalAlignment="Right" VerticalAlignment="Top"
-                                            Margin="0,6,6,0" Padding="4"
-                                            Background="Transparent" BorderThickness="0">
-                                        <FontIcon Glyph="&#xEB51;" FontSize="16"
-                                                  Foreground="{StaticResource PrimaryPinkLightBrush}"/>
+                                    <Button Background="White" BorderThickness="0" CornerRadius="15" Width="30" Height="30" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0">
+                                        <FontIcon Glyph="&#xEB51;" FontSize="13" Foreground="{StaticResource TextMutedBrush}"/>
                                     </Button>
                                 </Grid>
-                                <StackPanel Padding="12,8,12,12" Spacing="4">
-                                    <TextBlock Style="{StaticResource CatstumeProductName}"
-                                               Text="Quần cargo basic"/>
-                                    <TextBlock Style="{StaticResource CatstumePriceText}"
-                                               Text="299.000đ"/>
+                                <StackPanel Padding="14,10,14,14" Spacing="6">
+                                    <TextBlock Text="Quần cargo basic" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    <Grid Margin="0,4,0,0">
+                                        <TextBlock Text="299.000đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryBrandDarkBrush}" VerticalAlignment="Center"/>
+                                        <Button Background="{StaticResource PrimaryBrandSoftBrush}" BorderThickness="0" CornerRadius="8" Width="32" Height="32" Padding="0" HorizontalAlignment="Right">
+                                            <FontIcon Glyph="&#xE7BF;" FontSize="13" Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                                        </Button>
+                                    </Grid>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Product 4: Váy babydoll nơ lưng -->
-                        <Border Style="{StaticResource CatstumeProductCard}">
+                        <!-- Item 4: Váy babydoll nơ lưng -->
+                        <Border Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="18" Width="190">
                             <StackPanel>
-                                <Grid Height="160" CornerRadius="16,16,0,0">
-                                    <Border Background="#FFF5F8" CornerRadius="16,16,0,0">
-                                        <Canvas Width="80" Height="80"
-                                                HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Rectangle Width="30" Height="16" Canvas.Left="25" Canvas.Top="8"
-                                                       RadiusX="3" RadiusY="3" Fill="#FFB6C1"/>
-                                            <Polygon Points="16,24 64,24 72,70 8,70" Fill="#FFB6C1"/>
-                                            <Ellipse Width="8" Height="8" Canvas.Left="36" Canvas.Top="18"
-                                                     Fill="#FF85A2"/>
+                                <Grid Height="170" CornerRadius="18,18,0,0">
+                                    <Border Background="#FFF1F2" CornerRadius="18,18,0,0">
+                                        <Canvas Width="70" Height="70" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Rectangle Width="26" Height="14" Canvas.Left="22" Canvas.Top="10" RadiusX="3" RadiusY="3" Fill="#F43F5E"/>
+                                            <Polygon Points="14,24 56,24 64,62 6,62" Fill="#FB7185"/>
                                         </Canvas>
                                     </Border>
-                                    <Border Style="{StaticResource CatstumeTagBadge}"
-                                            HorizontalAlignment="Left" VerticalAlignment="Top"
-                                            Margin="8,8,0,0">
-                                        <TextBlock Text="Mới" FontSize="10" FontWeight="SemiBold"
-                                                   Foreground="White"/>
+                                    <Border Background="{StaticResource MintGreenBrush}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0">
+                                        <TextBlock Text="Mới" FontSize="10" FontWeight="Bold" Foreground="White"/>
                                     </Border>
-                                    <Button HorizontalAlignment="Right" VerticalAlignment="Top"
-                                            Margin="0,6,6,0" Padding="4"
-                                            Background="Transparent" BorderThickness="0">
-                                        <FontIcon Glyph="&#xEB51;" FontSize="16"
-                                                  Foreground="{StaticResource PrimaryPinkLightBrush}"/>
+                                    <Button Background="White" BorderThickness="0" CornerRadius="15" Width="30" Height="30" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0">
+                                        <FontIcon Glyph="&#xEB51;" FontSize="13" Foreground="{StaticResource TextMutedBrush}"/>
                                     </Button>
                                 </Grid>
-                                <StackPanel Padding="12,8,12,12" Spacing="4">
-                                    <TextBlock Style="{StaticResource CatstumeProductName}"
-                                               Text="Váy babydoll nơ lưng"/>
-                                    <TextBlock Style="{StaticResource CatstumePriceText}"
-                                               Text="349.000đ"/>
+                                <StackPanel Padding="14,10,14,14" Spacing="6">
+                                    <TextBlock Text="Váy babydoll nơ lưng" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    <Grid Margin="0,4,0,0">
+                                        <TextBlock Text="349.000đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryBrandDarkBrush}" VerticalAlignment="Center"/>
+                                        <Button Background="{StaticResource PrimaryBrandSoftBrush}" BorderThickness="0" CornerRadius="8" Width="32" Height="32" Padding="0" HorizontalAlignment="Right">
+                                            <FontIcon Glyph="&#xE7BF;" FontSize="13" Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                                        </Button>
+                                    </Grid>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Product 5: Mũ kết tai Catstume -->
-                        <Border Style="{StaticResource CatstumeProductCard}">
+                        <!-- Item 5: Mũ lưỡi trai Catstume -->
+                        <Border Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="18" Width="190">
                             <StackPanel>
-                                <Grid Height="160" CornerRadius="16,16,0,0">
-                                    <Border Background="#FFF0F5" CornerRadius="16,16,0,0">
-                                        <Canvas Width="80" Height="80"
-                                                HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Ellipse Width="48" Height="32" Canvas.Left="16" Canvas.Top="28"
-                                                     Fill="#FFB6C1"/>
-                                            <Rectangle Width="56" Height="8" Canvas.Left="12" Canvas.Top="32"
-                                                       RadiusX="2" RadiusY="2" Fill="#FF85A2"/>
-                                            <Polygon Points="30,28 36,16 42,28" Fill="#FFB6C1"/>
-                                            <Polygon Points="38,28 44,16 50,28" Fill="#FFB6C1"/>
+                                <Grid Height="170" CornerRadius="18,18,0,0">
+                                    <Border Background="#FEF3C7" CornerRadius="18,18,0,0">
+                                        <Canvas Width="70" Height="70" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Ellipse Width="46" Height="32" Canvas.Left="12" Canvas.Top="24" Fill="#F59E0B"/>
+                                            <Rectangle Width="52" Height="8" Canvas.Left="8" Canvas.Top="28" RadiusX="2" RadiusY="2" Fill="#D97706"/>
                                         </Canvas>
                                     </Border>
-                                    <Button HorizontalAlignment="Right" VerticalAlignment="Top"
-                                            Margin="0,6,6,0" Padding="4"
-                                            Background="Transparent" BorderThickness="0">
-                                        <FontIcon Glyph="&#xEB51;" FontSize="16"
-                                                  Foreground="{StaticResource PrimaryPinkLightBrush}"/>
+                                    <Button Background="White" BorderThickness="0" CornerRadius="15" Width="30" Height="30" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0">
+                                        <FontIcon Glyph="&#xEB51;" FontSize="13" Foreground="{StaticResource TextMutedBrush}"/>
                                     </Button>
                                 </Grid>
-                                <StackPanel Padding="12,8,12,12" Spacing="4">
-                                    <TextBlock Style="{StaticResource CatstumeProductName}"
-                                               Text="Mũ kết tai Catstume"/>
-                                    <TextBlock Style="{StaticResource CatstumePriceText}"
-                                               Text="149.000đ"/>
+                                <StackPanel Padding="14,10,14,14" Spacing="6">
+                                    <TextBlock Text="Mũ lưỡi trai Catstume" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    <Grid Margin="0,4,0,0">
+                                        <TextBlock Text="149.000đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryBrandDarkBrush}" VerticalAlignment="Center"/>
+                                        <Button Background="{StaticResource PrimaryBrandSoftBrush}" BorderThickness="0" CornerRadius="8" Width="32" Height="32" Padding="0" HorizontalAlignment="Right">
+                                            <FontIcon Glyph="&#xE7BF;" FontSize="13" Foreground="{StaticResource PrimaryBrandDarkBrush}"/>
+                                        </Button>
+                                    </Grid>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -529,161 +486,8 @@
                 </ScrollViewer>
             </StackPanel>
 
-            <!-- ============================================ -->
-            <!-- BỘ SƯU TẬP MỚI (New Collection)             -->
-            <!-- ============================================ -->
-            <StackPanel Spacing="16" Margin="{StaticResource SectionMargin}">
-                <!-- Section Header -->
-                <Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="⭐" FontSize="18"/>
-                        <TextBlock Text="Bộ sưu tập mới"
-                                   Style="{StaticResource CatstumeSectionTitle}"/>
-                    </StackPanel>
-                    <HyperlinkButton Content="Xem tất cả →"
-                                     Style="{StaticResource CatstumeSeeAllLink}"
-                                     HorizontalAlignment="Right"
-                                     VerticalAlignment="Center"/>
-                </Grid>
-
-                <!-- Products Grid - 2 rows x 3 columns -->
-                <Grid ColumnSpacing="14" RowSpacing="14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Product 1: Áo thun Catstume Logo -->
-                    <Border Grid.Column="0" Background="White" 
-                            CornerRadius="{StaticResource XLargeRadius}"
-                            BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1">
-                        <StackPanel>
-                            <Grid Height="140" CornerRadius="16,16,0,0">
-                                <Border Background="#F5F0FF" CornerRadius="16,16,0,0">
-                                    <Canvas Width="60" Height="60"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Rectangle Width="40" Height="32" Canvas.Left="10" Canvas.Top="18"
-                                                   RadiusX="4" RadiusY="4" Fill="#D8B4FE"/>
-                                        <Rectangle Width="10" Height="16" Canvas.Left="2" Canvas.Top="18"
-                                                   RadiusX="3" RadiusY="3" Fill="#D8B4FE" Opacity="0.6"/>
-                                        <Rectangle Width="10" Height="16" Canvas.Left="48" Canvas.Top="18"
-                                                   RadiusX="3" RadiusY="3" Fill="#D8B4FE" Opacity="0.6"/>
-                                        <Ellipse Width="10" Height="6" Canvas.Left="25" Canvas.Top="12" Fill="#C4A0E8"/>
-                                    </Canvas>
-                                </Border>
-                                <Border Style="{StaticResource CatstumeTagBadge}"
-                                        HorizontalAlignment="Left" VerticalAlignment="Top"
-                                        Margin="8,8,0,0">
-                                    <TextBlock Text="Mới" FontSize="10" FontWeight="SemiBold" Foreground="White"/>
-                                </Border>
-                            </Grid>
-                            <StackPanel Padding="12,8,12,12" Spacing="4">
-                                <TextBlock Style="{StaticResource CatstumeProductName}"
-                                           Text="Áo thun Catstume Logo"/>
-                                <TextBlock Style="{StaticResource CatstumePriceText}"
-                                           Text="179.000đ"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Product 2: Set váy hoa nhí -->
-                    <Border Grid.Column="1" Background="White"
-                            CornerRadius="{StaticResource XLargeRadius}"
-                            BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1">
-                        <StackPanel>
-                            <Grid Height="140" CornerRadius="16,16,0,0">
-                                <Border Background="#FFF5F8" CornerRadius="16,16,0,0">
-                                    <Canvas Width="60" Height="60"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Rectangle Width="24" Height="12" Canvas.Left="18" Canvas.Top="6"
-                                                   RadiusX="2" RadiusY="2" Fill="#FFB6C1"/>
-                                        <Polygon Points="10,18 50,18 56,55 4,55" Fill="#FFB6C1"/>
-                                        <Ellipse Width="4" Height="4" Canvas.Left="20" Canvas.Top="30" Fill="#FF85A2"/>
-                                        <Ellipse Width="4" Height="4" Canvas.Left="34" Canvas.Top="36" Fill="#FF85A2"/>
-                                        <Ellipse Width="4" Height="4" Canvas.Left="26" Canvas.Top="42" Fill="#FF85A2"/>
-                                    </Canvas>
-                                </Border>
-                            </Grid>
-                            <StackPanel Padding="12,8,12,12" Spacing="4">
-                                <TextBlock Style="{StaticResource CatstumeProductName}"
-                                           Text="Set váy hoa nhí"/>
-                                <TextBlock Style="{StaticResource CatstumePriceText}"
-                                           Text="450.000đ"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Product 3: Quần jean ống suông -->
-                    <Border Grid.Column="2" Background="White"
-                            CornerRadius="{StaticResource XLargeRadius}"
-                            BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1">
-                        <StackPanel>
-                            <Grid Height="140" CornerRadius="16,16,0,0">
-                                <Border Background="#F0F5FF" CornerRadius="16,16,0,0">
-                                    <Canvas Width="60" Height="60"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Rectangle Width="40" Height="10" Canvas.Left="10" Canvas.Top="4"
-                                                   RadiusX="2" RadiusY="2" Fill="#7BA8D6"/>
-                                        <Rectangle Width="16" Height="40" Canvas.Left="12" Canvas.Top="14"
-                                                   RadiusX="2" RadiusY="2" Fill="#7BA8D6"/>
-                                        <Rectangle Width="16" Height="40" Canvas.Left="32" Canvas.Top="14"
-                                                   RadiusX="2" RadiusY="2" Fill="#7BA8D6"/>
-                                    </Canvas>
-                                </Border>
-                            </Grid>
-                            <StackPanel Padding="12,8,12,12" Spacing="4">
-                                <TextBlock Style="{StaticResource CatstumeProductName}"
-                                           Text="Quần jean ống suông"/>
-                                <TextBlock Style="{StaticResource CatstumePriceText}"
-                                           Text="320.000đ"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Product 4: Áo khoác bomber -->
-                    <Border Grid.Column="3" Background="White"
-                            CornerRadius="{StaticResource XLargeRadius}"
-                            BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1">
-                        <StackPanel>
-                            <Grid Height="140" CornerRadius="16,16,0,0">
-                                <Border Background="#FFF5F0" CornerRadius="16,16,0,0">
-                                    <Canvas Width="60" Height="60"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Rectangle Width="40" Height="36" Canvas.Left="10" Canvas.Top="16"
-                                                   RadiusX="6" RadiusY="6" Fill="#FF8E8E"/>
-                                        <Rectangle Width="10" Height="22" Canvas.Left="2" Canvas.Top="18"
-                                                   RadiusX="4" RadiusY="4" Fill="#FF8E8E" Opacity="0.6"/>
-                                        <Rectangle Width="10" Height="22" Canvas.Left="48" Canvas.Top="18"
-                                                   RadiusX="4" RadiusY="4" Fill="#FF8E8E" Opacity="0.6"/>
-                                        <Ellipse Width="12" Height="8" Canvas.Left="24" Canvas.Top="8"
-                                                 Fill="#FF6B6B"/>
-                                        <Line X1="30" Y1="28" X2="30" Y2="50" 
-                                              Stroke="#FF6B6B" StrokeThickness="2"/>
-                                    </Canvas>
-                                </Border>
-                                <Border Style="{StaticResource CatstumeTagBadge}"
-                                        HorizontalAlignment="Left" VerticalAlignment="Top"
-                                        Margin="8,8,0,0">
-                                    <TextBlock Text="Hot" FontSize="10" FontWeight="SemiBold" Foreground="White"/>
-                                </Border>
-                            </Grid>
-                            <StackPanel Padding="12,8,12,12" Spacing="4">
-                                <TextBlock Style="{StaticResource CatstumeProductName}"
-                                           Text="Áo khoác bomber"/>
-                                <TextBlock Style="{StaticResource CatstumePriceText}"
-                                           Text="520.000đ"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                </Grid>
-            </StackPanel>
-
-            <!-- Bottom spacing -->
-            <Grid Height="20"/>
-
+            <!-- Bottom Margin for smooth scrolling -->
+            <Grid Height="30" />
         </StackPanel>
     </ScrollViewer>
 </Page>

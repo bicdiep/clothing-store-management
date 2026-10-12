@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="furGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FFF0F2" />
+    </linearGradient>
+    <linearGradient id="collarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F43F5E" />
+      <stop offset="100%" stop-color="#BE123C" />
+    </linearGradient>
+    <linearGradient id="bellGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="100%" stop-color="#EAB308" />
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#F43F5E" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <!-- Group Mascot -->
+  <g filter="url(#shadow)">
+    <!-- Body -->
+    <ellipse cx="50" cy="72" rx="34" ry="24" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="2"/>
+    
+    <!-- Left Hand (Waving paw / Vẫy tay may mắn) -->
+    <g transform="rotate(-15 28 55)">
+      <rect x="22" y="38" width="14" height="26" rx="7" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="1.8"/>
+      <!-- Pink pads on paw -->
+      <ellipse cx="29" cy="45" rx="3.5" ry="3" fill="#FDA4AF" />
+      <circle cx="25.5" cy="40.5" r="1.3" fill="#FDA4AF" />
+      <circle cx="29" cy="39.5" r="1.3" fill="#FDA4AF" />
+      <circle cx="32.5" cy="40.5" r="1.3" fill="#FDA4AF" />
+    </g>
+
+    <!-- Right Paw (Holding Gold Koban Coin) -->
+    <rect x="64" y="60" width="13" height="18" rx="6.5" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="1.8"/>
+    <!-- Gold Coin: "Triệu lượng / Kim Vận" -->
+    <ellipse cx="70" cy="72" rx="9" ry="12" fill="url(#bellGrad)" stroke="#CA8A04" stroke-width="1.2"/>
+    <text x="70" y="74.5" font-size="6.5" font-weight="bold" fill="#854D0E" text-anchor="middle" font-family="sans-serif">CAT</text>
+
+    <!-- Ears -->
+    <!-- Left Ear -->
+    <path d="M 24 35 L 20 12 L 40 24 Z" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 25 31 L 22 17 L 36 24 Z" fill="#F43F5E" />
+    <!-- Right Ear -->
+    <path d="M 76 35 L 80 12 L 60 24 Z" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 75 31 L 78 17 L 64 24 Z" fill="#F43F5E" />
+
+    <!-- Head -->
+    <ellipse cx="50" cy="42" rx="32" ry="27" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="2"/>
+
+    <!-- Calico Pattern / Đốm cam & đỏ may mắn -->
+    <path d="M 72 26 Q 81 34 76 46 Q 66 40 68 28 Z" fill="#FB923C" opacity="0.85" />
+    <path d="M 28 26 Q 20 34 25 44 Q 32 38 30 28 Z" fill="#F43F5E" opacity="0.3" />
+
+    <!-- Cheeks (Blush) -->
+    <ellipse cx="32" cy="48" rx="5" ry="3" fill="#FB7185" opacity="0.6" />
+    <ellipse cx="68" cy="48" rx="5" ry="3" fill="#FB7185" opacity="0.6" />
+
+    <!-- Eyes (Híp mắt cười dễ thương Maneki Neko) -->
+    <path d="M 31 39 Q 36 34 41 39" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
+    <path d="M 59 39 Q 64 34 69 39" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Whiskers -->
+    <line x1="20" y1="44" x2="10" y2="42" stroke="#FDA4AF" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="20" y1="47" x2="10" y2="48" stroke="#FDA4AF" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="80" y1="44" x2="90" y2="42" stroke="#FDA4AF" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="80" y1="47" x2="90" y2="48" stroke="#FDA4AF" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Nose & Mouth -->
+    <polygon points="50,44 48,41.5 52,41.5" fill="#E11D48" />
+    <path d="M 46 45.5 Q 50 49 50 45.5 Q 50 49 54 45.5" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Red Collar & Golden Bell (Chuông vàng vòng cổ đỏ đặc trưng) -->
+    <path d="M 32 58 Q 50 67 68 58 Q 50 72 32 58 Z" fill="url(#collarGrad)" />
+    <!-- Bell -->
+    <circle cx="50" cy="65" r="5.5" fill="url(#bellGrad)" stroke="#CA8A04" stroke-width="1"/>
+    <line x1="46" y1="64" x2="54" y2="64" stroke="#854D0E" stroke-width="1"/>
+    <circle cx="50" cy="67" r="1.2" fill="#854D0E" />
+  </g>
+</svg>

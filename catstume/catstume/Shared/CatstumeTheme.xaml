@@ -4,247 +4,153 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- ============================================ -->
-    <!-- CATSTUME THEME - Kawaii Clothing Store        -->
-    <!-- Color Palette: Pastel Pink / Lavender / Coral -->
+    <!-- CATSTUME THEME - Pink-Red / Strawberry & Peach -->
+    <!-- Sang trọng, tươi sáng, sắc nét, không sến sẩm -->
     <!-- ============================================ -->
 
     <!-- ========== COLORS ========== -->
-    <Color x:Key="PrimaryPinkColor">#FF69B4</Color>
-    <Color x:Key="PrimaryPinkLightColor">#FFB6C1</Color>
-    <Color x:Key="PrimaryPinkDarkColor">#FF1493</Color>
-    <Color x:Key="AccentCoralColor">#FF6B6B</Color>
-    <Color x:Key="AccentSalmonColor">#FF8E8E</Color>
-    <Color x:Key="LavenderLightColor">#E8D5F5</Color>
-    <Color x:Key="LavenderMediumColor">#D8B4FE</Color>
-    <Color x:Key="LavenderDarkColor">#C4A0E8</Color>
-    <Color x:Key="BackgroundPinkColor">#FFF0F5</Color>
-    <Color x:Key="BackgroundCardColor">#FFFFFF</Color>
-    <Color x:Key="BackgroundSidebarColor">#FFF5F9</Color>
-    <Color x:Key="TextPrimaryColor">#2D2D2D</Color>
-    <Color x:Key="TextSecondaryColor">#4A4A4A</Color>
-    <Color x:Key="TextMutedColor">#888888</Color>
-    <Color x:Key="BorderLightColor">#FFE4E8</Color>
-    <Color x:Key="SuccessGreenColor">#4CAF50</Color>
-    <Color x:Key="DiscountRedColor">#FF4444</Color>
-    <Color x:Key="StarGoldColor">#FFD700</Color>
+    <!-- Tông chủ đạo: Hồng dâu ngả đỏ (Strawberry Pink-Red) -->
+    <Color x:Key="PrimaryBrandColor">#F43F5E</Color>         <!-- Rose/Crimson đỏ hồng sắc nét -->
+    <Color x:Key="PrimaryBrandDarkColor">#E11D48</Color>     <!-- Đỏ hồng đậm -->
+    <Color x:Key="PrimaryBrandLightColor">#FDA4AF</Color>    <!-- Hồng dâu phấn nhẹ -->
+    <Color x:Key="PrimaryBrandSoftColor">#FFF1F2</Color>     <!-- Nền hồng phấn dịu nhẹ -->
+    <Color x:Key="PrimaryBrandGradientEnd">#FB7185</Color>
 
-    <!-- ========== SOLID COLOR BRUSHES ========== -->
-    <SolidColorBrush x:Key="PrimaryPinkBrush" Color="{StaticResource PrimaryPinkColor}" />
-    <SolidColorBrush x:Key="PrimaryPinkLightBrush" Color="{StaticResource PrimaryPinkLightColor}" />
-    <SolidColorBrush x:Key="PrimaryPinkDarkBrush" Color="{StaticResource PrimaryPinkDarkColor}" />
-    <SolidColorBrush x:Key="AccentCoralBrush" Color="{StaticResource AccentCoralColor}" />
-    <SolidColorBrush x:Key="AccentSalmonBrush" Color="{StaticResource AccentSalmonColor}" />
-    <SolidColorBrush x:Key="LavenderLightBrush" Color="{StaticResource LavenderLightColor}" />
-    <SolidColorBrush x:Key="LavenderMediumBrush" Color="{StaticResource LavenderMediumColor}" />
-    <SolidColorBrush x:Key="LavenderDarkBrush" Color="{StaticResource LavenderDarkColor}" />
-    <SolidColorBrush x:Key="BackgroundPinkBrush" Color="{StaticResource BackgroundPinkColor}" />
-    <SolidColorBrush x:Key="BackgroundCardBrush" Color="{StaticResource BackgroundCardColor}" />
-    <SolidColorBrush x:Key="BackgroundSidebarBrush" Color="{StaticResource BackgroundSidebarColor}" />
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <!-- Màu phụ trợ (Pastel tươi hiện đại) -->
+    <Color x:Key="SkyBlueColor">#38BDF8</Color>
+    <Color x:Key="SkyLightColor">#E0F2FE</Color>
+    <Color x:Key="MintGreenColor">#10B981</Color>
+    <Color x:Key="MintLightColor">#ECFDF5</Color>
+    <Color x:Key="SunsetYellowColor">#F59E0B</Color>
+    <Color x:Key="SunsetLightColor">#FEF3C7</Color>
+    <Color x:Key="LavenderPurpleColor">#8B5CF6</Color>
+    <Color x:Key="LavenderLightColor">#F5F3FF</Color>
+
+    <!-- Nền và Card -->
+    <Color x:Key="WindowBgColor">#FDFCFD</Color>
+    <Color x:Key="CardBgColor">#FFFFFF</Color>
+    <Color x:Key="SidebarBgColor">#FAFAFB</Color>
+    <Color x:Key="BorderSubtleColor">#F1F1F4</Color>
+    <Color x:Key="BorderPinkColor">#FFE4E6</Color>
+
+    <!-- Chữ (Typography) -->
+    <Color x:Key="TextMainColor">#1E293B</Color>            <!-- Slate-800 sang trọng, rõ nét -->
+    <Color x:Key="TextSubColor">#64748B</Color>             <!-- Slate-500 -->
+    <Color x:Key="TextMutedColor">#94A3B8</Color>           <!-- Slate-400 -->
+
+    <!-- ========== BRUSHES ========== -->
+    <SolidColorBrush x:Key="PrimaryBrandBrush" Color="{StaticResource PrimaryBrandColor}" />
+    <SolidColorBrush x:Key="PrimaryBrandDarkBrush" Color="{StaticResource PrimaryBrandDarkColor}" />
+    <SolidColorBrush x:Key="PrimaryBrandLightBrush" Color="{StaticResource PrimaryBrandLightColor}" />
+    <SolidColorBrush x:Key="PrimaryBrandSoftBrush" Color="{StaticResource PrimaryBrandSoftColor}" />
+    
+    <SolidColorBrush x:Key="SkyBlueBrush" Color="{StaticResource SkyBlueColor}" />
+    <SolidColorBrush x:Key="SkyLightBrush" Color="{StaticResource SkyLightColor}" />
+    <SolidColorBrush x:Key="MintGreenBrush" Color="{StaticResource MintGreenColor}" />
+    <SolidColorBrush x:Key="SunsetYellowBrush" Color="{StaticResource SunsetYellowColor}" />
+    <SolidColorBrush x:Key="LavenderPurpleBrush" Color="{StaticResource LavenderPurpleColor}" />
+
+    <SolidColorBrush x:Key="CardBgBrush" Color="{StaticResource CardBgColor}" />
+    <SolidColorBrush x:Key="SidebarBgBrush" Color="{StaticResource SidebarBgColor}" />
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+    <SolidColorBrush x:Key="BorderPinkBrush" Color="{StaticResource BorderPinkColor}" />
+
+    <SolidColorBrush x:Key="TextMainBrush" Color="{StaticResource TextMainColor}" />
+    <SolidColorBrush x:Key="TextSubBrush" Color="{StaticResource TextSubColor}" />
     <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
-    <SolidColorBrush x:Key="TextOnPinkBrush" Color="White" />
-    <SolidColorBrush x:Key="BorderLightBrush" Color="{StaticResource BorderLightColor}" />
-    <SolidColorBrush x:Key="SuccessGreenBrush" Color="{StaticResource SuccessGreenColor}" />
-    <SolidColorBrush x:Key="DiscountRedBrush" Color="{StaticResource DiscountRedColor}" />
-    <SolidColorBrush x:Key="StarGoldBrush" Color="{StaticResource StarGoldColor}" />
 
     <!-- ========== GRADIENT BRUSHES ========== -->
-    <LinearGradientBrush x:Key="BackgroundGradientBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FFF5F9" Offset="0.0" />
-        <GradientStop Color="#F0E6FF" Offset="1.0" />
+    <!-- Banner: Bầu trời xanh mây trắng chuyển dần sang hồng cam hoàng hôn lung linh -->
+    <LinearGradientBrush x:Key="SkyBannerGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7DD3FC" Offset="0.0" />   <!-- Xanh da trời tươi sáng -->
+        <GradientStop Color="#BAE6FD" Offset="0.3" />
+        <GradientStop Color="#FED7AA" Offset="0.75" />  <!-- Cam đào dịu -->
+        <GradientStop Color="#FECDD3" Offset="1.0" />   <!-- Hồng phấn -->
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="BannerGradientBrush" StartPoint="0,0" EndPoint="1,0.5">
-        <GradientStop Color="#FFE4E8" Offset="0.0" />
-        <GradientStop Color="#E8D5F5" Offset="0.5" />
-        <GradientStop Color="#D8C8F5" Offset="1.0" />
+    <!-- Nền App nhẹ nhàng, hiện đại -->
+    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFBFD" Offset="0.0" />
+        <GradientStop Color="#F8FAFC" Offset="0.6" />
+        <GradientStop Color="#F0F9FF" Offset="1.0" />
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="SidebarGradientBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#FFFAFC" Offset="0.0" />
-        <GradientStop Color="#FFF0F5" Offset="1.0" />
+    <!-- Nút chính Brand (Hồng ngả đỏ quyến rũ) -->
+    <LinearGradientBrush x:Key="BrandButtonBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#F43F5E" Offset="0.0" />
+        <GradientStop Color="#FB7185" Offset="1.0" />
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="ButtonGradientBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF69B4" Offset="0.0" />
-        <GradientStop Color="#FF85A2" Offset="1.0" />
+    <!-- Trụ cột kim loại / Biển hiệu 3D -->
+    <LinearGradientBrush x:Key="PoleMetalBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#CBD5E1" Offset="0.0" />
+        <GradientStop Color="#F8FAFC" Offset="0.5" />
+        <GradientStop Color="#94A3B8" Offset="1.0" />
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="PromoGradientBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#FF85A2" Offset="0.0" />
-        <GradientStop Color="#FF69B4" Offset="0.5" />
-        <GradientStop Color="#D8B4FE" Offset="1.0" />
+    <LinearGradientBrush x:Key="SignboardJacketBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F43F5E" Offset="0.0" />
+        <GradientStop Color="#E11D48" Offset="1.0" />
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="NavActiveGradientBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#FF69B4" Offset="0.0" />
-        <GradientStop Color="#FF85A2" Offset="1.0" />
+    <LinearGradientBrush x:Key="SignboardTshirtBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0284C7" Offset="0.0" />
+        <GradientStop Color="#38BDF8" Offset="1.0" />
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="LogoGradientBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF69B4" Offset="0.0" />
-        <GradientStop Color="#FF1493" Offset="1.0" />
+    <LinearGradientBrush x:Key="SignboardSkirtBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E11D48" Offset="0.0" />
+        <GradientStop Color="#F43F5E" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="SignboardPantsBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7C3AED" Offset="0.0" />
+        <GradientStop Color="#A855F7" Offset="1.0" />
     </LinearGradientBrush>
 
     <!-- ========== CORNER RADIUS ========== -->
-    <CornerRadius x:Key="SmallRadius">4</CornerRadius>
-    <CornerRadius x:Key="MediumRadius">8</CornerRadius>
-    <CornerRadius x:Key="LargeRadius">12</CornerRadius>
-    <CornerRadius x:Key="XLargeRadius">16</CornerRadius>
-    <CornerRadius x:Key="RoundRadius">20</CornerRadius>
-    <CornerRadius x:Key="PillRadius">50</CornerRadius>
-
-    <!-- ========== SIZING ========== -->
-    <x:Double x:Key="SidebarWidth">210</x:Double>
-    <x:Double x:Key="RightPanelWidth">260</x:Double>
-    <x:Double x:Key="CardSpacing">12</x:Double>
-    <x:Double x:Key="SectionSpacing">24</x:Double>
-    <x:Double x:Key="NavItemHeight">44</x:Double>
-    <x:Double x:Key="CategoryCardSize">90</x:Double>
-    <x:Double x:Key="ProductCardWidth">180</x:Double>
-    <x:Double x:Key="ProductCardHeight">260</x:Double>
-    <x:Double x:Key="ProductImageHeight">160</x:Double>
-    <x:Double x:Key="BannerHeight">200</x:Double>
-    <x:Double x:Key="SearchBarHeight">44</x:Double>
-    <Thickness x:Key="PagePadding">20,16,20,16</Thickness>
-    <Thickness x:Key="CardPadding">12</Thickness>
-    <Thickness x:Key="SectionMargin">0,24,0,0</Thickness>
+    <CornerRadius x:Key="RadiusSmall">6</CornerRadius>
+    <CornerRadius x:Key="RadiusMedium">12</CornerRadius>
+    <CornerRadius x:Key="RadiusLarge">18</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
 
     <!-- ========== STYLES ========== -->
-
-    <!-- Sidebar Navigation Button -->
-    <Style x:Key="CatstumeNavButton" TargetType="Button">
+    <Style x:Key="NavButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextSubBrush}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Height" Value="{StaticResource NavItemHeight}" />
-        <Setter Property="Padding" Value="16,8,16,8" />
-        <Setter Property="CornerRadius" Value="{StaticResource LargeRadius}" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="BorderThickness" Value="0" />
     </Style>
 
-    <!-- Active Nav Button -->
-    <Style x:Key="CatstumeNavButtonActive" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource NavActiveGradientBrush}" />
-        <Setter Property="Foreground" Value="White" />
+    <Style x:Key="NavButtonActiveStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource PrimaryBrandSoftBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrandColor}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Height" Value="{StaticResource NavItemHeight}" />
-        <Setter Property="Padding" Value="16,8,16,8" />
-        <Setter Property="CornerRadius" Value="{StaticResource LargeRadius}" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="BorderThickness" Value="0" />
-    </Style>
-
-    <!-- Search Box Style -->
-    <Style x:Key="CatstumeSearchBox" TargetType="TextBox">
-        <Setter Property="Background" Value="White" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}" />
-        <Setter Property="BorderThickness" Value="1.5" />
-        <Setter Property="CornerRadius" Value="{StaticResource RoundRadius}" />
-        <Setter Property="Height" Value="{StaticResource SearchBarHeight}" />
-        <Setter Property="Padding" Value="40,10,16,10" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="PlaceholderText" Value="Tìm kiếm tên, danh mục, thương hiệu..." />
-    </Style>
-
-    <!-- Category Card -->
-    <Style x:Key="CatstumeCategoryCard" TargetType="Border">
-        <Setter Property="Background" Value="White" />
-        <Setter Property="CornerRadius" Value="{StaticResource LargeRadius}" />
-        <Setter Property="Width" Value="{StaticResource CategoryCardSize}" />
-        <Setter Property="Height" Value="{StaticResource CategoryCardSize}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderPinkBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="8" />
     </Style>
 
-    <!-- Product Card Border -->
-    <Style x:Key="CatstumeProductCard" TargetType="Border">
+    <Style x:Key="RightMenuBtnStyle" TargetType="Button">
         <Setter Property="Background" Value="White" />
-        <Setter Property="CornerRadius" Value="{StaticResource XLargeRadius}" />
-        <Setter Property="Width" Value="{StaticResource ProductCardWidth}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="0" />
-    </Style>
-
-    <!-- Quick Action Button -->
-    <Style x:Key="CatstumeQuickActionButton" TargetType="Button">
-        <Setter Property="Background" Value="White" />
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextMainBrush}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Height" Value="48" />
-        <Setter Property="Padding" Value="16,8,16,8" />
-        <Setter Property="CornerRadius" Value="{StaticResource LargeRadius}" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-    </Style>
-
-    <!-- Section Title -->
-    <Style x:Key="CatstumeSectionTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-    </Style>
-
-    <!-- Price Text -->
-    <Style x:Key="CatstumePriceText" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{StaticResource AccentCoralBrush}" />
-    </Style>
-
-    <!-- Product Name Text -->
-    <Style x:Key="CatstumeProductName" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="MaxLines" Value="2" />
-    </Style>
-
-    <!-- Tag Badge -->
-    <Style x:Key="CatstumeTagBadge" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource PrimaryPinkBrush}" />
-        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
-        <Setter Property="Padding" Value="8,3,8,3" />
-    </Style>
-
-    <!-- Discount Badge -->
-    <Style x:Key="CatstumeDiscountBadge" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource DiscountRedBrush}" />
-        <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
-        <Setter Property="Padding" Value="8,3,8,3" />
-    </Style>
-
-    <!-- "See All" Link -->
-    <Style x:Key="CatstumeSeeAllLink" TargetType="HyperlinkButton">
-        <Setter Property="Foreground" Value="{StaticResource PrimaryPinkBrush}" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Padding" Value="0" />
-    </Style>
-
-    <!-- Mascot Bubble -->
-    <Style x:Key="CatstumeMascotBubble" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource BackgroundPinkBrush}" />
-        <Setter Property="CornerRadius" Value="{StaticResource LargeRadius}" />
-        <Setter Property="Padding" Value="12" />
-        <Setter Property="BorderBrush" Value="{StaticResource PrimaryPinkLightBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-    </Style>
-
-    <!-- Right Panel Card -->
-    <Style x:Key="CatstumeRightPanelCard" TargetType="Border">
-        <Setter Property="Background" Value="White" />
-        <Setter Property="CornerRadius" Value="{StaticResource LargeRadius}" />
-        <Setter Property="Padding" Value="12" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 

@@ -1,12 +1,12 @@
 using System;
+using System.Net.Sockets;
 using System.Threading.Tasks;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 
-// Đổi "ClothingStore" cho khớp với namespace gốc của project nhóm bạn.
 namespace catstume.Core
 {
     /// <summary>
-    /// Tạo kết nối SQL Server dùng chung cho cả nhóm.
+    /// Tạo kết nối PostgreSQL (Supabase) dùng chung cho cả nhóm.
     /// Mọi module (Sản phẩm, Khách hàng, Đơn hàng...) lấy kết nối qua Database.CreateConnection().
     /// </summary>
     public static class Database
@@ -14,32 +14,26 @@ namespace catstume.Core
         /// <summary>Ghép chuỗi kết nối từ cấu hình (không ghi cứng mật khẩu trong code).</summary>
         public static string BuildConnectionString()
         {
-            var builder = new SqlConnectionStringBuilder
+            var builder = new NpgsqlConnectionStringBuilder
             {
-                DataSource = AppConfig.GetRequired("DB_SERVER"),
-                InitialCatalog = AppConfig.GetRequired("DB_NAME"),
-                ConnectTimeout = int.TryParse(AppConfig.Get("DB_TIMEOUT"), out int timeout) ? timeout : 5,
-                TrustServerCertificate = true
-            };
+                Host     = AppConfig.GetRequired("DB_HOST"),
+                Port     = int.TryParse(AppConfig.Get("DB_PORT"), out int port) ? port : 5432,
+                Database = AppConfig.GetRequired("DB_NAME"),
+                Username = AppConfig.GetRequired("DB_USER"),
+                Password = AppConfig.GetRequired("DB_PASSWORD"),
+                Timeout  = int.TryParse(AppConfig.Get("DB_TIMEOUT"), out int timeout) ? timeout : 5,
 
-            string auth = (AppConfig.Get("DB_AUTH") ?? "windows").ToLowerInvariant();
-            if (auth == "sql")
-            {
-                builder.UserID = AppConfig.GetRequired("DB_USER");
-                builder.Password = AppConfig.GetRequired("DB_PASSWORD");
-            }
-            else
-            {
-                builder.IntegratedSecurity = true;
-            }
+                // Supabase yêu cầu SSL
+                SslMode = SslMode.Require
+            };
 
             return builder.ConnectionString;
         }
 
         /// <summary>Tạo một kết nối mới (chưa mở). Nhớ dùng "using" và gọi Open/OpenAsync.</summary>
-        public static SqlConnection CreateConnection()
+        public static NpgsqlConnection CreateConnection()
         {
-            return new SqlConnection(BuildConnectionString());
+            return new NpgsqlConnection(BuildConnectionString());
         }
 
         /// <summary>
@@ -50,7 +44,7 @@ namespace catstume.Core
         {
             try
             {
-                using SqlConnection connection = CreateConnection();
+                using NpgsqlConnection connection = CreateConnection();
                 await connection.OpenAsync();
                 return (true, "Kết nối cơ sở dữ liệu thành công.");
             }
@@ -59,8 +53,14 @@ namespace catstume.Core
                 // Thiếu cấu hình trong .env
                 return (false, ex.Message);
             }
-            catch (SqlException ex)
+            catch (PostgresException ex)
             {
+                // Lỗi do PostgreSQL server trả về (sai mật khẩu, sai tên database...)
+                return (false, ToUserMessage(ex));
+            }
+            catch (NpgsqlException ex)
+            {
+                // Lỗi kết nối mạng, timeout, DNS...
                 return (false, ToUserMessage(ex));
             }
             catch (Exception ex)
@@ -70,29 +70,65 @@ namespace catstume.Core
         }
 
         /// <summary>
-        /// Đổi lỗi kỹ thuật của SQL Server thành thông báo dễ hiểu cho người dùng.
-        /// Các module khác cũng có thể dùng hàm này khi bắt SqlException.
+        /// Đổi lỗi PostgreSQL server thành thông báo dễ hiểu cho người dùng.
+        /// Các module khác cũng có thể dùng hàm này khi bắt PostgresException.
         /// Lưu ý: không đưa chuỗi kết nối hay mật khẩu vào thông báo.
         /// </summary>
-        public static string ToUserMessage(SqlException ex)
+        public static string ToUserMessage(PostgresException ex)
         {
-            switch (ex.Number)
+            // SqlState theo chuẩn PostgreSQL:
+            // https://www.postgresql.org/docs/current/errcodes-appendix.html
+            switch (ex.SqlState)
             {
-                case 18456:
-                    return "Sai tên đăng nhập hoặc mật khẩu SQL Server. Hãy kiểm tra DB_USER và DB_PASSWORD trong file .env.";
-                case 4060:
-                    return "Không mở được database. Database chưa được tạo hoặc DB_NAME trong file .env bị sai.";
-                case -2:
-                    return "Hết thời gian chờ khi kết nối. Hãy kiểm tra SQL Server đang chạy.";
-                case 2:
-                case 53:
-                case -1:
-                case 10060:
-                case 10061:
-                    return "Không kết nối được tới SQL Server. Hãy kiểm tra SQL Server đang chạy và DB_SERVER trong file .env đúng tên.";
+                case "28P01": // invalid_password
+                case "28000": // invalid_authorization_specification
+                    return "Sai tên đăng nhập hoặc mật khẩu. Hãy kiểm tra DB_USER và DB_PASSWORD trong file .env.";
+                case "3D000": // invalid_catalog_name (database không tồn tại)
+                    return "Không tìm thấy database. Hãy kiểm tra DB_NAME trong file .env.";
+                case "3F000": // invalid_schema_name
+                    return "Schema không tồn tại trên database. Hãy kiểm tra cấu hình Supabase.";
+                case "42501": // insufficient_privilege
+                    return "Tài khoản không có quyền truy cập. Hãy kiểm tra phân quyền trên Supabase.";
+                case "42P01": // undefined_table
+                    return "Bảng chưa được tạo. Hãy chạy file database/schema.sql trên Supabase SQL Editor.";
+                case "53300": // too_many_connections
+                    return "Database đã đạt giới hạn kết nối. Hãy thử lại sau hoặc đóng các kết nối cũ.";
                 default:
-                    return "Lỗi cơ sở dữ liệu (mã " + ex.Number + "): " + ex.Message;
+                    return $"Lỗi cơ sở dữ liệu (mã {ex.SqlState}): {ex.MessageText}";
             }
+        }
+
+        /// <summary>
+        /// Đổi lỗi kết nối mạng / timeout thành thông báo dễ hiểu.
+        /// Các module khác cũng có thể dùng hàm này khi bắt NpgsqlException.
+        /// </summary>
+        public static string ToUserMessage(NpgsqlException ex)
+        {
+            // Nếu lỗi gốc là PostgresException, dùng hàm phía trên
+            if (ex is PostgresException pgEx)
+                return ToUserMessage(pgEx);
+
+            // Lỗi kết nối mạng
+            if (ex.InnerException is SocketException socketEx)
+            {
+                return socketEx.SocketErrorCode switch
+                {
+                    SocketError.HostNotFound =>
+                        "Không tìm thấy máy chủ database. Hãy kiểm tra DB_HOST trong file .env.",
+                    SocketError.ConnectionRefused =>
+                        "Máy chủ từ chối kết nối. Hãy kiểm tra DB_HOST và DB_PORT trong file .env.",
+                    SocketError.TimedOut =>
+                        "Hết thời gian chờ kết nối. Hãy kiểm tra mạng Internet hoặc tăng DB_TIMEOUT.",
+                    _ =>
+                        $"Lỗi mạng ({socketEx.SocketErrorCode}): {socketEx.Message}"
+                };
+            }
+
+            // Lỗi timeout chung của Npgsql
+            if (ex.InnerException is TimeoutException)
+                return "Hết thời gian chờ kết nối. Hãy kiểm tra mạng Internet hoặc tăng DB_TIMEOUT.";
+
+            return "Không kết nối được cơ sở dữ liệu: " + ex.Message;
         }
     }
 }

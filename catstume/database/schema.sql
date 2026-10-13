@@ -59,7 +59,8 @@ CREATE TABLE customers (
     phone         VARCHAR(15)  NOT NULL UNIQUE CHECK (phone ~ '^[0-9]{9,11}$'),
     email         VARCHAR(100),
     address       VARCHAR(300),
-    created_at    TIMESTAMP    NOT NULL DEFAULT (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')
+    created_at    TIMESTAMP    NOT NULL DEFAULT (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh'),
+    is_active     BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
 -- 5. Đơn hàng ---------------------------------------------------

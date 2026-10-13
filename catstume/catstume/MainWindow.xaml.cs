@@ -28,6 +28,7 @@ namespace catstume
         {
             InitializeComponent();
             RootGrid.Loaded += RootGrid_Loaded; // Đã thêm gọi hàm kiểm tra lúc mở app
+            this.Content = new catstume.Customers.CustomerPage();
         }
 
         // Đã thêm hàm xử lý hiển thị lỗi kết nối database

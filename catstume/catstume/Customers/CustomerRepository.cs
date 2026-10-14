@@ -52,25 +52,52 @@ namespace catstume.Customers
         }
 
         /// <summary>
-        /// Tìm khách đang hoạt động theo tên (không phân biệt hoa thường) hoặc SĐT.
-        /// Dùng cho màn hình Tạo đơn hàng.
+        /// Tìm khách theo tên (không phân biệt hoa thường), SĐT, hoặc mã (nếu gõ số).
+        /// keyword rỗng = lấy tất cả. isActive: true/false để lọc trạng thái, null = không lọc.
+        /// limit: số dòng tối đa, null = không giới hạn.
         /// </summary>
-        public List<Customer> SearchActive(string keyword, int limit)
+        public List<Customer> Search(string keyword, bool? isActive, int? limit = null)
         {
-            // Escape ký tự đặc biệt của LIKE để người dùng gõ "%" hay "_" không bị hiểu sai
-            string pattern = "%" + keyword.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+            keyword = (keyword ?? "").Trim();
+
+            var where = new List<string>();
+            using var cmd = new NpgsqlCommand();
+
+            if (keyword.Length > 0)
+            {
+                // Escape ký tự đặc biệt của LIKE để người dùng gõ "%" hay "_" không bị hiểu sai
+                string pattern = "%" + keyword.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+                cmd.Parameters.AddWithValue("kw", pattern);
+
+                string cond = "full_name ILIKE @kw OR phone LIKE @kw";
+                if (int.TryParse(keyword, out int id))
+                {
+                    cond += " OR customer_id = @id";
+                    cmd.Parameters.AddWithValue("id", id);
+                }
+                where.Add("(" + cond + ")");
+            }
+
+            if (isActive.HasValue)
+            {
+                where.Add("is_active = @active");
+                cmd.Parameters.AddWithValue("active", isActive.Value);
+            }
+
+            string sql = $"SELECT {SelectColumns} FROM customers";
+            if (where.Count > 0) sql += " WHERE " + string.Join(" AND ", where);
+            sql += " ORDER BY customer_id DESC";
+            if (limit.HasValue)
+            {
+                sql += " LIMIT @limit";
+                cmd.Parameters.AddWithValue("limit", limit.Value);
+            }
 
             var list = new List<Customer>();
             using var conn = CreateConnection();
             conn.Open();
-            using var cmd = new NpgsqlCommand(
-                $@"SELECT {SelectColumns} FROM customers
-                   WHERE is_active = TRUE
-                     AND (full_name ILIKE @kw OR phone LIKE @kw)
-                   ORDER BY full_name
-                   LIMIT @limit", conn);
-            cmd.Parameters.AddWithValue("kw", pattern);
-            cmd.Parameters.AddWithValue("limit", limit);
+            cmd.Connection = conn;
+            cmd.CommandText = sql;
             using var r = cmd.ExecuteReader();
             while (r.Read()) list.Add(Map(r));
             return list;

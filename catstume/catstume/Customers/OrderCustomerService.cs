@@ -19,8 +19,7 @@ namespace catstume.Customers
         /// <summary>Chỉ trả về khách đang hoạt động (is_active = TRUE), theo use case UC01.</summary>
         public List<CustomerInfo> SearchCustomers(string keyword)
         {
-            keyword = (keyword ?? "").Trim();
-            return _repo.SearchActive(keyword, MaxSuggestions).Select(ToInfo).ToList();
+            return _repo.Search(keyword, isActive: true, limit: MaxSuggestions).Select(ToInfo).ToList();
         }
 
         /// <summary>Trả về cả khách đã ngưng (để xem lại đơn cũ); không có thì trả null.</summary>

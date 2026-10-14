@@ -17,6 +17,9 @@ namespace catstume.Customers
 
         public Customer GetById(int id) => _repo.GetById(id);
 
+        /// <summary>Tìm theo tên / SĐT / mã. isActive = null: lấy cả đang hoạt động và ngưng.</summary>
+        public List<Customer> Search(string keyword, bool? isActive) => _repo.Search(keyword, isActive);
+
         public bool HasOrders(int customerId) => _repo.HasOrders(customerId);
 
         /// <summary>

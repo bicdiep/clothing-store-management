@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Npgsql;
+using catstume.Core;
 
 namespace catstume.Customers
 {
@@ -10,15 +11,8 @@ namespace catstume.Customers
     /// </summary>
     public class CustomerRepository
     {
-        // TẠM THỜI: đọc chuỗi kết nối từ biến môi trường.
-        // Khi Thư xong lớp kết nối ở Core (T3), thay hàm này bằng hàm của Thư.
-        private static NpgsqlConnection CreateConnection()
-        {
-            string cs = Environment.GetEnvironmentVariable("CATSTUME_DB")
-                ?? throw new InvalidOperationException(
-                    "Chưa đặt biến môi trường CATSTUME_DB (chuỗi kết nối Supabase).");
-            return new NpgsqlConnection(cs);
-        }
+        // Dùng lớp kết nối chung của Thư (Core/Database.cs), đọc cấu hình từ file .env
+        private static NpgsqlConnection CreateConnection() => Database.CreateConnection();
 
         private const string SelectColumns =
             "customer_id, full_name, phone, email, address, created_at, is_active";
@@ -55,6 +49,58 @@ namespace catstume.Customers
             cmd.Parameters.AddWithValue("id", id);
             using var r = cmd.ExecuteReader();
             return r.Read() ? Map(r) : null;
+        }
+
+        /// <summary>
+        /// Tìm khách theo tên (không phân biệt hoa thường), SĐT, hoặc mã (nếu gõ số).
+        /// keyword rỗng = lấy tất cả. isActive: true/false để lọc trạng thái, null = không lọc.
+        /// limit: số dòng tối đa, null = không giới hạn.
+        /// </summary>
+        public List<Customer> Search(string keyword, bool? isActive, int? limit = null)
+        {
+            keyword = (keyword ?? "").Trim();
+
+            var where = new List<string>();
+            using var cmd = new NpgsqlCommand();
+
+            if (keyword.Length > 0)
+            {
+                // Escape ký tự đặc biệt của LIKE để người dùng gõ "%" hay "_" không bị hiểu sai
+                string pattern = "%" + keyword.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+                cmd.Parameters.AddWithValue("kw", pattern);
+
+                string cond = "full_name ILIKE @kw OR phone LIKE @kw";
+                if (int.TryParse(keyword, out int id))
+                {
+                    cond += " OR customer_id = @id";
+                    cmd.Parameters.AddWithValue("id", id);
+                }
+                where.Add("(" + cond + ")");
+            }
+
+            if (isActive.HasValue)
+            {
+                where.Add("is_active = @active");
+                cmd.Parameters.AddWithValue("active", isActive.Value);
+            }
+
+            string sql = $"SELECT {SelectColumns} FROM customers";
+            if (where.Count > 0) sql += " WHERE " + string.Join(" AND ", where);
+            sql += " ORDER BY customer_id DESC";
+            if (limit.HasValue)
+            {
+                sql += " LIMIT @limit";
+                cmd.Parameters.AddWithValue("limit", limit.Value);
+            }
+
+            var list = new List<Customer>();
+            using var conn = CreateConnection();
+            conn.Open();
+            cmd.Connection = conn;
+            cmd.CommandText = sql;
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) list.Add(Map(r));
+            return list;
         }
 
         public int Insert(Customer c)

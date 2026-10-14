@@ -2,6 +2,8 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 
 namespace catstume.Customers
 {
@@ -46,12 +48,22 @@ namespace catstume.Customers
 
         // ---------- Dữ liệu ----------
 
+        /// <summary>Tải danh sách theo ô tìm kiếm và bộ lọc trạng thái hiện tại.</summary>
         private async Task LoadDataAsync()
         {
+            string keyword = txtSearch.Text;
+            bool? isActive = cboStatus.SelectedIndex switch
+            {
+                1 => true,   // Đang hoạt động
+                2 => false,  // Ngưng
+                _ => null    // Tất cả
+            };
+
             try
             {
-                var list = await Task.Run(() => _service.GetAll());
+                var list = await Task.Run(() => _service.Search(keyword, isActive));
                 lvCustomers.ItemsSource = list;
+                txtResultCount.Text = $"{list.Count} khách hàng";
             }
             catch (Exception ex)
             {
@@ -86,6 +98,22 @@ namespace catstume.Customers
         private void btnNew_Click(object sender, RoutedEventArgs e) => ClearForm();
 
         private async void btnReload_Click(object sender, RoutedEventArgs e) => await LoadDataAsync();
+
+        // ---------- Tìm kiếm ----------
+
+        private async void btnSearch_Click(object sender, RoutedEventArgs e) => await LoadDataAsync();
+
+        private async void txtSearch_KeyDown(object sender, KeyRoutedEventArgs e)
+        {
+            if (e.Key == VirtualKey.Enter) await LoadDataAsync();
+        }
+
+        private async void cboStatus_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // Sự kiện này chạy cả lúc trang đang khởi tạo, khi đó chưa cần tải
+            if (!IsLoaded) return;
+            await LoadDataAsync();
+        }
 
         private async void btnSave_Click(object sender, RoutedEventArgs e)
         {

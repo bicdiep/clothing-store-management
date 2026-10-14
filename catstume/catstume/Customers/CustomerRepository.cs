@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Npgsql;
+using catstume.Core;
 
 namespace catstume.Customers
 {
@@ -10,15 +11,8 @@ namespace catstume.Customers
     /// </summary>
     public class CustomerRepository
     {
-        // TẠM THỜI: đọc chuỗi kết nối từ biến môi trường.
-        // Khi Thư xong lớp kết nối ở Core (T3), thay hàm này bằng hàm của Thư.
-        private static NpgsqlConnection CreateConnection()
-        {
-            string cs = Environment.GetEnvironmentVariable("CATSTUME_DB")
-                ?? throw new InvalidOperationException(
-                    "Chưa đặt biến môi trường CATSTUME_DB (chuỗi kết nối Supabase).");
-            return new NpgsqlConnection(cs);
-        }
+        // Dùng lớp kết nối chung của Thư (Core/Database.cs), đọc cấu hình từ file .env
+        private static NpgsqlConnection CreateConnection() => Database.CreateConnection();
 
         private const string SelectColumns =
             "customer_id, full_name, phone, email, address, created_at, is_active";
@@ -55,6 +49,31 @@ namespace catstume.Customers
             cmd.Parameters.AddWithValue("id", id);
             using var r = cmd.ExecuteReader();
             return r.Read() ? Map(r) : null;
+        }
+
+        /// <summary>
+        /// Tìm khách đang hoạt động theo tên (không phân biệt hoa thường) hoặc SĐT.
+        /// Dùng cho màn hình Tạo đơn hàng.
+        /// </summary>
+        public List<Customer> SearchActive(string keyword, int limit)
+        {
+            // Escape ký tự đặc biệt của LIKE để người dùng gõ "%" hay "_" không bị hiểu sai
+            string pattern = "%" + keyword.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+
+            var list = new List<Customer>();
+            using var conn = CreateConnection();
+            conn.Open();
+            using var cmd = new NpgsqlCommand(
+                $@"SELECT {SelectColumns} FROM customers
+                   WHERE is_active = TRUE
+                     AND (full_name ILIKE @kw OR phone LIKE @kw)
+                   ORDER BY full_name
+                   LIMIT @limit", conn);
+            cmd.Parameters.AddWithValue("kw", pattern);
+            cmd.Parameters.AddWithValue("limit", limit);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) list.Add(Map(r));
+            return list;
         }
 
         public int Insert(Customer c)

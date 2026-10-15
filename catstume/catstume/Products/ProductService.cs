@@ -21,6 +21,30 @@ namespace catstume.Products
             _repository = repository;
         }
 
+        public List<Product> GetAllProducts() => _repository.GetAllProducts();
+
+        public List<CategoryOption> GetCategories(int? includeCategoryId = null) =>
+            _repository.GetCategories(includeCategoryId);
+
+        /// <summary>Chuẩn hóa, kiểm tra và lưu sản phẩm; danh sách rỗng nghĩa là thành công.</summary>
+        public List<string> SaveProduct(Product product)
+        {
+            ProductValidator.Normalize(product);
+            List<string> errors = ProductValidator.Validate(product);
+            if (errors.Count > 0)
+                return errors;
+
+            product.ProductId = _repository.SaveProduct(product);
+            return errors;
+        }
+
+        public bool SetProductActive(int productId, bool isActive)
+        {
+            if (productId <= 0)
+                throw new System.ArgumentOutOfRangeException(nameof(productId));
+            return _repository.SetProductActive(productId, isActive);
+        }
+
         public List<VariantInfo> SearchVariants(string keyword) =>
             _repository.SearchVariants(keyword);
 

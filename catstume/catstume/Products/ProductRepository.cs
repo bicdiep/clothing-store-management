@@ -19,6 +19,117 @@ namespace catstume.Products
             FROM product_variants pv
             JOIN products p ON p.product_id = pv.product_id";
 
+        public List<Product> GetAllProducts()
+        {
+            var products = new List<Product>();
+            using NpgsqlConnection connection = Database.CreateConnection();
+            connection.Open();
+            using var command = new NpgsqlCommand(@"
+                SELECT p.product_id, p.category_id, c.name, p.name, p.brand,
+                       p.description, p.price, p.image_url, p.status
+                FROM products p
+                JOIN categories c ON c.category_id = p.category_id
+                ORDER BY p.product_id DESC", connection);
+            using NpgsqlDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+                products.Add(MapProduct(reader));
+            return products;
+        }
+
+        /// <summary>
+        /// Lấy danh mục đang hoạt động cho form sản phẩm. Khi sửa sản phẩm,
+        /// vẫn kèm danh mục hiện tại nếu danh mục đó đã ngưng hoạt động.
+        ///
+        /// TODO (Diệp/D3): thay phần đọc categories ở đây bằng hàm dùng chung
+        /// của module Danh mục khi Diệp cung cấp service/API phù hợp.
+        /// </summary>
+        public List<CategoryOption> GetCategories(int? includeCategoryId = null)
+        {
+            var categories = new List<CategoryOption>();
+            using NpgsqlConnection connection = Database.CreateConnection();
+            connection.Open();
+
+            string sql = includeCategoryId.HasValue
+                ? @"SELECT category_id, name, is_active
+                    FROM categories
+                    WHERE is_active = TRUE OR category_id = @includeCategoryId
+                    ORDER BY name"
+                : @"SELECT category_id, name, is_active
+                    FROM categories
+                    WHERE is_active = TRUE
+                    ORDER BY name";
+            using var command = new NpgsqlCommand(sql, connection);
+            if (includeCategoryId.HasValue)
+                command.Parameters.AddWithValue("includeCategoryId", includeCategoryId.Value);
+
+            using NpgsqlDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                categories.Add(new CategoryOption
+                {
+                    CategoryId = reader.GetInt32(0),
+                    Name = reader.GetString(1),
+                    IsActive = reader.GetBoolean(2)
+                });
+            }
+            return categories;
+        }
+
+        /// <summary>Thêm hoặc cập nhật thông tin chung của sản phẩm.</summary>
+        public int SaveProduct(Product product)
+        {
+            using NpgsqlConnection connection = Database.CreateConnection();
+            connection.Open();
+
+            using var command = product.ProductId == 0
+                ? new NpgsqlCommand(@"
+                    INSERT INTO products
+                        (category_id, name, brand, description, price, image_url, status)
+                    VALUES
+                        (@categoryId, @name, @brand, @description, @price, @imageUrl, @status)
+                    RETURNING product_id", connection)
+                : new NpgsqlCommand(@"
+                    UPDATE products
+                    SET category_id = @categoryId,
+                        name = @name,
+                        brand = @brand,
+                        description = @description,
+                        price = @price,
+                        image_url = @imageUrl,
+                        status = @status
+                    WHERE product_id = @productId
+                    RETURNING product_id", connection);
+
+            command.Parameters.AddWithValue("categoryId", product.CategoryId);
+            command.Parameters.AddWithValue("name", product.Name);
+            AddNullableText(command, "brand", product.Brand);
+            AddNullableText(command, "description", product.Description);
+            command.Parameters.AddWithValue("price", product.Price);
+            AddNullableText(command, "imageUrl", product.ImageUrl);
+            command.Parameters.AddWithValue("status", product.IsActive ? "Active" : "Inactive");
+            if (product.ProductId != 0)
+                command.Parameters.AddWithValue("productId", product.ProductId);
+
+            object? result = command.ExecuteScalar();
+            if (result == null || result == DBNull.Value)
+                throw new InvalidOperationException("Không tìm thấy sản phẩm để cập nhật.");
+            return Convert.ToInt32(result);
+        }
+
+        /// <summary>Ngưng bán hoặc mở bán lại; không xóa cứng dữ liệu sản phẩm.</summary>
+        public bool SetProductActive(int productId, bool isActive)
+        {
+            using NpgsqlConnection connection = Database.CreateConnection();
+            connection.Open();
+            using var command = new NpgsqlCommand(@"
+                UPDATE products
+                SET status = @status
+                WHERE product_id = @productId", connection);
+            command.Parameters.AddWithValue("status", isActive ? "Active" : "Inactive");
+            command.Parameters.AddWithValue("productId", productId);
+            return command.ExecuteNonQuery() > 0;
+        }
+
         /// <summary>
         /// Tìm biến thể theo tên sản phẩm, SKU, size hoặc màu.
         /// Biến thể ngưng bán vẫn được trả về với IsActive = false để giao diện
@@ -143,6 +254,27 @@ namespace catstume.Products
                 Stock = reader.GetInt32(5),
                 IsActive = string.Equals(reader.GetString(6), "Active", StringComparison.OrdinalIgnoreCase)
             };
+        }
+
+        private static Product MapProduct(NpgsqlDataReader reader)
+        {
+            return new Product
+            {
+                ProductId = reader.GetInt32(0),
+                CategoryId = reader.GetInt32(1),
+                CategoryName = reader.GetString(2),
+                Name = reader.GetString(3),
+                Brand = reader.IsDBNull(4) ? null : reader.GetString(4),
+                Description = reader.IsDBNull(5) ? null : reader.GetString(5),
+                Price = reader.GetDecimal(6),
+                ImageUrl = reader.IsDBNull(7) ? null : reader.GetString(7),
+                IsActive = string.Equals(reader.GetString(8), "Active", StringComparison.OrdinalIgnoreCase)
+            };
+        }
+
+        private static void AddNullableText(NpgsqlCommand command, string name, string? value)
+        {
+            command.Parameters.AddWithValue(name, (object?)value ?? DBNull.Value);
         }
 
         private static void ValidateTransactionArguments(

@@ -9,6 +9,7 @@ namespace catstume.Orders.Models
         public decimal UnitPrice { get; set; }    // giá chụp lúc thêm -> order_items.unit_price
         public int Quantity { get; set; }
         public int AvailableStock { get; set; }   // tồn lúc thêm, để cảnh báo trên UI
+        public string? ImageUrl { get; set; }
 
         // Luôn tính ra, không cho nhập tay
         public decimal LineTotal { get { return UnitPrice * Quantity; } }

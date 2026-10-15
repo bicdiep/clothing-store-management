@@ -10,5 +10,6 @@ namespace catstume.Orders.Models
         public decimal Price { get; set; }
         public int Stock { get; set; }
         public bool IsActive { get; set; }   // false = ngưng bán
+        public string? ImageUrl { get; set; }
     }
 }

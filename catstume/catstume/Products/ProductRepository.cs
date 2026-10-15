@@ -15,7 +15,7 @@ namespace catstume.Products
     {
         private const string VariantSelect = @"
             SELECT pv.variant_id, p.name, pv.size, pv.color, p.price,
-                   pv.stock_qty, p.status
+                   pv.stock_qty, p.status, p.image_url
             FROM product_variants pv
             JOIN products p ON p.product_id = pv.product_id";
 
@@ -252,7 +252,8 @@ namespace catstume.Products
                 Color = reader.GetString(3),
                 Price = reader.GetDecimal(4),
                 Stock = reader.GetInt32(5),
-                IsActive = string.Equals(reader.GetString(6), "Active", StringComparison.OrdinalIgnoreCase)
+                IsActive = string.Equals(reader.GetString(6), "Active", StringComparison.OrdinalIgnoreCase),
+                ImageUrl = reader.IsDBNull(7) ? null : reader.GetString(7)
             };
         }
 

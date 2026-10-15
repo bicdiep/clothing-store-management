@@ -41,7 +41,8 @@ namespace catstume.Orders.Models
                     Color = v.Color,
                     UnitPrice = v.Price,
                     Quantity = 1,
-                    AvailableStock = v.Stock
+                    AvailableStock = v.Stock,
+                    ImageUrl = v.ImageUrl
                 });
             }
             return null;

@@ -31,11 +31,6 @@ namespace catstume.Orders.UI
             UpdateTotals();
         }
 
-        private void ViewOrdersBtn_Click(object sender, RoutedEventArgs e)
-        {
-            MainWindow.Current?.NavigateToTag("Order");
-        }
-
         // ------------------------------------------------------- Khách hàng
         private async void CustomerBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
         {
@@ -97,21 +92,34 @@ namespace catstume.Orders.UI
         }
 
         // --------------------------------------------------- Tìm / thêm SP
-        private async void VariantBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+        private async Task LoadVariantsAsync(string keyword)
         {
             try
             {
-                string text = (args.QueryText ?? "").Trim();
+                string text = (keyword ?? "").Trim();
                 var list = await Task.Run(() => _products.SearchVariants(text));
                 VariantResults.Clear();
                 foreach (var v in list) VariantResults.Add(v);
-                if (list.Count == 0)
-                    await ShowMessage("Thông báo", "Không tìm thấy sản phẩm.");
             }
             catch (Exception ex)
             {
-                await ShowMessage("Lỗi", "Không thể tìm sản phẩm: " + ex.Message);
+                System.Diagnostics.Debug.WriteLine("Lỗi tìm sản phẩm: " + ex.Message);
             }
+        }
+
+        private async void VariantBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+        {
+            if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+            {
+                await LoadVariantsAsync(sender.Text);
+            }
+        }
+
+        private async void VariantBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+        {
+            await LoadVariantsAsync(args.QueryText);
+            if (VariantResults.Count == 0)
+                await ShowMessage("Thông báo", "Không tìm thấy sản phẩm.");
         }
 
         private async void AddVariant_Click(object sender, RoutedEventArgs e)
@@ -204,6 +212,7 @@ namespace catstume.Orders.UI
             NoteBox.Text = "";
             PaymentBox.SelectedIndex = 0;
             UpdateTotals();
+            _ = LoadVariantsAsync("");
         }
 
         // ------------------------------------------------ Hộp thoại dùng chung (DialogHelper)

@@ -22,6 +22,7 @@ namespace catstume.Orders.ViewModels
         }
 
         public string ProductName { get { return Line.ProductName; } }
+        public string? ImageUrl { get { return Line.ImageUrl; } }
         public string Size { get { return Line.Size; } }
         public string Color { get { return Line.Color; } }
         public string UnitPriceText { get { return Money.Format(Line.UnitPrice); } }

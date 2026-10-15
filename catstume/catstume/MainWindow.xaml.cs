@@ -37,7 +37,6 @@ namespace catstume
         {
             Current = this;
             InitializeComponent();
-
             try
             {
                 StoreCatalogService.EnsureInitialized();

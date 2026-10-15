@@ -312,10 +312,10 @@ namespace catstume.Core
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(AppConfig.Get("DB_SERVER"))) return;
-                using SqlConnection conn = Database.CreateConnection();
+                if (string.IsNullOrWhiteSpace(AppConfig.Get("DB_HOST"))) return;
+                using var conn = Database.CreateConnection();
                 await conn.OpenAsync();
-                // If SQL Server database is configured and reachable, we can enrich stock/prices seamlessly
+                // If PostgreSQL database is configured and reachable, we can enrich stock/prices seamlessly
             }
             catch
             {

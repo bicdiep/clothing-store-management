@@ -31,6 +31,16 @@ namespace catstume.Orders.UI
             UpdateTotals();
         }
 
+        private async void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            await LoadVariantsAsync("");
+        }
+
+        private void ViewOrdersBtn_Click(object sender, RoutedEventArgs e)
+        {
+            MainWindow.Current?.NavigateToTag("Order");
+        }
+
         // ------------------------------------------------------- Khách hàng
         private async void CustomerBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
         {

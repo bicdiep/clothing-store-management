@@ -1,4 +1,4 @@
-# 🎨 CATSTUME UI/UX DESIGN SYSTEM & AGENT CODING RULES
+# CATSTUME UI/UX DESIGN SYSTEM & AGENT CODING RULES
 > **Tài liệu chuẩn hóa giao diện và quy tắc bảo toàn kiến trúc hệ thống dành cho Lập trình viên và AI Agents.**  
 > **Phiên bản:** v5.0 (Playful Boutique Fashion • Clean Glassmorphism • 3D Tactile Physics)  
 > **Vị trí Theme tập trung:** `ms-appx:///UI/CatstumeTheme.xaml`  

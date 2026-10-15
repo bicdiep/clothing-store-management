@@ -7,15 +7,16 @@
     xmlns:vm="using:catstume.Orders.ViewModels"
     Loaded="Page_Loaded">
 
-    <Grid Padding="16" RowSpacing="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>   <!-- tiêu đề -->
-            <RowDefinition Height="Auto"/>   <!-- khách hàng + thanh toán -->
-            <RowDefinition Height="Auto"/>   <!-- ô tìm sản phẩm -->
-            <RowDefinition Height="200"/>    <!-- kết quả tìm -->
-            <RowDefinition Height="*"/>      <!-- chi tiết đơn -->
-            <RowDefinition Height="Auto"/>   <!-- ghi chú, tổng, nút -->
-        </Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Padding="16" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>   <!-- tiêu đề -->
+                <RowDefinition Height="Auto"/>   <!-- khách hàng + thanh toán -->
+                <RowDefinition Height="Auto"/>   <!-- ô tìm sản phẩm -->
+                <RowDefinition Height="150"/>    <!-- kết quả tìm -->
+                <RowDefinition Height="Auto"/>   <!-- chi tiết đơn (giỏ hàng) -->
+                <RowDefinition Height="Auto"/>   <!-- ghi chú, tổng, nút -->
+            </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" Text="Tạo đơn hàng" Style="{StaticResource TitleTextBlockStyle}"/>
 
@@ -78,7 +79,7 @@
         <Grid Grid.Row="4" RowSpacing="4">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- tiêu đề cột -->
@@ -102,7 +103,7 @@
                 <TextBlock Grid.Column="6" Text="Thành tiền" FontWeight="SemiBold"/>
             </Grid>
 
-            <Border Grid.Row="1" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4">
+            <Border Grid.Row="1" MinHeight="160" MaxHeight="260" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4">
                 <ListView ItemsSource="{x:Bind Lines}" SelectionMode="None">
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem">
@@ -164,4 +165,5 @@
                     Style="{StaticResource AccentButtonStyle}" Click="Save_Click"/>
         </Grid>
     </Grid>
+    </ScrollViewer>
 </Page>

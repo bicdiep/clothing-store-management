@@ -62,12 +62,23 @@ namespace catstume.Orders.Models
             _lines.RemoveAll(l => l.VariantId == variantId);
         }
 
-        /// <summary>Kiểm tra cơ bản. Trả về null nếu hợp lệ. (Kiểm tra vượt tồn chặn cứng làm ở T5.)</summary>
+        /// <summary>Kiểm tra hợp lệ đơn hàng cho T5. Trả về null nếu hợp lệ, hoặc câu thông báo lỗi.</summary>
         public string Validate()
         {
-            // CustomerId có thể null (khách vãng lai)
-            if (_lines.Count == 0) return "Đơn hàng chưa có sản phẩm.";
-            if (_lines.Any(l => l.Quantity <= 0)) return "Số lượng phải lớn hơn 0.";
+            // 1. Chặn đơn rỗng
+            if (_lines.Count == 0) return "Đơn hàng chưa có sản phẩm nào.";
+
+            // 2. Chặn số lượng <= 0
+            if (_lines.Any(l => l.Quantity <= 0)) return "Số lượng sản phẩm phải lớn hơn 0.";
+
+            // 3. Chặn cứng vượt tồn kho khả dụng
+            var overStockItem = _lines.FirstOrDefault(l => l.Quantity > l.AvailableStock);
+            if (overStockItem != null)
+            {
+                return $"Sản phẩm '{overStockItem.ProductName}' ({overStockItem.Size} - {overStockItem.Color}) " +
+                       $"chỉ còn tồn {overStockItem.AvailableStock}, không đủ để bán {overStockItem.Quantity}.";
+            }
+
             return null;
         }
     }

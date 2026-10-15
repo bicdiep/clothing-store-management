@@ -1,18 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page x:Class="catstume.Shared.DiscountPage"
+<Page
+    x:Class="catstume.Shared.DiscountPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:catstume.Shared"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d" Background="Transparent">
-    <Grid Padding="32">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
-            <FontIcon Glyph="&#xE8EC;" FontSize="48" Foreground="{StaticResource PrimaryPinkLightBrush}" HorizontalAlignment="Center"/>
-            <TextBlock Text="Ưu đãi dành cho bạn" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-            <TextBlock Text="Trang này đang được phát triển ✨" FontSize="14" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
-            <Border Background="{StaticResource BackgroundPinkBrush}" CornerRadius="{StaticResource LargeRadius}" Padding="24,16" HorizontalAlignment="Center">
-                <TextBlock Text="🎁 Nhiều ưu đãi hấp dẫn sắp được cập nhật~" FontSize="13" Foreground="{StaticResource PrimaryPinkBrush}"/>
-            </Border>
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="20" Padding="24,18,24,34">
+
+            <!-- Clean Vouchers Section -->
+            <StackPanel Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                    <Image Source="ms-appx:///Assets/Icons/voucher_ticket.svg" Width="22" Height="22"/>
+                    <TextBlock Text="Kho Voucher ưu đãi"
+                               FontSize="18.5"
+                               FontWeight="ExtraBold"
+                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                </StackPanel>
+                <shared:WrapPanel x:Name="VouchersWrapPanel" MinItemWidth="320"/>
+            </StackPanel>
+
+            <!-- Flash Sale Products -->
+            <StackPanel Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                    <Image Source="ms-appx:///Assets/Icons/tag_sale.svg" Width="21" Height="21"/>
+                    <TextBlock Text="Sản phẩm giảm giá"
+                               FontSize="18"
+                               FontWeight="ExtraBold"
+                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <Border Background="{StaticResource PrimaryGradientBrush}"
+                            BorderBrush="{StaticResource Primary3DLipBrush}"
+                            BorderThickness="1,1,1,2.2"
+                            CornerRadius="8"
+                            Padding="8,2">
+                        <TextBlock Text="SALE" FontSize="10" FontWeight="ExtraBold" Foreground="White"/>
+                    </Border>
+                </StackPanel>
+                <shared:WrapPanel x:Name="SaleProductsWrapPanel"/>
+            </StackPanel>
+
         </StackPanel>
-    </Grid>
+    </ScrollViewer>
 </Page>

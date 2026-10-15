@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60" width="220" height="60">
+  <defs>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="50%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="glassRimPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="shinePurple" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadowPurple" x="-10%" y="-20%" width="130%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#6D28D9" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Arrow left shape -->
+  <polygon points="0,30 18,0 220,0 220,60 18,60"
+           fill="url(#purpleGrad)" filter="url(#shadowPurple)"/>
+  <polygon points="0,30 18,0 220,0 220,60 18,60"
+           fill="none" stroke="url(#glassRimPurple)" stroke-width="2"/>
+  <polygon points="0,30 18,0 220,0 220,30 18,30"
+           fill="url(#shinePurple)"/>
+
+  <text x="120" y="36" font-family="Segoe UI, Arial, sans-serif"
+        font-size="18" font-weight="800" fill="white"
+        text-anchor="middle" letter-spacing="2">QUẦN ÁO</text>
+</svg>

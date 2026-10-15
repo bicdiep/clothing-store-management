@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180" width="160" height="180">
+  <defs>
+    <!-- Mascot body (warm brown like ref image horse/bear) -->
+    <radialGradient id="bodyGrad" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#D4956A"/>
+      <stop offset="60%" stop-color="#B87544"/>
+      <stop offset="100%" stop-color="#8B5A32"/>
+    </radialGradient>
+    <radialGradient id="faceGrad" cx="40%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#E8B08A"/>
+      <stop offset="100%" stop-color="#C8855A"/>
+    </radialGradient>
+    <radialGradient id="bellyGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F5D5B8"/>
+      <stop offset="100%" stop-color="#E8C09A"/>
+    </radialGradient>
+    <linearGradient id="cupGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="cupRedStripe" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#FB7185"/>
+    </linearGradient>
+    <filter id="mascotShadow" x="-20%" y="-10%" width="150%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#8B5A32" flood-opacity="0.3"/>
+    </filter>
+    <!-- Steam -->
+    <filter id="steam">
+      <feGaussianBlur stdDeviation="1"/>
+    </filter>
+  </defs>
+
+  <!-- Shadow on ground -->
+  <ellipse cx="80" cy="172" rx="42" ry="8" fill="#8B5A32" opacity="0.15"/>
+
+  <!-- Body -->
+  <ellipse cx="80" cy="118" rx="46" ry="50" fill="url(#bodyGrad)" filter="url(#mascotShadow)"/>
+  <!-- Belly patch -->
+  <ellipse cx="80" cy="126" rx="28" ry="32" fill="url(#bellyGrad)"/>
+
+  <!-- Head -->
+  <circle cx="80" cy="68" r="40" fill="url(#bodyGrad)"/>
+  <!-- Face lighter patch -->
+  <ellipse cx="80" cy="74" rx="26" ry="20" fill="url(#faceGrad)"/>
+
+  <!-- Ears -->
+  <circle cx="50" cy="38" r="14" fill="url(#bodyGrad)"/>
+  <circle cx="50" cy="38" r="8" fill="url(#faceGrad)"/>
+  <circle cx="110" cy="38" r="14" fill="url(#bodyGrad)"/>
+  <circle cx="110" cy="38" r="8" fill="url(#faceGrad)"/>
+
+  <!-- Eyes (cute, big) -->
+  <circle cx="68" cy="66" r="9" fill="#1E293B"/>
+  <circle cx="92" cy="66" r="9" fill="#1E293B"/>
+  <!-- Eye shine -->
+  <circle cx="71" cy="63" r="3.5" fill="white"/>
+  <circle cx="95" cy="63" r="3.5" fill="white"/>
+  <!-- Pupil -->
+  <circle cx="69" cy="67" r="4" fill="#0F172A"/>
+  <circle cx="93" cy="67" r="4" fill="#0F172A"/>
+
+  <!-- Nose -->
+  <ellipse cx="80" cy="78" rx="7" ry="5" fill="#8B5A32"/>
+  <ellipse cx="80" cy="77" rx="5" ry="3" fill="#A06040" opacity="0.6"/>
+
+  <!-- Smile -->
+  <path d="M 68,86 Q 80,96 92,86" stroke="#6B3A1F" stroke-width="2.5"
+        fill="none" stroke-linecap="round"/>
+
+  <!-- Blush cheeks -->
+  <ellipse cx="58" cy="80" rx="10" ry="7" fill="#FDA4AF" opacity="0.5"/>
+  <ellipse cx="102" cy="80" rx="10" ry="7" fill="#FDA4AF" opacity="0.5"/>
+
+  <!-- Arms -->
+  <ellipse cx="36" cy="118" rx="14" ry="26" fill="url(#bodyGrad)" transform="rotate(-20, 36, 118)"/>
+  <ellipse cx="124" cy="110" rx="14" ry="26" fill="url(#bodyGrad)" transform="rotate(20, 124, 110)"/>
+
+  <!-- Cup in right hand -->
+  <!-- Cup body -->
+  <rect x="106" y="90" width="26" height="32" rx="6" fill="url(#cupGrad)" stroke="#DBEAFE" stroke-width="1.5"/>
+  <!-- Cup stripe red -->
+  <rect x="106" y="100" width="26" height="8" rx="0" fill="url(#cupRedStripe)" opacity="0.8"/>
+  <!-- Cup handle -->
+  <path d="M 132,96 Q 142,96 142,106 Q 142,116 132,116" stroke="#CBD5E1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Cup steam -->
+  <path d="M 114,88 Q 116,82 114,76" stroke="#CBD5E1" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <path d="M 120,87 Q 122,80 120,74" stroke="#CBD5E1" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <path d="M 126,88 Q 128,82 126,76" stroke="#CBD5E1" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Legs -->
+  <ellipse cx="64" cy="160" rx="20" ry="14" fill="url(#bodyGrad)"/>
+  <ellipse cx="96" cy="160" rx="20" ry="14" fill="url(#bodyGrad)"/>
+  <!-- Feet paws -->
+  <ellipse cx="60" cy="165" rx="18" ry="10" fill="#8B5A32"/>
+  <ellipse cx="100" cy="165" rx="18" ry="10" fill="#8B5A32"/>
+</svg>

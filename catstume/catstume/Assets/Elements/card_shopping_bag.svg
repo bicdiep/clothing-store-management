@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <!-- Sky gradient bg for card -->
+    <radialGradient id="skyBg" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="60%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </radialGradient>
+    <!-- Card glass surface -->
+    <linearGradient id="cardGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#F0F9FF" stop-opacity="0.85"/>
+    </linearGradient>
+    <!-- Logo icon red gradient -->
+    <linearGradient id="logoRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BE123C"/>
+      <stop offset="100%" stop-color="#FB7185"/>
+    </linearGradient>
+    <!-- Card shadow -->
+    <filter id="cardShadow" x="-15%" y="-15%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0284C7" flood-opacity="0.2"/>
+    </filter>
+    <!-- Ribbon bow gradient -->
+    <linearGradient id="bowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#FFF1F2"/>
+      <stop offset="100%" stop-color="#FDA4AF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Card background -->
+  <rect x="6" y="6" width="148" height="148" rx="24" fill="url(#skyBg)" opacity="0.6"/>
+  <rect x="6" y="6" width="148" height="148" rx="24" fill="url(#cardGlass)" filter="url(#cardShadow)"/>
+
+  <!-- Glass rim border -->
+  <rect x="6" y="6" width="148" height="148" rx="24"
+        fill="none" stroke="white" stroke-opacity="0.6" stroke-width="2"/>
+
+  <!-- Inner shine stripe top -->
+  <rect x="18" y="12" width="124" height="32" rx="14" fill="white" opacity="0.45"/>
+
+  <!-- Bow ribbon (decorative, ref image: shopping bag with bow) -->
+  <!-- Bow loop left -->
+  <ellipse cx="63" cy="56" rx="18" ry="13" fill="url(#bowGrad)" opacity="0.9" transform="rotate(-20, 63, 56)"/>
+  <!-- Bow loop right -->
+  <ellipse cx="97" cy="56" rx="18" ry="13" fill="url(#bowGrad)" opacity="0.9" transform="rotate(20, 97, 56)"/>
+  <!-- Bow center knot -->
+  <ellipse cx="80" cy="58" rx="9" ry="7" fill="#FDA4AF"/>
+  <ellipse cx="80" cy="57" rx="7" ry="5" fill="#FFFFFF" opacity="0.7"/>
+
+  <!-- Shopping bag body -->
+  <rect x="44" y="68" width="72" height="60" rx="10"
+        fill="white" opacity="0.85" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Bag shine -->
+  <rect x="50" y="73" width="28" height="20" rx="6" fill="white" opacity="0.6"/>
+  <!-- Bag handles -->
+  <path d="M 60,68 Q 60,52 72,52 Q 84,52 84,68" stroke="#CBD5E1" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- Bag logo dot -->
+  <circle cx="80" cy="98" r="10" fill="url(#logoRed)"/>
+  <text x="80" y="103" font-family="Segoe UI, Arial, sans-serif" font-size="11"
+        font-weight="900" fill="white" text-anchor="middle">C</text>
+
+  <!-- Label text -->
+  <text x="80" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="11"
+        font-weight="700" fill="#0284C7" text-anchor="middle" opacity="0.0">SALE</text>
+</svg>

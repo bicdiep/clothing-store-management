@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -14,22 +15,23 @@ namespace catstume.Shared
 
         private readonly string[] _luckyQuotes = new[]
         {
-            "Cùng mình khám phá những item xinh xắn nhất hôm nay nhé! ✨",
-            "Mèo thần tài chúc bạn một ngày ngập tràn niềm vui và may mắn! 🐾",
-            "Nhập mã CATSTUME50 để được giảm 50k cho đơn đầu tiên nha! 🎁",
-            "Áo khoác hoodie mới về cực tôn dáng, ghé xem ngay kẻo hết size nè! 👚",
-            "Meow meow~ Cảm ơn sen đã ghé Catstume! Bạn muốn chọn đồ gì nào? 💖",
-            "Vừa có thêm voucher Freeship toàn quốc đó nha sen ơi! 🚚"
+            "Mã CATSTUME50 giảm ngay 50K",
+            "Freeship tự động từ đơn 299K",
+            "BST Pastel Cloud mới lên kệ",
+            "Mã CLOUD100K giảm 100K đơn 699K",
+            "Hỗ trợ đổi size tận nhà 15 ngày"
         };
 
         public LuckyCatWidget()
         {
             InitializeComponent();
 
-            // Set up paw waving animation timer
+            ProductCardFactory.AttachGlassElevation(MascotContainer, 8f);
+            ProductCardFactory.AttachTactilePress(InteractButton, 1.8, 6f);
+
             _waveTimer = new DispatcherTimer
             {
-                Interval = TimeSpan.FromMilliseconds(220)
+                Interval = TimeSpan.FromMilliseconds(240)
             };
             _waveTimer.Tick += WaveTimer_Tick;
             _waveTimer.Start();
@@ -37,27 +39,21 @@ namespace catstume.Shared
 
         private void WaveTimer_Tick(object? sender, object e)
         {
-            // Waving animation (-35 to -5 degrees)
-            if (_waveDirection)
-            {
-                PawRotate.Angle = -35;
-            }
-            else
-            {
-                PawRotate.Angle = -5;
-            }
+            PawRotate.Angle = _waveDirection ? -34 : -6;
             _waveDirection = !_waveDirection;
         }
 
         private void MascotContainer_PointerEntered(object sender, PointerRoutedEventArgs e)
         {
-            MascotContainer.BorderBrush = (SolidColorBrush)Application.Current.Resources["PrimaryBrandBrush"];
-            PawRotate.Angle = -45; // paw raises higher excitedly
+            MascotContainer.BorderBrush = (Brush)Application.Current.Resources["GlassActive3DBorderBrush"];
+            MascotContainer.Translation = new Vector3(0, -2f, 14f);
+            PawRotate.Angle = -45;
         }
 
         private void MascotContainer_PointerExited(object sender, PointerRoutedEventArgs e)
         {
-            MascotContainer.BorderBrush = (SolidColorBrush)Application.Current.Resources["BorderPinkBrush"];
+            MascotContainer.BorderBrush = (Brush)Application.Current.Resources["Glass3DBorderBrush"];
+            MascotContainer.Translation = new Vector3(0, 0f, 8f);
         }
 
         private void MascotContainer_PointerPressed(object sender, PointerRoutedEventArgs e)

@@ -3,154 +3,408 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- ======================================================== -->
-    <!-- CATSTUME THEME - LUXURY GLASSMORPHISM & RED-PINK GRADIENT -->
-    <!-- ======================================================== -->
+    <!-- ==================================================================== -->
+    <!-- CATSTUME DESIGN SYSTEM v5 — CLEAN HARMONIOUS PASTEL SKY × CANDY PINK -->
+    <!-- Palette: Clean Pearl-Sky Canvas (#F4F7FC), Frosted White Glass,      -->
+    <!-- Luminous Candy-Pink Gradients & Tactile 3D Push-Buttons              -->
+    <!-- ==================================================================== -->
 
-    <!-- ========== BASE COLORS ========== -->
-    <Color x:Key="RedCrimsonColor">#E11D48</Color>
-    <Color x:Key="RedRoseColor">#F43F5E</Color>
-    <Color x:Key="PinkFlamingoColor">#FB7185</Color>
-    <Color x:Key="PinkBlushLightColor">#FFE4E6</Color>
+    <!-- ─── 0. CENTRALIZED TYPOGRAPHY TOKENS (Ready for custom fonts) ──── -->
+    <FontFamily x:Key="CatstumeDisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="CatstumeBodyFont">Segoe UI Variable Text, Segoe UI</FontFamily>
 
-    <!-- Legacy Color Keys để tương thích tuyệt đối mọi file XAML -->
-    <Color x:Key="PrimaryBrandColor">#F43F5E</Color>
-    <Color x:Key="PrimaryBrandDarkColor">#E11D48</Color>
-    <Color x:Key="PrimaryBrandLightColor">#FDA4AF</Color>
-    <Color x:Key="PrimaryBrandSoftColor">#FFF1F2</Color>
-    <Color x:Key="PrimaryPinkColor">#F43F5E</Color>
-    <Color x:Key="PrimaryPinkLightColor">#FDA4AF</Color>
-    <Color x:Key="PrimaryPinkDarkColor">#E11D48</Color>
-    <Color x:Key="BackgroundPinkColor">#FFF1F2</Color>
-    <Color x:Key="TextPrimaryColor">#0F172A</Color>
-    <Color x:Key="BorderPinkColor">#FFE4E6</Color>
-    
-    <!-- Text Colors -->
-    <Color x:Key="TextHeaderColor">#0F172A</Color>
-    <Color x:Key="TextBodyColor">#334155</Color>
-    <Color x:Key="TextMutedColor">#94A3B8</Color>
+    <!-- ─── 1. CORE COLOR TOKENS ────────────────────────────────────────── -->
 
-    <!-- Pastel accents -->
-    <Color x:Key="MintGreenColor">#10B981</Color>
-    <Color x:Key="LavenderPurpleColor">#8B5CF6</Color>
+    <!-- Primary: Candy Pink / Raspberry -->
+    <Color x:Key="PrimaryColor">#FF4785</Color>
+    <Color x:Key="PrimaryDarkColor">#E11D62</Color>
+    <Color x:Key="PrimaryDeepColor">#BE1250</Color>
+    <Color x:Key="PrimarySoftColor">#FFF0F6</Color>
+    <Color x:Key="PrimaryPaleColor">#FFE4EF</Color>
+    <Color x:Key="PrimaryLightColor">#FF94B8</Color>
 
-    <!-- ========== SOLID BRUSHES ========== -->
-    <SolidColorBrush x:Key="TextHeaderBrush" Color="{StaticResource TextHeaderColor}" />
-    <SolidColorBrush x:Key="TextMainBrush" Color="{StaticResource TextHeaderColor}" />
-    <SolidColorBrush x:Key="TextBodyBrush" Color="{StaticResource TextBodyColor}" />
-    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
-    <SolidColorBrush x:Key="RedRoseBrush" Color="{StaticResource RedRoseColor}" />
-    <SolidColorBrush x:Key="RedCrimsonBrush" Color="{StaticResource RedCrimsonColor}" />
-    <SolidColorBrush x:Key="MintGreenBrush" Color="{StaticResource MintGreenColor}" />
-    <SolidColorBrush x:Key="LavenderPurpleBrush" Color="{StaticResource LavenderPurpleColor}" />
+    <!-- Secondary: Pastel Sky Blue -->
+    <Color x:Key="SecondaryColor">#38BDF8</Color>
+    <Color x:Key="SecondaryDarkColor">#0284C7</Color>
+    <Color x:Key="SecondaryDeepColor">#0369A1</Color>
+    <Color x:Key="SecondarySoftColor">#EAF6FF</Color>
+    <Color x:Key="SecondaryPaleColor">#F2FAFF</Color>
 
-    <!-- Legacy Solid Brushes -->
-    <SolidColorBrush x:Key="PrimaryBrandBrush" Color="{StaticResource PrimaryBrandColor}" />
-    <SolidColorBrush x:Key="PrimaryBrandDarkBrush" Color="{StaticResource PrimaryBrandDarkColor}" />
-    <SolidColorBrush x:Key="PrimaryBrandLightBrush" Color="{StaticResource PrimaryBrandLightColor}" />
-    <SolidColorBrush x:Key="PrimaryBrandSoftBrush" Color="{StaticResource PrimaryBrandSoftColor}" />
-    <SolidColorBrush x:Key="PrimaryPinkBrush" Color="{StaticResource PrimaryPinkColor}" />
-    <SolidColorBrush x:Key="PrimaryPinkLightBrush" Color="{StaticResource PrimaryPinkLightColor}" />
-    <SolidColorBrush x:Key="PrimaryPinkDarkBrush" Color="{StaticResource PrimaryPinkDarkColor}" />
-    <SolidColorBrush x:Key="BackgroundPinkBrush" Color="{StaticResource BackgroundPinkColor}" />
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
-    <SolidColorBrush x:Key="BorderPinkBrush" Color="{StaticResource BorderPinkColor}" />
+    <!-- Accents: Cream Butter Yellow, Peach, Lavender, Mint -->
+    <Color x:Key="AccentCreamColor">#FFF8DB</Color>
+    <Color x:Key="AccentAmberColor">#F59F00</Color>
+    <Color x:Key="AccentAmberDarkColor">#D97706</Color>
 
-    <!-- ========== GRADIENT BRUSHES ========== -->
+    <Color x:Key="AccentPeachSoftColor">#FFF0E6</Color>
+    <Color x:Key="AccentPeachColor">#FF7A59</Color>
+
+    <Color x:Key="AccentLavenderColor">#F3EEFF</Color>
+    <Color x:Key="AccentPurpleColor">#7C4DFF</Color>
+    <Color x:Key="AccentPurpleDarkColor">#5E35B1</Color>
+
+    <Color x:Key="AccentMintSoftColor">#E6FCF5</Color>
+    <Color x:Key="AccentMintColor">#0CA678</Color>
+
+    <!-- Backgrounds: Clean Pearl-Sky & Frosted White Glass -->
+    <Color x:Key="BgMainColor">#F4F7FC</Color>
+    <Color x:Key="BgSurfaceColor">#F0FFFFFF</Color>
+    <Color x:Key="BgSurface2Color">#E8FFF5F9</Color>
+    <Color x:Key="BgSurface3Color">#E8F0F8FF</Color>
+    <Color x:Key="BgCreamWarmColor">#FFFDF7</Color>
+
+    <!-- Borders: Clean Soft Icy-Sky & Blush Rim -->
+    <Color x:Key="BorderSubtleColor">#DCE6F5</Color>
+    <Color x:Key="BorderColor">#FFD2E4</Color>
+    <Color x:Key="BorderFocusColor">#FF85B3</Color>
+
+    <!-- Typography Colors: Deep Midnight Navy & Slate -->
+    <Color x:Key="TextPrimaryColor">#1A2138</Color>
+    <Color x:Key="TextSecondaryColor">#4A5578</Color>
+    <Color x:Key="TextMutedColor">#7E8BA8</Color>
+    <Color x:Key="TextOnDarkColor">#FFFFFF</Color>
+
+    <!-- Legacy Color Aliases -->
+    <Color x:Key="RedCrimsonColor">#E11D62</Color>
+    <Color x:Key="RedRoseColor">#FF4785</Color>
+    <Color x:Key="PinkFlamingoColor">#FF6B9E</Color>
+    <Color x:Key="PinkBlushLightColor">#FFE4EF</Color>
+    <Color x:Key="PrimaryBrandColor">#FF4785</Color>
+    <Color x:Key="PrimaryBrandDarkColor">#E11D62</Color>
+    <Color x:Key="PrimaryBrandLightColor">#FF94B8</Color>
+    <Color x:Key="PrimaryBrandSoftColor">#FFF0F6</Color>
+    <Color x:Key="PrimaryPinkColor">#FF4785</Color>
+    <Color x:Key="PrimaryPinkLightColor">#FF94B8</Color>
+    <Color x:Key="PrimaryPinkDarkColor">#E11D62</Color>
+    <Color x:Key="BackgroundPinkColor">#FFF0F6</Color>
+    <Color x:Key="BorderPinkColor">#FFE4EF</Color>
+    <Color x:Key="TextHeaderColor">#1A2138</Color>
+    <Color x:Key="TextBodyColor">#4A5578</Color>
+    <Color x:Key="MintGreenColor">#0CA678</Color>
+    <Color x:Key="LavenderPurpleColor">#7C4DFF</Color>
+    <Color x:Key="WarmCreamColor">#FFF8DB</Color>
+    <Color x:Key="VividRedColor">#F43F7A</Color>
+    <Color x:Key="PinkDawnColor">#FFB3C6</Color>
+    <Color x:Key="SkyBlueVividColor">#38BDF8</Color>
+
+    <!-- ─── 2. SOLID COLOR BRUSHES ──────────────────────────────────────── -->
+    <SolidColorBrush x:Key="PrimaryBrush"            Color="{StaticResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="PrimaryDarkBrush"        Color="{StaticResource PrimaryDarkColor}"/>
+    <SolidColorBrush x:Key="PrimaryDeepBrush"        Color="{StaticResource PrimaryDeepColor}"/>
+    <SolidColorBrush x:Key="PrimarySoftBrush"        Color="#FFF0F6"/>
+    <SolidColorBrush x:Key="PrimaryPaleBrush"        Color="#FFE4EF"/>
+    <SolidColorBrush x:Key="PrimaryLightBrush"       Color="{StaticResource PrimaryLightColor}"/>
+
+    <SolidColorBrush x:Key="SecondaryBrush"          Color="{StaticResource SecondaryColor}"/>
+    <SolidColorBrush x:Key="SecondaryDarkBrush"      Color="{StaticResource SecondaryDarkColor}"/>
+    <SolidColorBrush x:Key="SecondaryDeepBrush"      Color="{StaticResource SecondaryDeepColor}"/>
+    <SolidColorBrush x:Key="SecondarySoftBrush"      Color="#EAF6FF"/>
+    <SolidColorBrush x:Key="SecondaryPaleBrush"      Color="#F2FAFF"/>
+
+    <SolidColorBrush x:Key="AccentCreamBrush"        Color="#FFF8DB"/>
+    <SolidColorBrush x:Key="AccentAmberBrush"        Color="{StaticResource AccentAmberColor}"/>
+    <SolidColorBrush x:Key="AccentAmberDarkBrush"    Color="{StaticResource AccentAmberDarkColor}"/>
+    <SolidColorBrush x:Key="AccentPeachSoftBrush"    Color="#FFF0E6"/>
+    <SolidColorBrush x:Key="AccentPeachBrush"        Color="{StaticResource AccentPeachColor}"/>
+    <SolidColorBrush x:Key="AccentLavenderBrush"     Color="#F3EEFF"/>
+    <SolidColorBrush x:Key="AccentPurpleBrush"       Color="{StaticResource AccentPurpleColor}"/>
+    <SolidColorBrush x:Key="AccentMintSoftBrush"     Color="#E6FCF5"/>
+    <SolidColorBrush x:Key="AccentMintBrush"         Color="{StaticResource AccentMintColor}"/>
+
+    <SolidColorBrush x:Key="BgMainBrush"             Color="{StaticResource BgMainColor}"/>
+    <SolidColorBrush x:Key="BgSurfaceBrush"          Color="{StaticResource BgSurfaceColor}"/>
+    <SolidColorBrush x:Key="BgSurface2Brush"         Color="{StaticResource BgSurface2Color}"/>
+    <SolidColorBrush x:Key="BgSurface3Brush"         Color="{StaticResource BgSurface3Color}"/>
+    <SolidColorBrush x:Key="BgCreamWarmBrush"        Color="{StaticResource BgCreamWarmColor}"/>
+
+    <SolidColorBrush x:Key="BorderSubtleBrush"       Color="{StaticResource BorderSubtleColor}"/>
+    <SolidColorBrush x:Key="BorderBrush2"            Color="{StaticResource BorderColor}"/>
+    <SolidColorBrush x:Key="BorderFocusBrush"        Color="{StaticResource BorderFocusColor}"/>
+
+    <SolidColorBrush x:Key="TextPrimaryBrush"        Color="{StaticResource TextPrimaryColor}"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush"      Color="{StaticResource TextSecondaryColor}"/>
+    <SolidColorBrush x:Key="TextMutedBrush"          Color="{StaticResource TextMutedColor}"/>
+
+    <!-- Legacy Brush Aliases -->
+    <SolidColorBrush x:Key="TextHeaderBrush"         Color="{StaticResource TextPrimaryColor}"/>
+    <SolidColorBrush x:Key="TextMainBrush"           Color="{StaticResource TextPrimaryColor}"/>
+    <SolidColorBrush x:Key="TextBodyBrush"           Color="{StaticResource TextSecondaryColor}"/>
+    <SolidColorBrush x:Key="RedRoseBrush"            Color="{StaticResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="RedCrimsonBrush"         Color="{StaticResource PrimaryDarkColor}"/>
+    <SolidColorBrush x:Key="MintGreenBrush"          Color="{StaticResource AccentMintColor}"/>
+    <SolidColorBrush x:Key="LavenderPurpleBrush"     Color="{StaticResource AccentPurpleColor}"/>
+    <SolidColorBrush x:Key="PrimaryBrandBrush"       Color="{StaticResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="PrimaryBrandDarkBrush"   Color="{StaticResource PrimaryDarkColor}"/>
+    <SolidColorBrush x:Key="PrimaryBrandLightBrush"  Color="{StaticResource PrimaryLightColor}"/>
+    <SolidColorBrush x:Key="PrimaryBrandSoftBrush"   Color="{StaticResource PrimarySoftColor}"/>
+    <SolidColorBrush x:Key="PrimaryPinkBrush"        Color="{StaticResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="PrimaryPinkLightBrush"   Color="{StaticResource PrimaryLightColor}"/>
+    <SolidColorBrush x:Key="PrimaryPinkDarkBrush"    Color="{StaticResource PrimaryDarkColor}"/>
+    <SolidColorBrush x:Key="BackgroundPinkBrush"     Color="{StaticResource PrimarySoftColor}"/>
+    <SolidColorBrush x:Key="BorderPinkBrush"         Color="{StaticResource BorderSubtleColor}"/>
+    <SolidColorBrush x:Key="GlassShadowBrush"        Color="#141A2138"/>
+
+    <!-- ─── 3. CLEAN HARMONIOUS GLASS & 3D BRUSHES (MATCHING REFERENCE) ─── -->
+
+    <!-- Main Container Glass Brush: Frosted translucent sheen with 40~60% opacity
+         for authentic iOS/macOS Clean Glassmorphism. -->
+    <LinearGradientBrush x:Key="GlassCardBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#90FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#78FFFFFF" Offset="0.5"/>
+        <GradientStop Color="#60FFFFFF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Softer Glass Brush for Secondary/Inner Elements (40~50% opacity) -->
+    <LinearGradientBrush x:Key="GlassCardSoftBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#80FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#68FFFFFF" Offset="0.5"/>
+        <GradientStop Color="#50FFFFFF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Frosted Glass Button Surface (45~55% opacity) -->
+    <LinearGradientBrush x:Key="GlassButtonBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#88FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#68FFFFFF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Header Glass Brush: Real in-app acrylic blur with ~50% translucency -->
+    <AcrylicBrush x:Key="GlassHeaderBrush"
+                  TintColor="#FFFFFF"
+                  TintOpacity="0.50"
+                  FallbackColor="#80FFFFFF"/>
+
+    <!-- Translucent Sky Header Brush (revealing pixel sky &amp; clouds beneath like Image 2) -->
+    <LinearGradientBrush x:Key="TranslucentSkyHeaderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#50FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#30FFFFFF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Soft Glassmorphism Input Brush (pill with 85% opacity) -->
+    <LinearGradientBrush x:Key="SoftGlassInputBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F0FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#DDF0FDFF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Soft Glassmorphism Pill Button Brush -->
+    <LinearGradientBrush x:Key="SoftGlassPillBtnBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F5FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#E6F2FEFF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Soft Glass Border Rim Brush -->
+    <LinearGradientBrush x:Key="SoftGlassBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0.0"/>
+        <GradientStop Color="#90BAE6FD" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Sidebar Glass Brush: real in-app acrylic blur with ~50% translucency -->
+    <AcrylicBrush x:Key="GlassSidebarBrush"
+                  TintColor="#FFFFFF"
+                  TintOpacity="0.50"
+                  FallbackColor="#80FFFFFF"/>
+
+    <!-- Search / Pill Frosted Input Glass Brush: acrylic blur with ~45% translucency -->
+    <AcrylicBrush x:Key="GlassInputBrush"
+                  TintColor="#FFFFFF"
+                  TintOpacity="0.45"
+                  FallbackColor="#70FFFFFF"/>
+
+    <!-- Active Sidebar Pill Background (Soft Blush Pink Pill like Reference) -->
+    <LinearGradientBrush x:Key="SidebarActivePillBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FFEBF2" Offset="0.0"/>
+        <GradientStop Color="#FFF2F7" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Clean Glass Rim Border (Soft White Specular Top -> Airy Ice-Sky Bottom Edge) -->
+    <LinearGradientBrush x:Key="Glass3DBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#80FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#E2EBF5" Offset="0.5"/>
+        <GradientStop Color="#D0DEED" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Active Pink-Sky 3D Rim Border on Hover -->
+    <LinearGradientBrush x:Key="GlassActive3DBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFE8F2" Offset="0.0"/>
+        <GradientStop Color="#FF85B3" Offset="0.5"/>
+        <GradientStop Color="#7CC8F8" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- 3D Tactile Primary Button Border with Moderate Lip (Soft Gloss Top -> Clean Rose Lip) -->
+    <LinearGradientBrush x:Key="Primary3DLipBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF8CB5" Offset="0.0"/>
+        <GradientStop Color="#F43F7A" Offset="0.5"/>
+        <GradientStop Color="#D42660" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Primary Candy-Pink CTA Gradient (Matches Reference Image) -->
+    <LinearGradientBrush x:Key="PrimaryGradientBrush" StartPoint="0,0" EndPoint="1,0.5">
+        <GradientStop Color="#FF5B93" Offset="0.0"/>
+        <GradientStop Color="#FF4785" Offset="0.5"/>
+        <GradientStop Color="#F43A78" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Soft Pastel Pink × Sky Blue Boutique Banner Brush -->
+    <LinearGradientBrush x:Key="BoutiquePastelBannerBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#70FFF0F6" Offset="0.0"/>
+        <GradientStop Color="#65F4F8FD" Offset="0.5"/>
+        <GradientStop Color="#70EAF6FF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Hero Left Readability Scrim (Ultra-Light so Pastel Clouds Shine Through!) -->
+    <LinearGradientBrush x:Key="HeroLeftScrimBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#50FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#30FFFFFF" Offset="0.45"/>
+        <GradientStop Color="#10FFFFFF" Offset="0.75"/>
+        <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Clean Harmonious Pearl-Sky Application Canvas (Matches Reference Image) -->
+    <LinearGradientBrush x:Key="AppBgBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EEF4FC" Offset="0.0"/>
+        <GradientStop Color="#F4F8FD" Offset="0.48"/>
+        <GradientStop Color="#EAF2FA" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- Legacy Gradient Aliases -->
+    <LinearGradientBrush x:Key="HeroSkyBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E8F4FE" Offset="0.0"/>
+        <GradientStop Color="#FCE7F3" Offset="0.6"/>
+        <GradientStop Color="#FFE8F2" Offset="1.0"/>
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="LuxuryRedPinkGradientBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#BE123C" Offset="0.0" />
-        <GradientStop Color="#E11D48" Offset="0.35" />
-        <GradientStop Color="#F43F5E" Offset="0.75" />
-        <GradientStop Color="#FB7185" Offset="1.0" />
+        <GradientStop Color="#FF6FA5" Offset="0.0"/>
+        <GradientStop Color="#F43A78" Offset="1.0"/>
     </LinearGradientBrush>
-
     <LinearGradientBrush x:Key="BrandButtonBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#E11D48" Offset="0.0" />
-        <GradientStop Color="#F43F5E" Offset="0.5" />
-        <GradientStop Color="#FDA4AF" Offset="1.0" />
+        <GradientStop Color="#FF6FA5" Offset="0.0"/>
+        <GradientStop Color="#F43A78" Offset="1.0"/>
     </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="GlassRimGradientBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#B0FFFFFF" Offset="0.0" />
-        <GradientStop Color="#30FFFFFF" Offset="0.5" />
-        <GradientStop Color="#40F43F5E" Offset="1.0" />
+    <LinearGradientBrush x:Key="GlassRimGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0.0"/>
+        <GradientStop Color="#CCD9EE" Offset="1.0"/>
     </LinearGradientBrush>
-
     <LinearGradientBrush x:Key="GlassSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#EEFFFFFF" Offset="0.0" />
-        <GradientStop Color="#D6FFFFFF" Offset="1.0" />
+        <GradientStop Color="#F4FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#F0F7FBFF" Offset="1.0"/>
     </LinearGradientBrush>
-
     <LinearGradientBrush x:Key="AppAuraBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FFF5F7" Offset="0.0" />
-        <GradientStop Color="#F8FAFC" Offset="0.4" />
-        <GradientStop Color="#EFF6FF" Offset="0.8" />
-        <GradientStop Color="#FFF1F2" Offset="1.0" />
+        <GradientStop Color="#F5F8FD" Offset="0.0"/>
+        <GradientStop Color="#EEF4FC" Offset="1.0"/>
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="HeroSkyLuxuryBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#0284C7" Offset="0.0" />
-        <GradientStop Color="#38BDF8" Offset="0.3" />
-        <GradientStop Color="#BAE6FD" Offset="0.6" />
-        <GradientStop Color="#FED7AA" Offset="0.85" />
-        <GradientStop Color="#FDA4AF" Offset="1.0" />
-    </LinearGradientBrush>
+    <!-- ─── 4. BORDER RADIUS TOKENS ─────────────────────────────────────── -->
+    <CornerRadius x:Key="RadiusHero">24</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">20</CornerRadius>
+    <CornerRadius x:Key="RadiusInput">22</CornerRadius>
+    <CornerRadius x:Key="RadiusButton">22</CornerRadius>
+    <CornerRadius x:Key="RadiusBadge">10</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+    <CornerRadius x:Key="LargeRadius">20</CornerRadius>
 
-    <LinearGradientBrush x:Key="PoleMetalBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#CBD5E1" Offset="0.0" />
-        <GradientStop Color="#F8FAFC" Offset="0.5" />
-        <GradientStop Color="#94A3B8" Offset="1.0" />
-    </LinearGradientBrush>
+    <!-- ─── 5. TACTILE 3D & GLASS COMPONENT STYLES (MODERATE ELEVATION) ──── -->
 
-    <LinearGradientBrush x:Key="SignboardSkirtBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#E11D48" Offset="0.0" />
-        <GradientStop Color="#F43F5E" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="SignboardTshirtBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#0284C7" Offset="0.0" />
-        <GradientStop Color="#38BDF8" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="SignboardPantsBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#7C3AED" Offset="0.0" />
-        <GradientStop Color="#A855F7" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <SolidColorBrush x:Key="GlassShadowBrush" Color="#18E11D48" />
-
-    <!-- Corner Radius -->
-    <CornerRadius x:Key="LargeRadius">16</CornerRadius>
-
-    <!-- ========== STYLES CHO NÚT BẤM ========== -->
-    <Style x:Key="GlassNavBtnStyle" TargetType="Button">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource TextBodyBrush}" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Height" Value="48" />
-        <Setter Property="Padding" Value="14,10" />
-        <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="BorderThickness" Value="0" />
+    <!-- Primary 3D Tactile Pill CTA Button (Moderate Elevation) -->
+    <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+        <Setter Property="Background"                  Value="{StaticResource PrimaryGradientBrush}"/>
+        <Setter Property="Foreground"                  Value="White"/>
+        <Setter Property="FontFamily"                  Value="{StaticResource CatstumeDisplayFont}"/>
+        <Setter Property="FontSize"                    Value="14"/>
+        <Setter Property="FontWeight"                  Value="ExtraBold"/>
+        <Setter Property="Height"                      Value="44"/>
+        <Setter Property="Padding"                     Value="20,0"/>
+        <Setter Property="CornerRadius"                Value="22"/>
+        <Setter Property="BorderThickness"             Value="1,1,1,2.2"/>
+        <Setter Property="BorderBrush"                 Value="{StaticResource Primary3DLipBrush}"/>
     </Style>
 
-    <Style x:Key="GlassNavBtnActiveStyle" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource LuxuryRedPinkGradientBrush}" />
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Height" Value="48" />
-        <Setter Property="Padding" Value="14,10" />
-        <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="BorderThickness" Value="0" />
+    <!-- Secondary / Frosted Glass Pill Button (40~60% Opacity + Moderate Elevation) -->
+    <Style x:Key="OutlineButtonStyle" TargetType="Button">
+        <Setter Property="Background"                  Value="{StaticResource GlassButtonBrush}"/>
+        <Setter Property="Foreground"                  Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="FontFamily"                  Value="{StaticResource CatstumeDisplayFont}"/>
+        <Setter Property="FontSize"                    Value="14"/>
+        <Setter Property="FontWeight"                  Value="ExtraBold"/>
+        <Setter Property="Height"                      Value="44"/>
+        <Setter Property="Padding"                     Value="20,0"/>
+        <Setter Property="CornerRadius"                Value="22"/>
+        <Setter Property="BorderThickness"             Value="1,1,1,2.0"/>
+        <Setter Property="BorderBrush"                 Value="{StaticResource Glass3DBorderBrush}"/>
     </Style>
 
-    <!-- Legacy Style Aliases cho MainWindow.xaml.cs -->
-    <Style x:Key="CatstumeNavButton" TargetType="Button" BasedOn="{StaticResource GlassNavBtnStyle}" />
-    <Style x:Key="CatstumeNavButtonActive" TargetType="Button" BasedOn="{StaticResource GlassNavBtnActiveStyle}" />
+    <!-- Glass Pill Filter Button (Inactive — 40~50% Opacity) -->
+    <Style x:Key="FilterPillButtonStyle" TargetType="Button">
+        <Setter Property="Background"                  Value="{StaticResource GlassButtonBrush}"/>
+        <Setter Property="Foreground"                  Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="FontFamily"                  Value="{StaticResource CatstumeBodyFont}"/>
+        <Setter Property="FontSize"                    Value="13"/>
+        <Setter Property="FontWeight"                  Value="Bold"/>
+        <Setter Property="Height"                      Value="36"/>
+        <Setter Property="Padding"                     Value="16,0"/>
+        <Setter Property="CornerRadius"                Value="18"/>
+        <Setter Property="BorderThickness"             Value="1,1,1,1.8"/>
+        <Setter Property="BorderBrush"                 Value="{StaticResource Glass3DBorderBrush}"/>
+    </Style>
+
+    <!-- Glass Pill Filter Button (Active — Candy Pink Pill) -->
+    <Style x:Key="FilterPillButtonActiveStyle" TargetType="Button">
+        <Setter Property="Background"                  Value="{StaticResource PrimaryGradientBrush}"/>
+        <Setter Property="Foreground"                  Value="White"/>
+        <Setter Property="FontFamily"                  Value="{StaticResource CatstumeDisplayFont}"/>
+        <Setter Property="FontSize"                    Value="13"/>
+        <Setter Property="FontWeight"                  Value="ExtraBold"/>
+        <Setter Property="Height"                      Value="36"/>
+        <Setter Property="Padding"                     Value="18,0"/>
+        <Setter Property="CornerRadius"                Value="18"/>
+        <Setter Property="BorderThickness"             Value="1,1,1,2.2"/>
+        <Setter Property="BorderBrush"                 Value="{StaticResource Primary3DLipBrush}"/>
+    </Style>
+
+    <!-- Navigation Sidebar Button: Inactive -->
+    <Style x:Key="NavButtonStyle" TargetType="Button">
+        <Setter Property="Background"                  Value="Transparent"/>
+        <Setter Property="Foreground"                  Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="FontFamily"                  Value="{StaticResource CatstumeBodyFont}"/>
+        <Setter Property="HorizontalAlignment"         Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment"  Value="Stretch"/>
+        <Setter Property="Height"                      Value="48"/>
+        <Setter Property="Padding"                     Value="8,0,12,0"/>
+        <Setter Property="CornerRadius"                Value="24"/>
+        <Setter Property="FontSize"                    Value="14"/>
+        <Setter Property="FontWeight"                  Value="SemiBold"/>
+        <Setter Property="BorderThickness"             Value="0"/>
+    </Style>
+
+    <!-- Navigation Sidebar Button: Active (Soft Blush Pink Pill matching Reference) -->
+    <Style x:Key="NavButtonActiveStyle" TargetType="Button">
+        <Setter Property="Background"                  Value="{StaticResource SidebarActivePillBrush}"/>
+        <Setter Property="Foreground"                  Value="{StaticResource PrimaryDarkBrush}"/>
+        <Setter Property="FontFamily"                  Value="{StaticResource CatstumeDisplayFont}"/>
+        <Setter Property="HorizontalAlignment"         Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment"  Value="Stretch"/>
+        <Setter Property="Height"                      Value="48"/>
+        <Setter Property="Padding"                     Value="8,0,12,0"/>
+        <Setter Property="CornerRadius"                Value="24"/>
+        <Setter Property="FontSize"                    Value="14"/>
+        <Setter Property="FontWeight"                  Value="ExtraBold"/>
+        <Setter Property="BorderThickness"             Value="1,1,1,2.2"/>
+        <Setter Property="BorderBrush"                 Value="#FFD2E4"/>
+    </Style>
+
+    <!-- Header Circular Action Icon Button -->
+    <Style x:Key="IconButtonStyle" TargetType="Button">
+        <Setter Property="Background"                  Value="{StaticResource GlassCardBrush}"/>
+        <Setter Property="Foreground"                  Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Width"                       Value="42"/>
+        <Setter Property="Height"                      Value="42"/>
+        <Setter Property="Padding"                     Value="0"/>
+        <Setter Property="CornerRadius"                Value="21"/>
+        <Setter Property="BorderThickness"             Value="1.2,1.2,1.2,2.8"/>
+        <Setter Property="BorderBrush"                 Value="{StaticResource Glass3DBorderBrush}"/>
+    </Style>
+
+    <!-- Legacy Style Aliases -->
+    <Style x:Key="GlassNavBtnStyle"        TargetType="Button" BasedOn="{StaticResource NavButtonStyle}"/>
+    <Style x:Key="GlassNavBtnActiveStyle"  TargetType="Button" BasedOn="{StaticResource NavButtonActiveStyle}"/>
+    <Style x:Key="CatstumeNavButton"       TargetType="Button" BasedOn="{StaticResource NavButtonStyle}"/>
+    <Style x:Key="CatstumeNavButtonActive" TargetType="Button" BasedOn="{StaticResource NavButtonActiveStyle}"/>
 
 </ResourceDictionary>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Page
-    x:Class="catstume.Shared.HomePage"
+    x:Class="catstume.UI.HomePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:shared="using:catstume.Shared"
+    xmlns:ui="using:catstume.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
@@ -117,12 +117,12 @@
 
                             <!-- Slogan in shades of Blue (Replacing Black & Pink) -->
                             <StackPanel Spacing="4">
-                                <TextBlock Text="CỬA HÀNG CASTUME"
+                                <TextBlock Text="Cửa hàng catstume"
                                            FontSize="32"
                                            FontWeight="ExtraBold"
                                            Foreground="{StaticResource SecondaryDeepBrush}"/>
                                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                    <TextBlock Text="Đến với không gian thời trang rộng lớn"
+                                    <TextBlock Text="Đến với không gian thời trang"
                                                FontSize="27"
                                                FontWeight="ExtraBold"
                                                Foreground="{StaticResource SecondaryDarkBrush}"/>
@@ -131,7 +131,7 @@
                             </StackPanel>
 
                             <!-- Subtitle text -->
-                            <TextBlock Text="Set đồ xinh xắn, phụ kiện trendy, ưu đãi hấp dẫn mỗi ngày chỉ có tại CATSTUME!"
+                            <TextBlock Text="Set đồ xinh xắn, phụ kiện trendy, ưu đãi hấp dẫn mỗi ngày có tại CATSTUME!"
                                        FontSize="12.5"
                                        Foreground="{StaticResource TextSecondaryBrush}"
                                        MaxWidth="420"
@@ -349,7 +349,7 @@
                 </Border>
 
                 <!-- Responsive Product Cards Grid -->
-                <shared:WrapPanel x:Name="ProductsWrapPanel"/>
+                <ui:WrapPanel x:Name="ProductsWrapPanel"/>
 
                 <!-- Empty Search State -->
                 <Border x:Name="EmptyStateCard"

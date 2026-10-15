@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 
-namespace catstume.Shared
+namespace catstume.UI
 {
     public sealed partial class LuckyCatWidget : UserControl
     {

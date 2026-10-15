@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using catstume.Core;
 using catstume.Shared;
+using catstume.UI;
 
 namespace catstume.Categories
 {

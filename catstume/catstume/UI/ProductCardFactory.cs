@@ -13,8 +13,9 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
 using catstume.Core;
+using catstume.Shared;
 
-namespace catstume.Shared
+namespace catstume.UI
 {
     /// <summary>
     /// Component tái sử dụng tạo Product Card hiệu ứng iOS Clean Glass, nút bấm 3D Tactile
@@ -203,14 +204,54 @@ namespace catstume.Shared
             bool loadedRealImage = false;
             if (!string.IsNullOrWhiteSpace(product.ImageUrl))
             {
-                string candidatePath = System.IO.Path.Combine(AppContext.BaseDirectory, product.ImageUrl.Replace('/', System.IO.Path.DirectorySeparatorChar));
-                if (File.Exists(candidatePath))
+                try
                 {
-                    try
+                    Uri? imageUri = null;
+                    string trimmedUrl = product.ImageUrl.Trim();
+
+                    if (trimmedUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                        trimmedUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                        trimmedUrl.StartsWith("ms-appx://", StringComparison.OrdinalIgnoreCase))
+                    {
+                        imageUri = new Uri(trimmedUrl);
+                    }
+                    else if (File.Exists(trimmedUrl))
+                    {
+                        imageUri = new Uri(trimmedUrl);
+                    }
+                    else
+                    {
+                        string candidatePath = System.IO.Path.Combine(AppContext.BaseDirectory, trimmedUrl.Replace('/', System.IO.Path.DirectorySeparatorChar));
+                        if (File.Exists(candidatePath))
+                        {
+                            imageUri = new Uri(candidatePath);
+                        }
+                        else
+                        {
+                            // Tự động ghép link Supabase Storage nhóm: bucket item-pic
+                            string? projectRef = GetSupabaseProjectRef();
+                            if (!string.IsNullOrEmpty(projectRef))
+                            {
+                                string relative = trimmedUrl.TrimStart('/');
+                                if (relative.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    relative = "item-pic/" + relative.Substring("images/".Length);
+                                }
+                                else if (!relative.StartsWith("item-pic/", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    relative = "item-pic/" + relative;
+                                }
+                                string supabaseStorageUrl = $"https://{projectRef}.supabase.co/storage/v1/object/public/{relative}";
+                                imageUri = new Uri(supabaseStorageUrl);
+                            }
+                        }
+                    }
+
+                    if (imageUri != null)
                     {
                         var img = new Image
                         {
-                            Source = new BitmapImage(new Uri(candidatePath)),
+                            Source = new BitmapImage(imageUri),
                             Stretch = Stretch.UniformToFill
                         };
                         img.ImageFailed += (s, e) =>
@@ -221,10 +262,10 @@ namespace catstume.Shared
                         visualContainer.Children.Add(img);
                         loadedRealImage = true;
                     }
-                    catch
-                    {
-                        loadedRealImage = false;
-                    }
+                }
+                catch
+                {
+                    loadedRealImage = false;
                 }
             }
 
@@ -842,6 +883,24 @@ namespace catstume.Shared
                 StoreCatalogService.AddToCart(product, selectedSize, selectedColor, quantity);
                 onAddedToCart?.Invoke(product);
             }
+        }   
+
+        private static string? GetSupabaseProjectRef()
+        {
+            string? user = AppConfig.Get("DB_USER");
+            if (!string.IsNullOrWhiteSpace(user) && user.Contains('.'))
+            {
+                return user.Substring(user.IndexOf('.') + 1).Trim();
+            }
+
+            string? connStr = AppConfig.Get("CATSTUME_DB");
+            if (!string.IsNullOrWhiteSpace(connStr))
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(connStr, @"Username=postgres\.([^;]+)");
+                if (match.Success) return match.Groups[1].Value.Trim();
+            }
+
+            return null;
         }
     }
 }

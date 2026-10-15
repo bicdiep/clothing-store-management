@@ -19,9 +19,11 @@ using catstume.Categories;
 using catstume.Core;
 using catstume.Customers;
 using catstume.Orders;
+using catstume.Orders.UI;
 using catstume.Products;
 using catstume.Reports;
 using catstume.Shared;
+using catstume.UI;
 
 namespace catstume
 {
@@ -98,7 +100,7 @@ namespace catstume
 
                 RefreshHeaderAndCartDrawer();
 
-                string initialPage = Environment.GetEnvironmentVariable("CATSTUME_PAGE") ?? "Categories";
+                string initialPage = Environment.GetEnvironmentVariable("CATSTUME_PAGE") ?? "Home";
                 NavigateToTag(initialPage);
 
                 string? screenshotPath = Environment.GetEnvironmentVariable("CATSTUME_SCREENSHOT");
@@ -374,16 +376,21 @@ namespace catstume
                     break;
                 case "Products":
                     SetActiveNavButton(NavProducts);
-                    ContentFrame.Navigate(typeof(ProductsPage));
+                    ContentFrame.Navigate(typeof(ProductPage));
                     break;
                 case "Customers":
                     SetActiveNavButton(NavCustomers);
-                    ContentFrame.Navigate(typeof(CustomersPage));
+                    ContentFrame.Navigate(typeof(CustomerPage));
                     break;
                 case "Orders":
-                case "Order":
+                case "CreateOrder":
                     SetActiveNavButton(NavOrders);
-                    ContentFrame.Navigate(typeof(OrdersPage));
+                    ContentFrame.Navigate(typeof(CreateOrderPage));
+                    break;
+                case "Order":
+                case "OrderList":
+                    SetActiveNavButton(NavOrders);
+                    ContentFrame.Navigate(typeof(OrderPage));
                     break;
                 case "Inventory":
                     SetActiveNavButton(NavInventory);

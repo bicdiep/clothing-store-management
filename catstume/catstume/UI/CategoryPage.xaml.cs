@@ -8,8 +8,9 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using catstume.Core;
+using catstume.Shared;
 
-namespace catstume.Shared
+namespace catstume.UI
 {
     public sealed partial class CategoryPage : Page
     {

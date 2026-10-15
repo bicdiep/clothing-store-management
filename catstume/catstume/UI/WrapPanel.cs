@@ -3,7 +3,7 @@ using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-namespace catstume.Shared
+namespace catstume.UI
 {
     /// <summary>
     /// Adaptive Responsive Grid/WrapPanel tự động chia cột đều nhau (3, 4, 5, 6 cột)

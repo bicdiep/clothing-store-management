@@ -7,8 +7,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using catstume.Core;
+using catstume.Shared;
 
-namespace catstume.Shared
+namespace catstume.UI
 {
     public sealed partial class DiscountPage : Page
     {

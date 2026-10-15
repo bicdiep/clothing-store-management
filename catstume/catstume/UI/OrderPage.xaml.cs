@@ -7,8 +7,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using catstume.Core;
+using catstume.Shared;
 
-namespace catstume.Shared
+namespace catstume.UI
 {
     public sealed partial class OrderPage : Page
     {
@@ -174,6 +175,11 @@ namespace catstume.Shared
         private void OpenCartBtn_Click(object sender, RoutedEventArgs e)
         {
             MainWindow.Current?.ToggleCartDrawer(true);
+        }
+
+        private void CreateOrderQuickBtn_Click(object sender, RoutedEventArgs e)
+        {
+            MainWindow.Current?.NavigateToTag("Orders");
         }
     }
 }

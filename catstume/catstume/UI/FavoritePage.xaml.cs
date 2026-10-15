@@ -2,8 +2,9 @@ using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using catstume.Core;
+using catstume.Shared;
 
-namespace catstume.Shared
+namespace catstume.UI
 {
     public sealed partial class FavoritePage : Page
     {

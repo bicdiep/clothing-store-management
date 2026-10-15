@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Windows.UI;
 using Microsoft.UI;
 using Microsoft.UI.Text;
@@ -9,8 +10,10 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using catstume.Core;
+using catstume.Products;
+using catstume.Shared;
 
-namespace catstume.Shared
+namespace catstume.UI
 {
     /// <summary>
     /// HomePage — Trang chủ Catstume Boutique (Clean Harmonious Glass × 3D Tactile UI).
@@ -21,6 +24,7 @@ namespace catstume.Shared
         private string _selectedFilterMode = "all";
         private int _selectedSortIndex = 0;
         private bool _isLoaded;
+        private readonly List<ProductItem> _dbProducts = new();
 
         public HomePage()
         {
@@ -29,7 +33,7 @@ namespace catstume.Shared
             Unloaded += HomePage_Unloaded;
         }
 
-        private void HomePage_Loaded(object sender, RoutedEventArgs e)
+        private async void HomePage_Loaded(object sender, RoutedEventArgs e)
         {
             _isLoaded = true;
             _selectedCategoryCode = StoreCatalogService.CurrentCategoryCode ?? "all";
@@ -53,6 +57,8 @@ namespace catstume.Shared
 
             RenderCategories();
             RenderProducts();
+
+            await LoadProductsFromDatabaseAsync();
         }
 
         private void HomePage_Unloaded(object sender, RoutedEventArgs e)
@@ -90,7 +96,8 @@ namespace catstume.Shared
                 var cat = categories[idx];
                 bool isActive = string.Equals(cat.Code, _selectedCategoryCode, StringComparison.OrdinalIgnoreCase);
 
-                int count = StoreCatalogService.Products.Count(p => string.Equals(p.CategoryCode, cat.Code, StringComparison.OrdinalIgnoreCase));
+                int count = (_dbProducts.Count > 0 ? _dbProducts : StoreCatalogService.Products)
+                    .Count(p => string.Equals(p.CategoryCode, cat.Code, StringComparison.OrdinalIgnoreCase));
 
                 var cardBtn = new Button
                 {
@@ -194,7 +201,7 @@ namespace catstume.Shared
             if (ProductsWrapPanel == null) return;
             ProductsWrapPanel.Children.Clear();
 
-            IEnumerable<ProductItem> query = StoreCatalogService.Products;
+            IEnumerable<ProductItem> query = _dbProducts.Count > 0 ? _dbProducts : StoreCatalogService.Products;
 
             if (!string.IsNullOrWhiteSpace(_selectedCategoryCode) && _selectedCategoryCode != "all")
             {
@@ -317,5 +324,82 @@ namespace catstume.Shared
         {
             MainWindow.Current?.NavigateToTag("Discount");
         }
+
+        private async Task LoadProductsFromDatabaseAsync()
+        {
+            try
+            {
+                var repo = new ProductRepository();
+                var products = await Task.Run(() => repo.GetAllProducts());
+                if (products != null && products.Count > 0)
+                {
+                    _dbProducts.Clear();
+                    foreach (var p in products.Where(x => x.IsActive))
+                    {
+                        _dbProducts.Add(new ProductItem
+                        {
+                            Id = p.ProductId,
+                            CategoryId = p.CategoryId,
+                            CategoryCode = GetCategoryCode(p.CategoryId),
+                            CategoryName = p.CategoryName,
+                            Name = p.Name,
+                            Brand = p.Brand ?? "Catstume",
+                            Description = p.Description ?? "",
+                            Price = p.Price,
+                            OriginalPrice = p.Price * 1.15m,
+                            ImageUrl = p.ImageUrl,
+                            IllustrationType = GetIllustrationForCategory(p.CategoryId),
+                            StudioBgHex = "#FFF5F7",
+                            GarmentPrimaryHex = "#F43F5E",
+                            GarmentSecondaryHex = "#FDA4AF",
+                            GarmentAccentHex = "#FFFFFF",
+                            BadgeText = p.ProductId % 3 == 0 ? "Bán chạy" : (p.ProductId % 2 == 0 ? "Mới về" : null),
+                            BadgeKind = p.ProductId % 3 == 0 ? "Best" : (p.ProductId % 2 == 0 ? "New" : "None"),
+                            Rating = 4.8 + (p.ProductId % 3) * 0.1,
+                            SoldCount = 40 + (p.ProductId * 7),
+                            StockQty = 25,
+                            Sizes = new List<string> { "S", "M", "L", "XL" },
+                            Colors = new List<ProductColorOption>
+                            {
+                                new ProductColorOption { Name = "Hồng Pastel", Hex = "#F472B6" },
+                                new ProductColorOption { Name = "Trắng", Hex = "#FFFFFF" },
+                                new ProductColorOption { Name = "Đen", Hex = "#1E1E24" }
+                            }
+                        });
+                    }
+
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        RenderCategories();
+                        RenderProducts();
+                    });
+                }
+            }
+            catch
+            {
+                // Fallback to canonical mock products gracefully without throwing UI exceptions
+            }
+        }
+
+        private static string GetCategoryCode(int categoryId) => categoryId switch
+        {
+            1 => "tshirt",
+            2 => "shirt",
+            3 => "pants",
+            4 => "pants",
+            5 => "dress",
+            6 => "jacket",
+            _ => "all"
+        };
+
+        private static string GetIllustrationForCategory(int categoryId) => categoryId switch
+        {
+            1 => "TShirt",
+            2 => "Shirt",
+            3 or 4 => "Pants",
+            5 => "Dress",
+            6 => "Hoodie",
+            _ => "Hoodie"
+        };
     }
 }

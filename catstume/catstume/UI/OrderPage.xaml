@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Page
-    x:Class="catstume.Shared.OrderPage"
+    x:Class="catstume.UI.OrderPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -35,18 +35,28 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <Button x:Name="OpenCartFromOrderBtn"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Height="40"
-                            Padding="18,0"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Click="OpenCartBtn_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="7">
-                            <Image Source="ms-appx:///Assets/Icons/cart_white.svg" Width="18" Height="18"/>
-                            <TextBlock Text="Mở giỏ hàng" FontSize="13" FontWeight="ExtraBold" Foreground="White"/>
-                        </StackPanel>
-                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="CreateOrderQuickBtn"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Height="40"
+                                Padding="16,0"
+                                Click="CreateOrderQuickBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <FontIcon Glyph="&#xE710;" FontSize="13"/>
+                                <TextBlock Text="Tạo đơn hàng" FontSize="13" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="OpenCartFromOrderBtn"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="40"
+                                Padding="18,0"
+                                Click="OpenCartBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Image Source="ms-appx:///Assets/Icons/cart_white.svg" Width="18" Height="18"/>
+                                <TextBlock Text="Mở giỏ hàng" FontSize="13" FontWeight="ExtraBold" Foreground="White"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Grid>
             </Border>
 

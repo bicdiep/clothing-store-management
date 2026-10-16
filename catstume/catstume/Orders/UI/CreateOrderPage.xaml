@@ -5,168 +5,566 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="using:catstume.Orders.Models"
     xmlns:vm="using:catstume.Orders.ViewModels"
+    Background="Transparent"
+    FontFamily="{StaticResource CatstumeBodyFont}"
     Loaded="Page_Loaded">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid Padding="16" RowSpacing="12">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>   <!-- tiêu đề -->
-                <RowDefinition Height="Auto"/>   <!-- khách hàng + thanh toán -->
-                <RowDefinition Height="Auto"/>   <!-- ô tìm sản phẩm -->
-                <RowDefinition Height="150"/>    <!-- kết quả tìm -->
-                <RowDefinition Height="Auto"/>   <!-- chi tiết đơn (giỏ hàng) -->
-                <RowDefinition Height="Auto"/>   <!-- ghi chú, tổng, nút -->
-            </Grid.RowDefinitions>
+        <StackPanel Spacing="18" Padding="24,18,24,34">
 
-        <Grid Grid.Row="0">
-            <TextBlock Text="Tạo đơn hàng" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center"/>
-            <Button x:Name="ViewOrdersBtn" Content="Xem danh sách đơn" HorizontalAlignment="Right" Click="ViewOrdersBtn_Click"/>
-        </Grid>
+            <!-- ============================================================== -->
+            <!-- 1. GLASS HEADER PANEL (Tuân thủ UI_DESIGN_RULES.md của Diệp)   -->
+            <!-- ============================================================== -->
+            <Border Background="{StaticResource GlassCardBrush}"
+                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    BorderThickness="1.2,1.2,1.2,3.4"
+                    CornerRadius="20"
+                    Padding="22,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="16">
-            <AutoSuggestBox x:Name="CustomerBox" Width="340"
-                            Header="Khách hàng (gõ tên hoặc số điện thoại)"
-                            PlaceholderText="Tìm khách hàng..."
-                            TextChanged="CustomerBox_TextChanged"
-                            QuerySubmitted="CustomerBox_QuerySubmitted"
-                            SuggestionChosen="CustomerBox_SuggestionChosen"/>
-            <ComboBox x:Name="PaymentBox" Header="Thanh toán" Width="180" SelectedIndex="0">
-                <ComboBoxItem Content="Tiền mặt"/>
-                <ComboBoxItem Content="Chuyển khoản"/>
-                <ComboBoxItem Content="Thẻ"/>
-            </ComboBox>
-        </StackPanel>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                        <Border Width="44" Height="44" CornerRadius="14" Background="{StaticResource PrimaryGradientBrush}">
+                            <FontIcon Glyph="&#xE8A1;" FontSize="20" Foreground="White"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Tạo đơn hàng mới"
+                                       FontFamily="{StaticResource CatstumeDisplayFont}"
+                                       FontSize="20"
+                                       FontWeight="ExtraBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Soạn đơn hàng tại quầy, kiểm tra tồn kho và thanh toán trong một giao dịch an toàn"
+                                       FontFamily="{StaticResource CatstumeBodyFont}"
+                                       FontSize="12.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
 
-        <AutoSuggestBox Grid.Row="2" x:Name="VariantBox" Width="340" HorizontalAlignment="Left"
-                        Header="Thêm sản phẩm"
-                        PlaceholderText="Gõ tên, size hoặc màu..."
-                        QueryIcon="Find"
-                        TextChanged="VariantBox_TextChanged"
-                        QuerySubmitted="VariantBox_QuerySubmitted"/>
+                    <!-- Nút hành động xem danh sách đơn -->
+                    <Button x:Name="ViewOrdersBtn"
+                            Grid.Column="1"
+                            Style="{StaticResource OutlineButtonStyle}"
+                            Height="42"
+                            Padding="16,0"
+                            Click="ViewOrdersBtn_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE8B9;" FontSize="15" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                            <TextBlock Text="Xem danh sách đơn"
+                                       FontFamily="{StaticResource CatstumeDisplayFont}"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
 
-        <Border Grid.Row="3" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4">
-            <ListView ItemsSource="{x:Bind VariantResults}" SelectionMode="None">
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                    </Style>
-                </ListView.ItemContainerStyle>
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="models:VariantInfo">
-                        <Grid ColumnSpacing="10" Padding="2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="48"/>
-                                <ColumnDefinition Width="2*"/>
-                                <ColumnDefinition Width="60"/>
-                                <ColumnDefinition Width="80"/>
-                                <ColumnDefinition Width="120"/>
-                                <ColumnDefinition Width="80"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="42" Height="42" CornerRadius="6"
-                                    Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
-                                <Image Source="{x:Bind ImageUrl}" Stretch="UniformToFill"/>
-                            </Border>
-                            <TextBlock Grid.Column="1" Text="{x:Bind ProductName}" VerticalAlignment="Center" FontWeight="Medium"/>
-                            <TextBlock Grid.Column="2" Text="{x:Bind Size}" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="3" Text="{x:Bind Color}" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="4" Text="{x:Bind models:Money.Format(Price)}" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="5" Text="{x:Bind Stock}" VerticalAlignment="Center"/>
-                            <Button Grid.Column="6" Content="Thêm" Tag="{x:Bind}" Click="AddVariant_Click"/>
-                        </Grid>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-        </Border>
-
-        <Grid Grid.Row="4" RowSpacing="4">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <!-- tiêu đề cột -->
-            <Grid Grid.Row="0" ColumnSpacing="10" Padding="12,0">
+            <!-- ============================================================== -->
+            <!-- 2. MAIN 2-COLUMN LAYOUT (Split POS: Sản phẩm | Giỏ hàng)       -->
+            <!-- ============================================================== -->
+            <Grid ColumnSpacing="18">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="48"/>
-                    <ColumnDefinition Width="2*"/>
-                    <ColumnDefinition Width="60"/>
-                    <ColumnDefinition Width="80"/>
-                    <ColumnDefinition Width="120"/>
-                    <ColumnDefinition Width="140"/>
-                    <ColumnDefinition Width="130"/>
-                    <ColumnDefinition Width="48"/>
+                    <!-- Cột trái: Tìm & Chọn biến thể sản phẩm -->
+                    <ColumnDefinition Width="430"/>
+                    <!-- Cột phải: Thông tin đơn & Giỏ hàng thanh toán -->
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text=""/>
-                <TextBlock Grid.Column="1" Text="Sản phẩm" FontWeight="SemiBold"/>
-                <TextBlock Grid.Column="2" Text="Size" FontWeight="SemiBold"/>
-                <TextBlock Grid.Column="3" Text="Màu" FontWeight="SemiBold"/>
-                <TextBlock Grid.Column="4" Text="Đơn giá" FontWeight="SemiBold"/>
-                <TextBlock Grid.Column="5" Text="Số lượng" FontWeight="SemiBold"/>
-                <TextBlock Grid.Column="6" Text="Thành tiền" FontWeight="SemiBold"/>
+
+                <!-- ────────────────────────────────────────────────────────── -->
+                <!-- CỘT TRÁI: TÌM & CHỌN BIẾN THỂ SẢN PHẨM                     -->
+                <!-- ────────────────────────────────────────────────────────── -->
+                <Border Grid.Column="0"
+                        Background="{StaticResource GlassCardBrush}"
+                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                        BorderThickness="1.2,1.2,1.2,3.0"
+                        CornerRadius="20"
+                        Padding="18,16">
+                    <Grid RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/> <!-- Header card -->
+                            <RowDefinition Height="Auto"/> <!-- Search input -->
+                            <RowDefinition Height="*"/>    <!-- Variant results list -->
+                        </Grid.RowDefinitions>
+
+                        <!-- Card Header -->
+                        <Grid Grid.Row="0">
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource PrimarySoftBrush}">
+                                    <FontIcon Glyph="&#xE7BF;" FontSize="16" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Thêm sản phẩm"
+                                               FontFamily="{StaticResource CatstumeDisplayFont}"
+                                               FontSize="16"
+                                               FontWeight="ExtraBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Gõ tên hoặc chọn biến thể bên dưới"
+                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                               FontSize="11.5"
+                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Search Box -->
+                        <AutoSuggestBox Grid.Row="1"
+                                        x:Name="VariantBox"
+                                        PlaceholderText="Gõ tên áo, size hoặc màu sắc..."
+                                        FontFamily="{StaticResource CatstumeBodyFont}"
+                                        QueryIcon="Find"
+                                        TextChanged="VariantBox_TextChanged"
+                                        QuerySubmitted="VariantBox_QuerySubmitted"/>
+
+                        <!-- Variant Results List -->
+                        <Border Grid.Row="2"
+                                MinHeight="380"
+                                MaxHeight="520"
+                                Background="#30FFFFFF"
+                                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14">
+                            <ListView ItemsSource="{x:Bind VariantResults}" SelectionMode="None" Padding="6">
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="4,3"/>
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:VariantInfo">
+                                        <Border Background="White"
+                                                BorderBrush="#EAEFF8"
+                                                BorderThickness="1"
+                                                CornerRadius="12"
+                                                Padding="10,8">
+                                            <Grid ColumnSpacing="10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="44"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Thumbnail Image -->
+                                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="8"
+                                                        Background="{StaticResource PrimarySoftBrush}"
+                                                        BorderBrush="#FFDEEC" BorderThickness="1">
+                                                    <Image Source="{x:Bind ImageUrl}" Stretch="UniformToFill"/>
+                                                </Border>
+
+                                                <!-- Product Info -->
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                                    <TextBlock Text="{x:Bind ProductName}"
+                                                               FontFamily="{StaticResource CatstumeDisplayFont}"
+                                                               FontSize="13"
+                                                               FontWeight="Bold"
+                                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <Border Background="{StaticResource SecondarySoftBrush}" CornerRadius="6" Padding="6,1.5">
+                                                            <TextBlock Text="{x:Bind Size}"
+                                                                       FontFamily="{StaticResource CatstumeBodyFont}"
+                                                                       FontSize="11"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                                        </Border>
+                                                        <Border Background="#F1F5F9" CornerRadius="6" Padding="6,1.5">
+                                                            <TextBlock Text="{x:Bind Color}"
+                                                                       FontFamily="{StaticResource CatstumeBodyFont}"
+                                                                       FontSize="11"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                        </Border>
+                                                        <Border Background="{StaticResource PrimarySoftBrush}" CornerRadius="6" Padding="6,1.5">
+                                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                                <TextBlock Text="Tồn:"
+                                                                           FontFamily="{StaticResource CatstumeBodyFont}"
+                                                                           FontSize="10.5"
+                                                                           Foreground="{StaticResource TextMutedBrush}"/>
+                                                                <TextBlock Text="{x:Bind Stock}"
+                                                                           FontFamily="{StaticResource CatstumeBodyFont}"
+                                                                           FontSize="10.5"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{x:Bind models:Money.Format(Price)}"
+                                                               FontFamily="{StaticResource CatstumeDisplayFont}"
+                                                               FontSize="13"
+                                                               FontWeight="ExtraBold"
+                                                               Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                                </StackPanel>
+
+                                                <!-- Add Button -->
+                                                <Button Grid.Column="2"
+                                                        Style="{StaticResource PrimaryButtonStyle}"
+                                                        Height="32"
+                                                        Padding="12,0"
+                                                        VerticalAlignment="Center"
+                                                        Tag="{x:Bind}"
+                                                        Click="AddVariant_Click">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <FontIcon Glyph="&#xE710;" FontSize="11" Foreground="White"/>
+                                                        <TextBlock Text="Thêm"
+                                                                   FontFamily="{StaticResource CatstumeDisplayFont}"
+                                                                   FontSize="12"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="White"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ────────────────────────────────────────────────────────── -->
+                <!-- CỘT PHẢI: KHÁCH HÀNG, GIỎ HÀNG & THANH TOÁN                -->
+                <!-- ────────────────────────────────────────────────────────── -->
+                <StackPanel Grid.Column="1" Spacing="16">
+
+                    <!-- Card 1: Khách hàng & Thanh toán -->
+                    <Border Background="{StaticResource GlassCardBrush}"
+                            BorderBrush="{StaticResource Glass3DBorderBrush}"
+                            BorderThickness="1.2,1.2,1.2,3.0"
+                            CornerRadius="20"
+                            Padding="18,16">
+                        <Grid RowSpacing="12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource SecondarySoftBrush}">
+                                    <FontIcon Glyph="&#xE779;" FontSize="16" Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Khách hàng &amp; Thanh toán"
+                                               FontFamily="{StaticResource CatstumeDisplayFont}"
+                                               FontSize="16"
+                                               FontWeight="ExtraBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Tìm khách hàng thành viên và phương thức trả tiền"
+                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                               FontSize="11.5"
+                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Grid Grid.Row="1" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="220"/>
+                                </Grid.ColumnDefinitions>
+
+                                <AutoSuggestBox x:Name="CustomerBox"
+                                                Grid.Column="0"
+                                                PlaceholderText="Gõ tên hoặc số điện thoại khách hàng..."
+                                                FontFamily="{StaticResource CatstumeBodyFont}"
+                                                TextChanged="CustomerBox_TextChanged"
+                                                QuerySubmitted="CustomerBox_QuerySubmitted"
+                                                SuggestionChosen="CustomerBox_SuggestionChosen">
+                                    <AutoSuggestBox.Header>
+                                        <TextBlock Text="Khách hàng (Tên hoặc SĐT)"
+                                                   FontFamily="{StaticResource CatstumeBodyFont}"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   Margin="0,0,0,4"/>
+                                    </AutoSuggestBox.Header>
+                                </AutoSuggestBox>
+
+                                <ComboBox x:Name="PaymentBox"
+                                          Grid.Column="1"
+                                          FontFamily="{StaticResource CatstumeBodyFont}"
+                                          HorizontalAlignment="Stretch"
+                                          SelectedIndex="0">
+                                    <ComboBox.Header>
+                                        <TextBlock Text="Phương thức thanh toán"
+                                                   FontFamily="{StaticResource CatstumeBodyFont}"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   Margin="0,0,0,4"/>
+                                    </ComboBox.Header>
+                                    <ComboBoxItem Content="Tiền mặt"/>
+                                    <ComboBoxItem Content="Chuyển khoản"/>
+                                    <ComboBoxItem Content="Thẻ"/>
+                                </ComboBox>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Card 2: Giỏ hàng & Thanh toán đơn -->
+                    <Border Background="{StaticResource GlassCardBrush}"
+                            BorderBrush="{StaticResource Glass3DBorderBrush}"
+                            BorderThickness="1.2,1.2,1.2,3.0"
+                            CornerRadius="20"
+                            Padding="18,16">
+                        <Grid RowSpacing="14">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/> <!-- Card Header -->
+                                <RowDefinition Height="Auto"/> <!-- Table column headers -->
+                                <RowDefinition Height="Auto"/> <!-- List of items -->
+                                <RowDefinition Height="Auto"/> <!-- Divider -->
+                                <RowDefinition Height="Auto"/> <!-- Notes (dedicated row) -->
+                                <RowDefinition Height="Auto"/> <!-- Total & Action Buttons -->
+                            </Grid.RowDefinitions>
+
+                            <!-- Card Header -->
+                            <Grid Grid.Row="0">
+                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                    <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource PrimarySoftBrush}">
+                                        <FontIcon Glyph="&#xE8A1;" FontSize="16" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Giỏ hàng đơn"
+                                                   FontFamily="{StaticResource CatstumeDisplayFont}"
+                                                   FontSize="16"
+                                                   FontWeight="ExtraBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="Các sản phẩm được chọn mua tại quầy"
+                                                   FontFamily="{StaticResource CatstumeBodyFont}"
+                                                   FontSize="11.5"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Table Header -->
+                            <Border Grid.Row="1" Background="#F1F5F9" CornerRadius="8" Padding="12,7">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="42"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="55"/>
+                                        <ColumnDefinition Width="65"/>
+                                        <ColumnDefinition Width="105"/>
+                                        <ColumnDefinition Width="115"/>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="40"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text=""/>
+                                    <TextBlock Grid.Column="1" Text="Sản phẩm"
+                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="2" Text="Size"
+                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="3" Text="Màu"
+                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="4" Text="Đơn giá"
+                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="5" Text="Số lượng"
+                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="6" Text="Thành tiền"
+                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="7" Text=""/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Cart ListView -->
+                            <Border Grid.Row="2"
+                                    MinHeight="150"
+                                    MaxHeight="260"
+                                    Background="#30FFFFFF"
+                                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12">
+                                <ListView ItemsSource="{x:Bind Lines}" SelectionMode="None" Padding="4">
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Padding" Value="4,3"/>
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:OrderLineViewModel">
+                                            <Border Background="White"
+                                                    BorderBrush="#EAEFF8"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10"
+                                                    Padding="8,6">
+                                                <Grid ColumnSpacing="8">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="42"/>
+                                                        <ColumnDefinition Width="2*"/>
+                                                        <ColumnDefinition Width="55"/>
+                                                        <ColumnDefinition Width="65"/>
+                                                        <ColumnDefinition Width="105"/>
+                                                        <ColumnDefinition Width="115"/>
+                                                        <ColumnDefinition Width="110"/>
+                                                        <ColumnDefinition Width="40"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- Image Thumbnail -->
+                                                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="6"
+                                                            Background="{StaticResource PrimarySoftBrush}"
+                                                            BorderBrush="#FFDEEC" BorderThickness="1">
+                                                        <Image Source="{x:Bind ImageUrl}" Stretch="UniformToFill"/>
+                                                    </Border>
+
+                                                    <TextBlock Grid.Column="1" Text="{x:Bind ProductName}"
+                                                               FontFamily="{StaticResource CatstumeDisplayFont}"
+                                                               FontSize="12.5" FontWeight="Bold"
+                                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+                                                    <Border Grid.Column="2" Background="{StaticResource SecondarySoftBrush}"
+                                                            CornerRadius="6" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                        <TextBlock Text="{x:Bind Size}"
+                                                                   FontFamily="{StaticResource CatstumeBodyFont}"
+                                                                   FontSize="11" FontWeight="Bold" Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                                    </Border>
+
+                                                    <Border Grid.Column="3" Background="#F1F5F9"
+                                                            CornerRadius="6" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                        <TextBlock Text="{x:Bind Color}"
+                                                                   FontFamily="{StaticResource CatstumeBodyFont}"
+                                                                   FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                    </Border>
+
+                                                    <TextBlock Grid.Column="4" Text="{x:Bind UnitPriceText}"
+                                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center"/>
+
+                                                    <NumberBox Grid.Column="5" Value="{x:Bind Quantity, Mode=TwoWay}"
+                                                               Minimum="1" SpinButtonPlacementMode="Inline"
+                                                               SmallChange="1" LargeChange="5"
+                                                               ValidationMode="InvalidInputOverwritten"
+                                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                                               Height="32" VerticalAlignment="Center"/>
+
+                                                    <TextBlock Grid.Column="6" Text="{x:Bind LineTotalText, Mode=OneWay}"
+                                                               FontFamily="{StaticResource CatstumeDisplayFont}"
+                                                               FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"
+                                                               VerticalAlignment="Center"/>
+
+                                                    <Button Grid.Column="7"
+                                                            Background="Transparent"
+                                                            BorderThickness="0"
+                                                            Padding="0"
+                                                            Width="30" Height="30"
+                                                            CornerRadius="15"
+                                                            Tag="{x:Bind}"
+                                                            Click="DeleteLine_Click"
+                                                            ToolTipService.ToolTip="Xóa sản phẩm">
+                                                        <FontIcon Glyph="&#xE711;" FontSize="12" Foreground="#EF4444"/>
+                                                    </Button>
+
+                                                    <!-- Warning row if overstock -->
+                                                    <TextBlock Grid.Row="1" Grid.ColumnSpan="8"
+                                                               Text="{x:Bind StockWarning, Mode=OneWay}"
+                                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                                               Foreground="#DC2626" FontSize="11.5" FontWeight="SemiBold" Margin="4,2,0,0"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </Border>
+
+                            <!-- Divider -->
+                            <Border Grid.Row="3" Height="1" Background="#E2E8F0" Margin="0,2"/>
+
+                            <!-- Row 4: Ghi chú đơn hàng (Hàng riêng biệt, rộng rãi, không bị che/cắt chữ) -->
+                            <TextBox Grid.Row="4"
+                                     x:Name="NoteBox"
+                                     PlaceholderText="Ghi chú cho đơn hàng (thời gian giao, size, yêu cầu riêng của khách...)"
+                                     FontFamily="{StaticResource CatstumeBodyFont}"
+                                     CornerRadius="12"
+                                     HorizontalAlignment="Stretch">
+                                <TextBox.Header>
+                                    <TextBlock Text="Ghi chú đơn hàng"
+                                               FontFamily="{StaticResource CatstumeBodyFont}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               Margin="0,0,0,4"/>
+                                </TextBox.Header>
+                            </TextBox>
+
+                            <!-- Row 5: Footer Actions (Tổng tiền & Nút Lưu/Hủy) -->
+                            <Grid Grid.Row="5" VerticalAlignment="Center">
+                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <!-- Total summary pill -->
+                                    <Border Background="{StaticResource PrimarySoftBrush}"
+                                            BorderBrush="#FFD0E2"
+                                            BorderThickness="1.2"
+                                            CornerRadius="16"
+                                            Padding="18,6">
+                                        <StackPanel HorizontalAlignment="Right">
+                                            <TextBlock Text="TỔNG TIỀN THANH TOÁN"
+                                                       FontFamily="{StaticResource CatstumeDisplayFont}"
+                                                       FontSize="10"
+                                                       FontWeight="ExtraBold"
+                                                       Foreground="{StaticResource TextMutedBrush}"/>
+                                            <TextBlock x:Name="TotalText"
+                                                       Text="TỔNG: 0 đ"
+                                                       FontFamily="{StaticResource CatstumeDisplayFont}"
+                                                       FontSize="18"
+                                                       FontWeight="ExtraBold"
+                                                       Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Cancel button -->
+                                    <Button Content="Hủy"
+                                            Style="{StaticResource OutlineButtonStyle}"
+                                            Height="44"
+                                            Padding="18,0"
+                                            Click="Cancel_Click"/>
+
+                                    <!-- Save button -->
+                                    <Button x:Name="SaveButton"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Height="44"
+                                            Padding="22,0"
+                                            Click="Save_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE8FB;" FontSize="15" Foreground="White"/>
+                                            <TextBlock Text="Lưu đơn"
+                                                       FontFamily="{StaticResource CatstumeDisplayFont}"
+                                                       FontSize="13.5"
+                                                       FontWeight="ExtraBold"
+                                                       Foreground="White"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </StackPanel>
             </Grid>
 
-            <Border Grid.Row="1" MinHeight="160" MaxHeight="260" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="4">
-                <ListView ItemsSource="{x:Bind Lines}" SelectionMode="None">
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        </Style>
-                    </ListView.ItemContainerStyle>
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="vm:OrderLineViewModel">
-                            <Grid ColumnSpacing="10" Padding="2">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="48"/>
-                                    <ColumnDefinition Width="2*"/>
-                                    <ColumnDefinition Width="60"/>
-                                    <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition Width="120"/>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="130"/>
-                                    <ColumnDefinition Width="48"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="38" Height="38" CornerRadius="4"
-                                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
-                                    <Image Source="{x:Bind ImageUrl}" Stretch="UniformToFill"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Text="{x:Bind ProductName}" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="2" Text="{x:Bind Size}" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="3" Text="{x:Bind Color}" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="4" Text="{x:Bind UnitPriceText}" VerticalAlignment="Center"/>
-                                <NumberBox Grid.Column="5" Value="{x:Bind Quantity, Mode=TwoWay}"
-                                           Minimum="1" SpinButtonPlacementMode="Inline"
-                                           ValidationMode="InvalidInputOverwritten"/>
-                                <TextBlock Grid.Column="6" Text="{x:Bind LineTotalText, Mode=OneWay}" VerticalAlignment="Center"/>
-                                <Button Grid.Column="7" Content="✕" Tag="{x:Bind}" Click="DeleteLine_Click"/>
-                                <TextBlock Grid.Row="1" Grid.ColumnSpan="8"
-                                           Text="{x:Bind StockWarning, Mode=OneWay}"
-                                           Foreground="Firebrick" FontSize="12"/>
-                            </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
-            </Border>
-        </Grid>
-
-        <Grid Grid.Row="5" ColumnSpacing="12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0" x:Name="NoteBox" Header="Ghi chú" PlaceholderText="Ghi chú cho đơn hàng..."/>
-            <TextBlock Grid.Column="1" x:Name="TotalText" Text="TỔNG: 0 đ"
-                       Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Bottom"/>
-            <Button Grid.Column="2" Content="Hủy" VerticalAlignment="Bottom" Click="Cancel_Click"/>
-            <Button Grid.Column="3" x:Name="SaveButton" Content="Lưu đơn" VerticalAlignment="Bottom"
-                    Style="{StaticResource AccentButtonStyle}" Click="Save_Click"/>
-        </Grid>
-    </Grid>
+        </StackPanel>
     </ScrollViewer>
 </Page>

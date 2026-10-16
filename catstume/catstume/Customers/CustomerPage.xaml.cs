@@ -1,9 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
+using catstume.Shared;
+using catstume.UI;
 
 namespace catstume.Customers
 {
@@ -11,40 +15,29 @@ namespace catstume.Customers
     {
         private readonly CustomerService _service = new CustomerService();
         private int _editingId = 0; // 0 = đang thêm mới
+        private int _newCustomerId = 0; // khách vừa thêm: ghim lên đầu danh sách + icon NEW
 
         public CustomerPage()
         {
             InitializeComponent();
-            Loaded += async (s, e) => await LoadDataAsync();
-        }
-
-        // ---------- Hộp thoại (WinUI không có MessageBox) ----------
-
-        private async Task ShowMessageAsync(string title, string message)
-        {
-            var dialog = new ContentDialog
+            Loaded += async (s, e) =>
             {
-                Title = title,
-                Content = message,
-                CloseButtonText = "OK",
-                XamlRoot = this.XamlRoot
+                ProductCardFactory.AttachGlassElevation(listCard, 8f);
+                ProductCardFactory.AttachGlassElevation(formCard, 8f);
+                ProductCardFactory.AttachTactilePress(btnAddNew, 2.2, 6f);
+                ProductCardFactory.AttachTactilePress(btnSearch, 2.2, 6f);
+                ProductCardFactory.AttachTactilePress(btnSave, 2.2, 6f);
+                await LoadDataAsync();
             };
-            await dialog.ShowAsync();
         }
 
-        private async Task<bool> ConfirmAsync(string title, string message)
-        {
-            var dialog = new ContentDialog
-            {
-                Title = title,
-                Content = message,
-                PrimaryButtonText = "Đồng ý",
-                CloseButtonText = "Hủy",
-                DefaultButton = ContentDialogButton.Close,
-                XamlRoot = this.XamlRoot
-            };
-            return await dialog.ShowAsync() == ContentDialogResult.Primary;
-        }
+        // ---------- Hộp thoại (qua DialogHelper) ----------
+
+        private Task ShowMessageAsync(string title, string message) =>
+            DialogHelper.ShowInfoAsync(message, title, XamlRoot);
+
+        private Task<bool> ConfirmAsync(string title, string message) =>
+            DialogHelper.ShowConfirmAsync(message, title, "Đồng ý", "Hủy", XamlRoot);
 
         // ---------- Dữ liệu ----------
 
@@ -62,13 +55,29 @@ namespace catstume.Customers
             try
             {
                 var list = await Task.Run(() => _service.Search(keyword, isActive));
-                lvCustomers.ItemsSource = list;
+                lvCustomers.ItemsSource = BuildRows(list);
                 txtResultCount.Text = $"{list.Count} khách hàng";
+                emptyState.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             catch (Exception ex)
             {
                 await ShowMessageAsync("Lỗi", "Không tải được danh sách khách hàng:\n" + ex.Message);
             }
+        }
+
+        /// <summary>STT tăng dần 1..n theo mã; khách vừa thêm được đưa lên đầu kèm cờ NEW.</summary>
+        private List<CustomerRow> BuildRows(List<Customer> list)
+        {
+            var rows = list.OrderBy(c => c.CustomerId)
+                           .Select((c, i) => new CustomerRow(c, i + 1, c.CustomerId == _newCustomerId))
+                           .ToList();
+            var fresh = rows.FirstOrDefault(r => r.IsNew);
+            if (fresh != null)
+            {
+                rows.Remove(fresh);
+                rows.Insert(0, fresh);
+            }
+            return rows;
         }
 
         private void ClearForm()
@@ -77,20 +86,33 @@ namespace catstume.Customers
             txtName.Text = txtPhone.Text = txtEmail.Text = txtAddress.Text = "";
             chkActive.IsChecked = true;
             lvCustomers.SelectedItem = null;
+            UpdateFormMode();
             txtName.Focus(FocusState.Programmatic);
         }
 
         private void lvCustomers_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (lvCustomers.SelectedItem is Customer c)
+            if (lvCustomers.SelectedItem is CustomerRow row)
             {
+                var c = row.Customer;
                 _editingId = c.CustomerId;
                 txtName.Text = c.FullName;
                 txtPhone.Text = c.Phone;
                 txtEmail.Text = c.Email;
                 txtAddress.Text = c.Address;
                 chkActive.IsChecked = c.IsActive;
+                UpdateFormMode();
             }
+        }
+
+        /// <summary>Đổi tiêu đề form và bật/tắt nút Xóa theo chế độ thêm mới / chỉnh sửa.</summary>
+        private void UpdateFormMode()
+        {
+            bool editing = _editingId != 0;
+            txtFormTitle.Text = editing ? "Chỉnh sửa khách hàng" : "Thêm khách hàng mới";
+            txtFormHint.Text = editing ? $"Mã khách hàng #{_editingId}" : "Nhập thông tin rồi bấm Lưu";
+            iconForm.Glyph = editing ? "" : "";
+            btnDelete.IsEnabled = editing;
         }
 
         // ---------- Nút bấm ----------
@@ -135,6 +157,7 @@ namespace catstume.Customers
                     await ShowMessageAsync("Dữ liệu chưa hợp lệ", string.Join("\n", errors));
                     return;
                 }
+                if (c.CustomerId != 0 && _editingId == 0) _newCustomerId = c.CustomerId;
                 await LoadDataAsync();
                 ClearForm();
                 await ShowMessageAsync("Thành công", "Đã lưu khách hàng.");
@@ -164,6 +187,7 @@ namespace catstume.Customers
                 if (!await ConfirmAsync("Xác nhận", question)) return;
 
                 var result = await Task.Run(() => _service.Delete(id));
+                if (id == _newCustomerId) _newCustomerId = 0;
                 await LoadDataAsync();
                 ClearForm();
                 await ShowMessageAsync("Thành công",

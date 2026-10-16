@@ -9,9 +9,32 @@
     <!-- Luminous Candy-Pink Gradients & Tactile 3D Push-Buttons              -->
     <!-- ==================================================================== -->
 
+    <!-- ─── THEME DICTIONARIES (Overrides WinUI 3 control typography & header colors) ──── -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+            <FontWeight x:Key="ComboBoxHeaderThemeFontWeight">SemiBold</FontWeight>
+            <FontWeight x:Key="TextControlHeaderThemeFontWeight">SemiBold</FontWeight>
+            <SolidColorBrush x:Key="TextControlHeaderForeground" Color="#1A2138"/>
+            <SolidColorBrush x:Key="ComboBoxHeaderForeground" Color="#1A2138"/>
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#7E8BA8"/>
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#7E8BA8"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+            <FontWeight x:Key="ComboBoxHeaderThemeFontWeight">SemiBold</FontWeight>
+            <FontWeight x:Key="TextControlHeaderThemeFontWeight">SemiBold</FontWeight>
+            <SolidColorBrush x:Key="TextControlHeaderForeground" Color="#1A2138"/>
+            <SolidColorBrush x:Key="ComboBoxHeaderForeground" Color="#1A2138"/>
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#7E8BA8"/>
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#7E8BA8"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
     <!-- ─── 0. CENTRALIZED TYPOGRAPHY TOKENS (Ready for custom fonts) ──── -->
     <FontFamily x:Key="CatstumeDisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="CatstumeBodyFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
 
     <!-- ─── 1. CORE COLOR TOKENS ────────────────────────────────────────── -->
 
@@ -314,6 +337,49 @@
         <Setter Property="CornerRadius"                Value="22"/>
         <Setter Property="BorderThickness"             Value="1,1,1,2.2"/>
         <Setter Property="BorderBrush"                 Value="{StaticResource Primary3DLipBrush}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter x:Name="ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTransitions="{TemplateBinding ContentTransitions}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal"/>
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="White"/>
+                                        <Setter Target="ContentPresenter.BorderBrush" Value="#A2104B"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Background" Value="#A2104B"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="White"/>
+                                        <Setter Target="ContentPresenter.BorderThickness" Value="1,1,1,1.0"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Opacity" Value="0.45"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Secondary / Frosted Glass Pill Button (40~60% Opacity + Moderate Elevation) -->
@@ -328,6 +394,48 @@
         <Setter Property="CornerRadius"                Value="22"/>
         <Setter Property="BorderThickness"             Value="1,1,1,2.0"/>
         <Setter Property="BorderBrush"                 Value="{StaticResource Glass3DBorderBrush}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter x:Name="ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTransitions="{TemplateBinding ContentTransitions}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal"/>
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Background" Value="#FFEBF3"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{StaticResource PrimaryDarkBrush}"/>
+                                        <Setter Target="ContentPresenter.BorderBrush" Value="#FFB8D2"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Background" Value="#FFD8E8"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{StaticResource PrimaryDarkBrush}"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Opacity" Value="0.45"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Glass Pill Filter Button (Inactive — 40~50% Opacity) -->
@@ -342,6 +450,48 @@
         <Setter Property="CornerRadius"                Value="18"/>
         <Setter Property="BorderThickness"             Value="1,1,1,1.8"/>
         <Setter Property="BorderBrush"                 Value="{StaticResource Glass3DBorderBrush}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter x:Name="ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTransitions="{TemplateBinding ContentTransitions}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal"/>
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Background" Value="#15FF4785"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{StaticResource PrimaryDarkBrush}"/>
+                                        <Setter Target="ContentPresenter.BorderBrush" Value="#FFB8D2"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Background" Value="#25FF4785"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{StaticResource PrimaryDarkBrush}"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Opacity" Value="0.45"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Glass Pill Filter Button (Active — Candy Pink Pill) -->
@@ -356,6 +506,49 @@
         <Setter Property="CornerRadius"                Value="18"/>
         <Setter Property="BorderThickness"             Value="1,1,1,2.2"/>
         <Setter Property="BorderBrush"                 Value="{StaticResource Primary3DLipBrush}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter x:Name="ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTransitions="{TemplateBinding ContentTransitions}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal"/>
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="White"/>
+                                        <Setter Target="ContentPresenter.BorderBrush" Value="#A2104B"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Background" Value="#A2104B"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="White"/>
+                                        <Setter Target="ContentPresenter.BorderThickness" Value="1,1,1,1.0"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Opacity" Value="0.45"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Navigation Sidebar Button: Inactive -->
@@ -406,5 +599,36 @@
     <Style x:Key="GlassNavBtnActiveStyle"  TargetType="Button" BasedOn="{StaticResource NavButtonActiveStyle}"/>
     <Style x:Key="CatstumeNavButton"       TargetType="Button" BasedOn="{StaticResource NavButtonStyle}"/>
     <Style x:Key="CatstumeNavButtonActive" TargetType="Button" BasedOn="{StaticResource NavButtonActiveStyle}"/>
+
+    <!-- ─── 6. DEFAULT FORM CONTROL STYLES ──────────────────────────────── -->
+    <Style TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource CatstumeBodyFont}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+    </Style>
+
+    <Style TargetType="AutoSuggestBox">
+        <Setter Property="FontFamily" Value="{StaticResource CatstumeBodyFont}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+    </Style>
+
+    <Style TargetType="ComboBox">
+        <Setter Property="FontFamily" Value="{StaticResource CatstumeBodyFont}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+    </Style>
+
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="FontFamily" Value="{StaticResource CatstumeBodyFont}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+    </Style>
+
+    <Style TargetType="NumberBox">
+        <Setter Property="FontFamily" Value="{StaticResource CatstumeBodyFont}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+    </Style>
+
+    <Style TargetType="DatePicker">
+        <Setter Property="FontFamily" Value="{StaticResource CatstumeBodyFont}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+    </Style>
 
 </ResourceDictionary>

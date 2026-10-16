@@ -28,9 +28,6 @@
                         <StackPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="Quản lý Đơn hàng" FontSize="18" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <Border Background="{StaticResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
-                                    <TextBlock Text="Thư phụ trách (T4-T7)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
-                                </Border>
                             </StackPanel>
                             <TextBlock Text="Màn hình tạo đơn hàng mới, danh sách đơn, lọc theo trạng thái, tính tiền và trừ tồn kho" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
                         </StackPanel>

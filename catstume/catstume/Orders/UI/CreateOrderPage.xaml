@@ -18,7 +18,10 @@
                 <RowDefinition Height="Auto"/>   <!-- ghi chú, tổng, nút -->
             </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="Tạo đơn hàng" Style="{StaticResource TitleTextBlockStyle}"/>
+        <Grid Grid.Row="0">
+            <TextBlock Text="Tạo đơn hàng" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center"/>
+            <Button x:Name="ViewOrdersBtn" Content="Xem danh sách đơn" HorizontalAlignment="Right" Click="ViewOrdersBtn_Click"/>
+        </Grid>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="16">
             <AutoSuggestBox x:Name="CustomerBox" Width="340"

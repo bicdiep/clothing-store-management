@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="catstume.UI.FavoritePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:catstume.UI"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="18" Padding="24,18,24,34">
+
+            <!-- Clean Glass Wishlist Header -->
+            <Border x:Name="FavoriteHeaderGlass"
+                    Background="{StaticResource GlassCardBrush}"
+                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    BorderThickness="1.2,1.2,1.2,3.4"
+                    CornerRadius="20"
+                    Padding="20,14">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Image Source="ms-appx:///Assets/Icons/heart_filled.svg" Width="22" Height="22"/>
+                        <TextBlock Text="Tủ đồ yêu thích"
+                                   FontSize="18"
+                                   FontWeight="ExtraBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"/>
+                        <Border Background="{StaticResource PrimarySoftBrush}"
+                                BorderBrush="#FFD2E4"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="9,2"
+                                VerticalAlignment="Center">
+                            <TextBlock x:Name="FavoriteSubheaderText"
+                                       Text="3 SP"
+                                       FontSize="11.5"
+                                       FontWeight="ExtraBold"
+                                       Foreground="{StaticResource PrimaryDarkBrush}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <Button x:Name="AddAllFavBtn"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Height="40"
+                            Padding="18,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Click="AddAllFavoritesToCart_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Image Source="ms-appx:///Assets/Icons/bag_add.svg" Width="18" Height="18"/>
+                            <TextBlock Text="Thêm tất cả vào giỏ" FontSize="13" FontWeight="ExtraBold" Foreground="White"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Favorite Products Grid -->
+            <ui:WrapPanel x:Name="FavoriteProductsWrapPanel"/>
+
+            <!-- Empty Wishlist State -->
+            <Border x:Name="EmptyFavoriteCard"
+                    Visibility="Collapsed"
+                    Background="{StaticResource GlassCardBrush}"
+                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    BorderThickness="1.2,1.2,1.2,3.4"
+                    CornerRadius="20"
+                    Padding="32,36">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <Image Source="ms-appx:///Assets/Icons/heart_outline.svg" Width="32" Height="32" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Chưa có sản phẩm yêu thích"
+                               FontSize="16"
+                               FontWeight="ExtraBold"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               HorizontalAlignment="Center"/>
+                    <Button x:Name="BackHomeFavBtn"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Content="Khám phá ngay"
+                            HorizontalAlignment="Center"
+                            Margin="0,4,0,0"
+                            Click="BackToHome_Click"/>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

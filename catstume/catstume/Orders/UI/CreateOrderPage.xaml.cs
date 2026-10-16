@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using catstume.Orders.Models;
 using catstume.Orders.Services;
 using catstume.Orders.ViewModels;
+using catstume.Shared;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -33,6 +34,11 @@ namespace catstume.Orders.UI
         private async void Page_Loaded(object sender, RoutedEventArgs e)
         {
             await LoadVariantsAsync("");
+        }
+
+        private void ViewOrdersBtn_Click(object sender, RoutedEventArgs e)
+        {
+            MainWindow.Current?.NavigateToTag("Order");
         }
 
         // ------------------------------------------------------- Khách hàng
@@ -129,6 +135,8 @@ namespace catstume.Orders.UI
         private async void AddVariant_Click(object sender, RoutedEventArgs e)
         {
             var v = ((FrameworkElement)sender).Tag as VariantInfo;
+            if (v == null) return;
+
             string error = _draft.AddVariant(v);
             if (error != null)
             {
@@ -172,8 +180,8 @@ namespace catstume.Orders.UI
         private async void Save_Click(object sender, RoutedEventArgs e)
         {
             var item = PaymentBox.SelectedItem as ComboBoxItem;
-            _draft.PaymentMethod = item == null ? null : Convert.ToString(item.Content);
-            _draft.Note = NoteBox.Text.Trim();
+            _draft.PaymentMethod = item == null ? "Tiền mặt" : (Convert.ToString(item.Content) ?? "Tiền mặt");
+            _draft.Note = NoteBox.Text?.Trim() ?? string.Empty;
 
             string error = _draft.Validate();
             if (error != null)
@@ -183,8 +191,8 @@ namespace catstume.Orders.UI
             }
             try
             {
-                int orderId = _orders.CreateOrder(_draft);   // T5 viết bản thật
-                await ShowMessage("Thành công", "Đã tạo đơn hàng (mã " + orderId + ").");
+                int orderId = _orders.CreateOrder(_draft);
+                await DialogHelper.ShowSuccessAsync("Đã tạo thành công đơn hàng #" + orderId + " và cập nhật tồn kho.", "Thành công", XamlRoot);
                 ResetForm();
             }
             catch (Exception ex)
@@ -217,32 +225,15 @@ namespace catstume.Orders.UI
             _ = LoadVariantsAsync("");
         }
 
-        // ------------------------------------------------ Hộp thoại
-        // Khi D2 của Diệp xong, thay hai hàm này bằng hộp thoại dùng chung.
+        // ------------------------------------------------ Hộp thoại dùng chung (DialogHelper)
         private async Task ShowMessage(string title, string message)
         {
-            var dialog = new ContentDialog
-            {
-                Title = title,
-                Content = message,
-                CloseButtonText = "OK",
-                XamlRoot = XamlRoot
-            };
-            await dialog.ShowAsync();
+            await DialogHelper.ShowInfoAsync(message, title, XamlRoot);
         }
 
         private async Task<bool> Confirm(string title, string message)
         {
-            var dialog = new ContentDialog
-            {
-                Title = title,
-                Content = message,
-                PrimaryButtonText = "Đồng ý",
-                CloseButtonText = "Không",
-                DefaultButton = ContentDialogButton.Close,
-                XamlRoot = XamlRoot
-            };
-            return await dialog.ShowAsync() == ContentDialogResult.Primary;
+            return await DialogHelper.ShowConfirmAsync(message, title, "Đồng ý", "Không", XamlRoot);
         }
     }
 }

@@ -1,13 +1,15 @@
 using catstume.Customers;
-using catstume.Orders.Mock;
 using catstume.Orders.Services;
 using catstume.Products;
 
 namespace catstume.Orders
 {
     /// <summary>
-    /// Nơi DUY NHẤT chọn service mock hay thật cho module Đơn hàng.
-    /// Đã hoàn tất kết nối thật: Customers (Uyên), Products (Kiên), Orders (T5).
+    /// Nơi chọn service cho module Đơn hàng.
+    /// Đã hoàn tất kết nối thật:
+    /// - Khách hàng: OrderCustomerService (Uyên)
+    /// - Sản phẩm: ProductService (Kiên)
+    /// - Đơn hàng: SqlOrderService (Thư - Task T5)
     /// </summary>
     public static class OrderServices
     {

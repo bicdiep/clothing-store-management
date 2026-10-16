@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="catstume.UI.LuckyCatWidget"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid>
+        <Border x:Name="MascotContainer"
+                Background="{StaticResource GlassCardBrush}"
+                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                BorderThickness="1,1,1,2.0"
+                CornerRadius="18"
+                Padding="12,10"
+                PointerEntered="MascotContainer_PointerEntered"
+                PointerExited="MascotContainer_PointerExited"
+                PointerPressed="MascotContainer_PointerPressed">
+
+            <StackPanel Spacing="8">
+                <!-- Mascot & Greeting Header -->
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Lucky Cat Visual (Animated Waving Paw) -->
+                    <Grid Width="46" Height="46" Grid.Column="0">
+                        <Ellipse Width="44" Height="44" Fill="#BBFFFFFF" Stroke="#FFE0EC" StrokeThickness="1.2"/>
+
+                        <Canvas Width="46" Height="46" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <!-- Body -->
+                            <Ellipse Width="28" Height="20" Canvas.Left="9" Canvas.Top="23" Fill="White" Stroke="#FFE0EC" StrokeThickness="1.2"/>
+
+                            <!-- Ears -->
+                            <Polygon Points="10,16 7,4 18,10" Fill="White" Stroke="#FFE0EC" StrokeThickness="1.2"/>
+                            <Polygon Points="11,14 9,8 16,11" Fill="#F43F6E"/>
+                            <Polygon Points="36,16 39,4 28,10" Fill="White" Stroke="#FFE0EC" StrokeThickness="1.2"/>
+                            <Polygon Points="35,14 37,8 30,11" Fill="#F43F6E"/>
+
+                            <!-- Head -->
+                            <Ellipse Width="30" Height="24" Canvas.Left="8" Canvas.Top="7" Fill="White" Stroke="#FFE0EC" StrokeThickness="1.2"/>
+
+                            <!-- Happy closed eyes -->
+                            <Path Data="M 14,17 Q 16.5,14 19,17" Stroke="#181826" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="M 27,17 Q 29.5,14 32,17" Stroke="#181826" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+
+                            <!-- Blush cheeks -->
+                            <Ellipse Width="5.5" Height="3" Canvas.Left="11.5" Canvas.Top="20" Fill="#FF94B8" Opacity="0.85"/>
+                            <Ellipse Width="5.5" Height="3" Canvas.Left="29" Canvas.Top="20" Fill="#FF94B8" Opacity="0.85"/>
+
+                            <!-- Nose & Smile -->
+                            <Polygon Points="23,19.5 21.5,18 24.5,18" Fill="#D81B60"/>
+                            <Path Data="M 20,21 Q 23,23.5 23,21 Q 23,23.5 26,21" Stroke="#181826" StrokeThickness="1.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+
+                            <!-- Raspberry Collar & Golden Bell -->
+                            <Path Data="M 14,28 Q 23,32 32,28" Stroke="#D81B60" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Ellipse Width="6" Height="6" Canvas.Left="20" Canvas.Top="28" Fill="#FBBF24" Stroke="#D97706" StrokeThickness="0.8"/>
+
+                            <!-- Waving Paw -->
+                            <Canvas x:Name="WavingPawCanvas" Canvas.Left="3" Canvas.Top="16" RenderTransformOrigin="0.8,0.8">
+                                <Canvas.RenderTransform>
+                                    <RotateTransform x:Name="PawRotate" Angle="-20"/>
+                                </Canvas.RenderTransform>
+                                <Border Width="9.5" Height="15" CornerRadius="5" Background="White" BorderBrush="#FFE0EC" BorderThickness="1.2">
+                                    <Ellipse Width="4" Height="3" Fill="#FF94B8" VerticalAlignment="Top" Margin="0,2.5,0,0"/>
+                                </Border>
+                            </Canvas>
+                        </Canvas>
+                    </Grid>
+
+                    <!-- Header Text -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <TextBlock Text="Meow Stylist" FontSize="13" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <Image Source="ms-appx:///Assets/Icons/sparkle.svg" Width="15" Height="15" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="Gợi ý hôm nay" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Concise Glass Dialogue Bubble -->
+                <Border Background="#F0F6FAFF"
+                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="10,7">
+                    <TextBlock x:Name="SpeechText"
+                               Text="Mã CATSTUME50 giảm ngay 50K"
+                               FontSize="11.5"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Tactile 3D Pill Button with 16px SVG Paw Icon -->
+                <Button x:Name="InteractButton"
+                        HorizontalAlignment="Stretch"
+                        Background="{StaticResource SidebarActivePillBrush}"
+                        Foreground="{StaticResource PrimaryDarkBrush}"
+                        BorderBrush="#FFD2E4"
+                        BorderThickness="1,1,1,1.8"
+                        CornerRadius="16"
+                        Height="32"
+                        Padding="0"
+                        Click="InteractButton_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Image Source="ms-appx:///Assets/Icons/cat_paw.svg" Width="16" Height="16" VerticalAlignment="Center"/>
+                        <TextBlock Text="Gợi ý khác" FontSize="11.5" FontWeight="ExtraBold" Foreground="{StaticResource PrimaryDarkBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

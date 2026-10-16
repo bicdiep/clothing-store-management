@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60" width="220" height="60">
+  <defs>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BE123C"/>
+      <stop offset="50%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#FB7185"/>
+    </linearGradient>
+    <linearGradient id="glassRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#F43F5E" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="shineRed" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-20%" width="130%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#BE123C" flood-opacity="0.35"/>
+    </filter>
+    <!-- Pointer arrow left -->
+    <clipPath id="leftArrowClip">
+      <polygon points="0,30 18,0 220,0 220,60 18,60"/>
+    </clipPath>
+  </defs>
+
+  <!-- Arrow left shape -->
+  <polygon points="0,30 18,0 220,0 220,60 18,60"
+           fill="url(#redGrad)" filter="url(#shadow)"/>
+  <!-- Glass rim border -->
+  <polygon points="0,30 18,0 220,0 220,60 18,60"
+           fill="none" stroke="url(#glassRim)" stroke-width="2"/>
+  <!-- Shine overlay top half -->
+  <polygon points="0,30 18,0 220,0 220,30 18,30"
+           fill="url(#shineRed)"/>
+
+  <!-- Text: ÁO KHOÁC -->
+  <text x="120" y="36" font-family="Segoe UI, Arial, sans-serif"
+        font-size="18" font-weight="800" fill="white"
+        text-anchor="middle" letter-spacing="2">ÁO KHOÁC</text>
+</svg>

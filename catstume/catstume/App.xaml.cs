@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -34,6 +34,10 @@ namespace catstume
         /// </summary>
         public App()
         {
+            this.UnhandledException += (sender, e) =>
+            {
+                File.WriteAllText("crash.txt", $"{e.Message}\n{e.Exception}\n{e.Exception.StackTrace}");
+            };
             InitializeComponent();
         }
 

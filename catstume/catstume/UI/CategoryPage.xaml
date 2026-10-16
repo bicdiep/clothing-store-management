@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="catstume.UI.CategoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:catstume.UI"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="18" Padding="24,18,24,34">
+
+            <!-- Clean Glass Header + Category Pills -->
+            <Border x:Name="CategoryHeaderGlass"
+                    Background="{StaticResource GlassCardBrush}"
+                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    BorderThickness="1.2,1.2,1.2,3.4"
+                    CornerRadius="20"
+                    Padding="20,16">
+                <StackPanel Spacing="12">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                            <Image Source="ms-appx:///Assets/Icons/category.svg" Width="22" Height="22"/>
+                            <TextBlock x:Name="SelectedCategoryTitle"
+                                       Text="Danh mục thời trang"
+                                       FontSize="18"
+                                       FontWeight="ExtraBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center"/>
+                            <Border Background="#B5FFFFFF"
+                                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="8,2"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="ResultCountText"
+                                           Text="16 SP"
+                                           FontSize="11"
+                                           FontWeight="ExtraBold"
+                                           Foreground="{StaticResource PrimaryDarkBrush}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button x:Name="PriceAllBtn" Style="{StaticResource FilterPillButtonActiveStyle}" Content="Tất cả giá" Tag="all" Click="PriceFilter_Click"/>
+                            <Button x:Name="PriceUnder250Btn" Style="{StaticResource FilterPillButtonStyle}" Content="&lt; 250K" Tag="under250" Click="PriceFilter_Click"/>
+                            <Button x:Name="PriceMidBtn" Style="{StaticResource FilterPillButtonStyle}" Content="250K - 450K" Tag="mid" Click="PriceFilter_Click"/>
+                            <Button x:Name="PriceOver450Btn" Style="{StaticResource FilterPillButtonStyle}" Content="&gt; 450K" Tag="over450" Click="PriceFilter_Click"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Category Selector Strip -->
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="CategoryButtonsPanel" Orientation="Horizontal" Spacing="10" Padding="0,2,0,4"/>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- Responsive Product Grid -->
+            <ui:WrapPanel x:Name="CategoryProductsWrapPanel"/>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

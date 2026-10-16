@@ -1,110 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="catstume.Customers.CustomerPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:catstume.Customers"
+    Background="Transparent">
 
-    <Grid Padding="12" RowSpacing="10">
+    <Page.Resources>
+        <local:ActiveToBadgeBrushConverter x:Key="BadgeBrush"/>
+        <local:ActiveToBadgeTextBrushConverter x:Key="BadgeTextBrush"/>
+    </Page.Resources>
+
+    <Grid Padding="24,18,24,24" RowSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Thanh tìm kiếm -->
-        <Grid Grid.Row="0" ColumnSpacing="8">
+        <!-- ═════ Header kính ═════ -->
+        <Border Grid.Row="0"
+                Background="{StaticResource GlassCardBrush}"
+                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                BorderThickness="1.2,1.2,1.2,3.2"
+                CornerRadius="20"
+                Padding="22,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                    <Border Width="44" Height="44" CornerRadius="14" Background="{StaticResource PrimaryGradientBrush}">
+                        <FontIcon Glyph="&#xE779;" FontSize="20" Foreground="White"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Quản lý Khách hàng" FontSize="18.5" FontWeight="ExtraBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <Border Background="{StaticResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
+                                <TextBlock x:Name="txtResultCount" Text="0 khách hàng" FontSize="11" FontWeight="Bold"
+                                           Foreground="{StaticResource PrimaryDarkBrush}"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="Xem danh sách, tìm kiếm, thêm mới và xóa khách hàng" FontSize="12.5"
+                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Button x:Name="btnAddNew" Grid.Column="1"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Height="42" Padding="18,0"
+                        Click="btnNew_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" Foreground="White"/>
+                        <TextBlock Text="Thêm khách hàng" FontSize="13.5" FontWeight="Bold" Foreground="White"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- ═════ Thanh tìm kiếm & lọc ═════ -->
+        <Border Grid.Row="1"
+                Background="{StaticResource GlassCardBrush}"
+                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                BorderThickness="1.2,1.2,1.2,3.0"
+                CornerRadius="18"
+                Padding="16,12">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="170"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox x:Name="txtSearch" Grid.Column="0"
+                         PlaceholderText="Tìm theo tên, số điện thoại hoặc mã khách hàng (Enter để tìm)"
+                         Height="40" CornerRadius="12"
+                         Background="{StaticResource GlassInputBrush}"
+                         BorderBrush="{StaticResource Glass3DBorderBrush}"
+                         VerticalContentAlignment="Center"
+                         KeyDown="txtSearch_KeyDown"/>
+
+                <ComboBox x:Name="cboStatus" Grid.Column="1"
+                          Height="40" CornerRadius="12"
+                          HorizontalAlignment="Stretch"
+                          Background="{StaticResource GlassInputBrush}"
+                          BorderBrush="{StaticResource Glass3DBorderBrush}"
+                          SelectedIndex="0" SelectionChanged="cboStatus_SelectionChanged">
+                    <ComboBoxItem Content="Tất cả"/>
+                    <ComboBoxItem Content="Đang hoạt động"/>
+                    <ComboBoxItem Content="Ngưng"/>
+                </ComboBox>
+
+                <Button x:Name="btnSearch" Grid.Column="2"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Height="40" Padding="18,0"
+                        Click="btnSearch_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE721;" FontSize="14" Foreground="White"/>
+                        <TextBlock Text="Tìm" FontSize="13.5" FontWeight="Bold" Foreground="White"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="btnReload" Grid.Column="3"
+                        Style="{StaticResource IconButtonStyle}"
+                        Width="40" Height="40"
+                        ToolTipService.ToolTip="Tải lại danh sách"
+                        Click="btnReload_Click">
+                    <FontIcon Glyph="&#xE72C;" FontSize="15"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- ═════ Nội dung: Danh sách + Form ═════ -->
+        <Grid Grid.Row="2" ColumnSpacing="16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="160"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="340"/>
             </Grid.ColumnDefinitions>
-            <TextBox x:Name="txtSearch" Grid.Column="0"
-                     PlaceholderText="Tìm theo tên, SĐT hoặc mã khách hàng (Enter để tìm)"
-                     KeyDown="txtSearch_KeyDown"/>
-            <ComboBox x:Name="cboStatus" Grid.Column="1" HorizontalAlignment="Stretch"
-                      SelectedIndex="0" SelectionChanged="cboStatus_SelectionChanged">
-                <ComboBoxItem Content="Tất cả"/>
-                <ComboBoxItem Content="Đang hoạt động"/>
-                <ComboBoxItem Content="Ngưng"/>
-            </ComboBox>
-            <Button Grid.Column="2" Content="Tìm" Click="btnSearch_Click"/>
-            <TextBlock x:Name="txtResultCount" Grid.Column="3" VerticalAlignment="Center"/>
-        </Grid>
 
-        <!-- Hàng tiêu đề cột -->
-        <Grid Grid.Row="1" Padding="12,0,12,0" ColumnSpacing="8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="50"/>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="120"/>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="120"/>
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="Mã" FontWeight="SemiBold"/>
-            <TextBlock Grid.Column="1" Text="Họ tên" FontWeight="SemiBold"/>
-            <TextBlock Grid.Column="2" Text="SĐT" FontWeight="SemiBold"/>
-            <TextBlock Grid.Column="3" Text="Email" FontWeight="SemiBold"/>
-            <TextBlock Grid.Column="4" Text="Địa chỉ" FontWeight="SemiBold"/>
-            <TextBlock Grid.Column="5" Text="Trạng thái" FontWeight="SemiBold"/>
-        </Grid>
+            <!-- Danh sách khách hàng -->
+            <Border x:Name="listCard" Grid.Column="0"
+                    Background="{StaticResource GlassCardBrush}"
+                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    BorderThickness="1.2,1.2,1.2,3.0"
+                    CornerRadius="18"
+                    Padding="8,10,8,10">
+                <Grid RowSpacing="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-        <!-- Danh sách khách hàng -->
-        <ListView x:Name="lvCustomers" Grid.Row="2" SelectionMode="Single"
-                  BorderThickness="1" BorderBrush="Gray"
-                  SelectionChanged="lvCustomers_SelectionChanged">
-            <ListView.ItemContainerStyle>
-                <Style TargetType="ListViewItem">
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                </Style>
-            </ListView.ItemContainerStyle>
-            <ListView.ItemTemplate>
-                <DataTemplate>
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="50"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="120"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="120"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding CustomerId}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding FullName}" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Phone}"/>
-                        <TextBlock Grid.Column="3" Text="{Binding Email}" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Grid.Column="4" Text="{Binding Address}" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Grid.Column="5" Text="{Binding StatusText}"/>
-                    </Grid>
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+                    <!-- Tiêu đề cột -->
+                    <Border Grid.Row="0" Background="{StaticResource PrimarySoftBrush}" CornerRadius="12" Padding="14,9">
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="115"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="125"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="STT" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                            <TextBlock Grid.Column="1" Text="Khách hàng" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                            <TextBlock Grid.Column="2" Text="Số điện thoại" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                            <TextBlock Grid.Column="3" Text="Email / Địa chỉ" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                            <TextBlock Grid.Column="4" Text="Trạng thái" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                        </Grid>
+                    </Border>
 
-        <!-- Form nhập liệu -->
-        <Grid Grid.Row="3" RowSpacing="8" ColumnSpacing="10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+                    <ListView x:Name="lvCustomers" Grid.Row="1"
+                              SelectionMode="Single"
+                              SelectionChanged="lvCustomers_SelectionChanged">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="14,10"/>
+                                <Setter Property="Margin" Value="0,2"/>
+                                <Setter Property="CornerRadius" Value="12"/>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:CustomerRow">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="96"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="115"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="125"/>
+                                    </Grid.ColumnDefinitions>
 
-            <TextBox x:Name="txtName" Grid.Row="0" Grid.Column="0" Header="Họ tên *"/>
-            <TextBox x:Name="txtPhone" Grid.Row="0" Grid.Column="1" Header="SĐT *"/>
-            <TextBox x:Name="txtEmail" Grid.Row="1" Grid.Column="0" Header="Email"/>
-            <TextBox x:Name="txtAddress" Grid.Row="1" Grid.Column="1" Header="Địa chỉ"/>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Stt}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                        <Border Background="{StaticResource AccentMintBrush}" CornerRadius="6" Padding="6,1"
+                                                VerticalAlignment="Center"
+                                                Visibility="{x:Bind NewVisibility}"
+                                                ToolTipService.ToolTip="Khách hàng mới thêm">
+                                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                                <FontIcon Glyph="&#xE735;" FontSize="10" Foreground="White"/>
+                                                <TextBlock Text="NEW" FontSize="10.5" FontWeight="ExtraBold" Foreground="White"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
 
-            <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
-                <CheckBox x:Name="chkActive" Content="Đang hoạt động" IsChecked="True"/>
-                <Button Content="Mới" Click="btnNew_Click"/>
-                <Button Content="Lưu" Click="btnSave_Click"/>
-                <Button Content="Xóa" Click="btnDelete_Click"/>
-                <Button Content="Tải lại" Click="btnReload_Click"/>
-            </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource SecondarySoftBrush}">
+                                            <FontIcon Glyph="&#xE77B;" FontSize="15" Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                        </Border>
+                                        <TextBlock Text="{x:Bind Customer.FullName}" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="2" Text="{x:Bind Customer.Phone}" FontSize="13.5"
+                                               Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+
+                                    <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Customer.Email}" FontSize="13"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{x:Bind Customer.Address}" FontSize="12"
+                                                   Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+
+                                    <Border Grid.Column="4" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                            CornerRadius="10" Padding="10,3"
+                                            Background="{x:Bind Customer.IsActive, Converter={StaticResource BadgeBrush}}">
+                                        <TextBlock Text="{x:Bind Customer.StatusText}" FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="{x:Bind Customer.IsActive, Converter={StaticResource BadgeTextBrush}}"/>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <!-- Trạng thái rỗng -->
+                    <StackPanel x:Name="emptyState" Grid.Row="1" Visibility="Collapsed"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                        <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource PrimarySoftBrush}" HorizontalAlignment="Center">
+                            <FontIcon Glyph="&#xE721;" FontSize="26" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                        </Border>
+                        <TextBlock Text="Không tìm thấy khách hàng nào" FontSize="15" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Thử đổi từ khóa hoặc bộ lọc trạng thái" FontSize="12.5"
+                                   Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Form thêm / chỉnh sửa -->
+            <Border x:Name="formCard" Grid.Column="1"
+                    Background="{StaticResource GlassCardBrush}"
+                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    BorderThickness="1.2,1.2,1.2,3.0"
+                    CornerRadius="18"
+                    Padding="18,16">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Border Width="36" Height="36" CornerRadius="12" Background="{StaticResource PrimarySoftBrush}">
+                                <FontIcon x:Name="iconForm" Glyph="&#xE8FA;" FontSize="16" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="txtFormTitle" Text="Thêm khách hàng mới" FontSize="16" FontWeight="Bold"
+                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock x:Name="txtFormHint" Text="Nhập thông tin rồi bấm Lưu" FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBox x:Name="txtName" Header="Họ tên *" PlaceholderText="Nguyễn Văn A"
+                                 CornerRadius="12" Background="{StaticResource GlassInputBrush}"
+                                 BorderBrush="{StaticResource Glass3DBorderBrush}"/>
+                        <TextBox x:Name="txtPhone" Header="Số điện thoại *" PlaceholderText="09xxxxxxxx"
+                                 CornerRadius="12" Background="{StaticResource GlassInputBrush}"
+                                 BorderBrush="{StaticResource Glass3DBorderBrush}"/>
+                        <TextBox x:Name="txtEmail" Header="Email" PlaceholderText="ten@email.com"
+                                 CornerRadius="12" Background="{StaticResource GlassInputBrush}"
+                                 BorderBrush="{StaticResource Glass3DBorderBrush}"/>
+                        <TextBox x:Name="txtAddress" Header="Địa chỉ" PlaceholderText="Số nhà, đường, quận/huyện..."
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72"
+                                 CornerRadius="12" Background="{StaticResource GlassInputBrush}"
+                                 BorderBrush="{StaticResource Glass3DBorderBrush}"/>
+                        <CheckBox x:Name="chkActive" Content="Đang hoạt động" IsChecked="True"/>
+
+                        <Button x:Name="btnSave" Style="{StaticResource PrimaryButtonStyle}"
+                                HorizontalAlignment="Stretch" Height="42" Click="btnSave_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE74E;" FontSize="14" Foreground="White"/>
+                                <TextBlock Text="Lưu khách hàng" FontSize="13.5" FontWeight="Bold" Foreground="White"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="btnHistory" Style="{StaticResource OutlineButtonStyle}"
+                                HorizontalAlignment="Stretch" Height="40" Padding="12,0"
+                                IsEnabled="False" Click="btnHistory_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                <FontIcon Glyph="&#xE81C;" FontSize="14" Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                <TextBlock Text="Lịch sử mua &amp; tổng chi tiêu" FontSize="13.5" FontWeight="Bold"
+                                           Foreground="{StaticResource SecondaryDarkBrush}"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Làm mới form" Style="{StaticResource OutlineButtonStyle}"
+                                    HorizontalAlignment="Stretch" Height="40" Padding="12,0" Click="btnNew_Click"/>
+                            <Button x:Name="btnDelete" Grid.Column="1" Style="{StaticResource OutlineButtonStyle}"
+                                    HorizontalAlignment="Stretch" Height="40" Padding="12,0"
+                                    IsEnabled="False" Click="btnDelete_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="14" Foreground="{StaticResource RedCrimsonBrush}"/>
+                                    <TextBlock Text="Xóa" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource RedCrimsonBrush}"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
         </Grid>
     </Grid>
 </Page>

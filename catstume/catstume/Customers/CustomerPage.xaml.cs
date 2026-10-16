@@ -113,9 +113,15 @@ namespace catstume.Customers
             txtFormHint.Text = editing ? $"Mã khách hàng #{_editingId}" : "Nhập thông tin rồi bấm Lưu";
             iconForm.Glyph = editing ? "" : "";
             btnDelete.IsEnabled = editing;
+            btnHistory.IsEnabled = editing;
         }
 
         // ---------- Nút bấm ----------
+
+        private void btnHistory_Click(object sender, RoutedEventArgs e)
+        {
+            if (_editingId != 0) Frame.Navigate(typeof(CustomerHistoryPage), _editingId);
+        }
 
         private void btnNew_Click(object sender, RoutedEventArgs e) => ClearForm();
 

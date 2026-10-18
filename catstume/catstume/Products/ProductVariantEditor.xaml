@@ -41,7 +41,8 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Width="700" Height="500" RowDefinitions="Auto,Auto,Auto,Auto,*"
+    <Grid MinWidth="850" MinHeight="440" HorizontalAlignment="Stretch"
+          VerticalAlignment="Stretch" RowDefinitions="Auto,Auto,Auto,Auto,*"
           RowSpacing="12" Padding="4">
         <TextBlock x:Name="ProductSummaryText" FontSize="13"
                    Foreground="{StaticResource TextSecondaryBrush}" />

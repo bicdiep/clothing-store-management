@@ -14,13 +14,16 @@ namespace catstume.Products
     {
         private readonly ProductService _service = new ProductService();
         private readonly ObservableCollection<ProductListItem> _productItems = new();
+        private readonly ObservableCollection<ProductListItem> _variantProductItems = new();
         private Product? _editingProduct;
         private bool _loaded;
+        private bool _suppressVariantSelection;
 
         public ProductPage()
         {
             InitializeComponent();
             ProductsList.ItemsSource = _productItems;
+            VariantProductBox.ItemsSource = _variantProductItems;
         }
 
         private async void ProductPage_Loaded(object sender, RoutedEventArgs e)
@@ -52,12 +55,32 @@ namespace catstume.Products
 
         private async Task ReloadProductsAsync()
         {
+            int? selectedVariantProductId = (VariantProductBox.SelectedItem as ProductListItem)?.Product.ProductId;
             var filter = BuildProductFilter();
-            var products = await Task.Run(() => _service.SearchProducts(filter));
+            var results = await Task.Run(() => (
+                Filtered: _service.SearchProducts(filter),
+                All: _service.SearchProducts(new ProductFilter())));
+
+            _suppressVariantSelection = true;
             _productItems.Clear();
-            foreach (Product product in products)
+            foreach (Product product in results.Filtered)
                 _productItems.Add(new ProductListItem(product));
-            CountText.Text = $"({products.Count})";
+            _variantProductItems.Clear();
+            foreach (Product product in results.All)
+                _variantProductItems.Add(new ProductListItem(product));
+            VariantProductBox.SelectedItem = selectedVariantProductId.HasValue
+                ? _variantProductItems.FirstOrDefault(item => item.Product.ProductId == selectedVariantProductId.Value)
+                : null;
+            _suppressVariantSelection = false;
+            CountText.Text = $"({results.Filtered.Count})";
+
+            if (VariantProductBox.SelectedItem is ProductListItem selectedItem)
+                ShowVariantEditor(selectedItem.Product);
+            else
+            {
+                VariantEditorHost.Content = null;
+                VariantPromptText.Visibility = Visibility.Visible;
+            }
         }
 
         private ProductFilter BuildProductFilter()
@@ -188,21 +211,28 @@ namespace catstume.Products
             }
         }
 
-        private async void ManageVariants_Click(object sender, RoutedEventArgs e)
+        private void VariantProductBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.Tag is not Product product)
+            if (_suppressVariantSelection)
                 return;
 
-            var editor = new ProductVariantEditor(product);
-            var dialog = new ContentDialog
+            if (VariantProductBox.SelectedItem is ProductListItem selectedItem)
+                ShowVariantEditor(selectedItem.Product);
+            else
             {
-                Title = $"Biến thể của {product.Name}",
-                Content = editor,
-                CloseButtonText = "Đóng",
-                DefaultButton = ContentDialogButton.Close,
-                XamlRoot = XamlRoot
+                VariantEditorHost.Content = null;
+                VariantPromptText.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void ShowVariantEditor(Product product)
+        {
+            VariantPromptText.Visibility = Visibility.Collapsed;
+            VariantEditorHost.Content = new ProductVariantEditor(product)
+            {
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Stretch
             };
-            await dialog.ShowAsync();
         }
 
         private async void ToggleStatus_Click(object sender, RoutedEventArgs e)

@@ -12,6 +12,7 @@ namespace catstume.Products
         public ProductListItem(Product product)
         {
             Product = product;
+            ProductName = $"{product.Name} · #{product.ProductId}";
             PriceText = Money.Format(product.Price);
             StatusText = product.IsActive ? "Đang bán" : "Ngưng bán";
             StatusActionText = product.IsActive ? "Ngưng bán" : "Mở bán lại";
@@ -24,6 +25,7 @@ namespace catstume.Products
         }
 
         public Product Product { get; }
+        public string ProductName { get; }
         public string PriceText { get; }
         public string StatusText { get; }
         public string StatusActionText { get; }

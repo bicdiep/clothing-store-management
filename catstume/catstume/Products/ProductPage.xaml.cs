@@ -45,15 +45,69 @@ namespace catstume.Products
             CategoryBox.ItemsSource = categories;
             CategoryBox.DisplayMemberPath = nameof(CategoryOption.DisplayName);
             CategoryBox.SelectedValuePath = nameof(CategoryOption.CategoryId);
+            FilterCategoryBox.ItemsSource = categories;
+            FilterCategoryBox.DisplayMemberPath = nameof(CategoryOption.DisplayName);
+            FilterCategoryBox.SelectedValuePath = nameof(CategoryOption.CategoryId);
         }
 
         private async Task ReloadProductsAsync()
         {
-            var products = await Task.Run(_service.GetAllProducts);
+            var filter = BuildProductFilter();
+            var products = await Task.Run(() => _service.SearchProducts(filter));
             _productItems.Clear();
             foreach (Product product in products)
                 _productItems.Add(new ProductListItem(product));
             CountText.Text = $"({products.Count})";
+        }
+
+        private ProductFilter BuildProductFilter()
+        {
+            double minimum = MinimumPriceBox.Value;
+            double maximum = MaximumPriceBox.Value;
+            bool? isActive = StatusFilterBox.SelectedIndex switch
+            {
+                1 => true,
+                2 => false,
+                _ => null
+            };
+
+            return new ProductFilter
+            {
+                Keyword = SearchBox.Text,
+                CategoryId = (FilterCategoryBox.SelectedItem as CategoryOption)?.CategoryId,
+                MinimumPrice = double.IsFinite(minimum) ? (decimal)minimum : null,
+                MaximumPrice = double.IsFinite(maximum) ? (decimal)maximum : null,
+                IsActive = isActive
+            };
+        }
+
+        private async void ApplyFilters_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                await ReloadProductsAsync();
+            }
+            catch (Exception ex)
+            {
+                await ShowMessageAsync("Không lọc được sản phẩm", ex.Message);
+            }
+        }
+
+        private async void ClearFilters_Click(object sender, RoutedEventArgs e)
+        {
+            SearchBox.Text = string.Empty;
+            FilterCategoryBox.SelectedIndex = -1;
+            MinimumPriceBox.Value = double.NaN;
+            MaximumPriceBox.Value = double.NaN;
+            StatusFilterBox.SelectedIndex = 0;
+            try
+            {
+                await ReloadProductsAsync();
+            }
+            catch (Exception ex)
+            {
+                await ShowMessageAsync("Không tải được sản phẩm", ex.Message);
+            }
         }
 
         private async void SaveProduct_Click(object sender, RoutedEventArgs e)
@@ -132,6 +186,23 @@ namespace catstume.Products
             {
                 await ShowMessageAsync("Không tải được danh mục", ex.Message);
             }
+        }
+
+        private async void ManageVariants_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is not Product product)
+                return;
+
+            var editor = new ProductVariantEditor(product);
+            var dialog = new ContentDialog
+            {
+                Title = $"Biến thể của {product.Name}",
+                Content = editor,
+                CloseButtonText = "Đóng",
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = XamlRoot
+            };
+            await dialog.ShowAsync();
         }
 
         private async void ToggleStatus_Click(object sender, RoutedEventArgs e)

@@ -24,6 +24,7 @@
                                        Visibility="{x:Bind ImageFallbackVisibility}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
                                        Opacity="0.55" />
                         </Grid>
                     </Border>
@@ -31,23 +32,25 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                         <TextBlock Text="{x:Bind Product.Name}"
                                    FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
                                    TextWrapping="Wrap" />
                         <TextBlock Text="{x:Bind Product.CategoryName}"
-                                   Opacity="0.75" />
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
                         <TextBlock Text="{x:Bind Product.Brand}"
-                                   Opacity="0.7" />
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="{x:Bind PriceText}" FontWeight="SemiBold" />
-                            <TextBlock Text="{x:Bind StatusText}" Opacity="0.75" />
+                            <TextBlock Text="{x:Bind PriceText}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="{x:Bind StatusText}" Foreground="{StaticResource TextSecondaryBrush}" />
                         </StackPanel>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="8">
-                        <Button Content="Sửa" Tag="{x:Bind Product}"
-                                Click="EditProduct_Click" />
-                        <Button Content="{x:Bind StatusActionText}"
-                                Tag="{x:Bind Product}"
-                                Click="ToggleStatus_Click" />
+                        <Button Tag="{x:Bind Product}" Style="{StaticResource OutlineButtonStyle}"
+                                Click="ManageVariants_Click"><TextBlock Text="Biến thể" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                        <Button Tag="{x:Bind Product}" Style="{StaticResource OutlineButtonStyle}"
+                                Click="EditProduct_Click"><TextBlock Text="Sửa" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                        <Button Tag="{x:Bind Product}" Style="{StaticResource OutlineButtonStyle}"
+                                Click="ToggleStatus_Click"><TextBlock Text="{x:Bind StatusActionText}" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -56,8 +59,8 @@
 
     <Grid Padding="24" RowDefinitions="Auto,*" RowSpacing="18">
         <StackPanel Spacing="4">
-            <TextBlock Text="Sản phẩm" FontSize="28" FontWeight="SemiBold" />
-            <TextBlock Text="Thêm, cập nhật và ngưng bán sản phẩm." Opacity="0.72" />
+            <TextBlock Text="Sản phẩm" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="Thêm, cập nhật và ngưng bán sản phẩm." Foreground="{StaticResource TextSecondaryBrush}" />
         </StackPanel>
 
         <Grid Grid.Row="1" ColumnDefinitions="340,*" ColumnSpacing="18">
@@ -68,30 +71,33 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12">
                         <TextBlock x:Name="FormTitle" Text="Thêm sản phẩm"
-                                   FontSize="20" FontWeight="SemiBold" />
+                                   FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
                         <TextBox x:Name="NameBox" Header="Tên sản phẩm *"
-                                 MaxLength="200" />
+                                 MaxLength="200" Foreground="{StaticResource TextPrimaryBrush}" />
                         <TextBox x:Name="BrandBox" Header="Thương hiệu"
-                                 MaxLength="100" />
+                                 MaxLength="100" Foreground="{StaticResource TextPrimaryBrush}" />
                         <ComboBox x:Name="CategoryBox" Header="Danh mục *"
                                   PlaceholderText="Chọn danh mục"
+                                  Foreground="{StaticResource TextPrimaryBrush}"
                                   DisplayMemberPath="DisplayName"
                                   SelectedValuePath="CategoryId" />
                         <NumberBox x:Name="PriceBox" Header="Giá bán (VND) *"
                                    Minimum="1" SpinButtonPlacementMode="Compact"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
                                    SmallChange="1000" LargeChange="10000" />
                         <TextBox x:Name="ImageUrlBox" Header="Đường dẫn ảnh"
-                                 MaxLength="300" />
+                                 MaxLength="300" Foreground="{StaticResource TextPrimaryBrush}" />
                         <TextBox x:Name="DescriptionBox" Header="Mô tả"
                                  AcceptsReturn="True" TextWrapping="Wrap"
-                                 Height="92" MaxLength="1000" />
+                                 Height="92" MaxLength="1000" Foreground="{StaticResource TextPrimaryBrush}" />
                         <ToggleSwitch x:Name="ActiveToggle" Header="Trạng thái"
                                       OnContent="Đang bán" OffContent="Ngưng bán"
                                       IsOn="True" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button x:Name="SaveButton" Content="Lưu sản phẩm"
+                                    Style="{StaticResource PrimaryButtonStyle}"
                                     Click="SaveProduct_Click" />
-                            <Button Content="Làm mới form" Click="ClearForm_Click" />
+                            <Button Style="{StaticResource OutlineButtonStyle}" Click="ClearForm_Click"><TextBlock Text="Làm mới form" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -101,14 +107,38 @@
                     BorderThickness="1"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     CornerRadius="10">
-                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="Danh sách sản phẩm"
-                                   FontSize="20" FontWeight="SemiBold" />
+                                   FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
                         <TextBlock x:Name="CountText" VerticalAlignment="Center"
-                                   Opacity="0.7" />
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
                     </StackPanel>
-                    <ListView x:Name="ProductsList" Grid.Row="1"
+                    <Grid Grid.Row="1" ColumnDefinitions="2*,1.2*,1*,1*,1*,Auto,Auto"
+                          ColumnSpacing="8" Margin="0,4,0,0">
+                        <TextBox x:Name="SearchBox" Header="Tên sản phẩm"
+                                 PlaceholderText="Nhập từ khóa..." Foreground="{StaticResource TextPrimaryBrush}" PlaceholderForeground="{StaticResource TextSecondaryBrush}" />
+                        <ComboBox x:Name="FilterCategoryBox" Grid.Column="1"
+                                  Header="Danh mục" PlaceholderText="Tất cả"
+                                  Foreground="{StaticResource TextPrimaryBrush}"
+                                  DisplayMemberPath="DisplayName"
+                                  SelectedValuePath="CategoryId" />
+                        <NumberBox x:Name="MinimumPriceBox" Grid.Column="2"
+                                   Header="Giá từ" Minimum="0" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <NumberBox x:Name="MaximumPriceBox" Grid.Column="3"
+                                   Header="Đến" Minimum="0" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <ComboBox x:Name="StatusFilterBox" Grid.Column="4"
+                                  Header="Trạng thái" SelectedIndex="0" Foreground="{StaticResource TextPrimaryBrush}">
+                            <ComboBoxItem Content="Tất cả" />
+                            <ComboBoxItem Content="Đang bán" />
+                            <ComboBoxItem Content="Ngưng bán" />
+                        </ComboBox>
+                        <Button Grid.Column="5" VerticalAlignment="Bottom" Style="{StaticResource OutlineButtonStyle}"
+                                Click="ApplyFilters_Click"><TextBlock Text="Lọc" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                        <Button Grid.Column="6" VerticalAlignment="Bottom" Style="{StaticResource OutlineButtonStyle}"
+                                Click="ClearFilters_Click"><TextBlock Text="Xóa lọc" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                    </Grid>
+                    <ListView x:Name="ProductsList" Grid.Row="2"
                               ItemTemplate="{StaticResource ProductTemplate}"
                               SelectionMode="None"
                               IsItemClickEnabled="False" />

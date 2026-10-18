@@ -459,6 +459,19 @@ namespace catstume.Products
                         throw new InvalidOperationException("Sản phẩm đã có biến thể với size và màu này.");
                 }
 
+                using (var skuCheck = new NpgsqlCommand(@"
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM product_variants
+                        WHERE lower(trim(sku)) = lower(@sku)
+                          AND variant_id <> @variantId)", connection, transaction))
+                {
+                    skuCheck.Parameters.AddWithValue("sku", variant.Sku);
+                    skuCheck.Parameters.AddWithValue("variantId", variant.VariantId);
+                    if (Convert.ToBoolean(skuCheck.ExecuteScalar()))
+                        throw new InvalidOperationException("SKU này đã được dùng cho một biến thể khác.");
+                }
+
                 using var command = variant.VariantId == 0
                     ? new NpgsqlCommand(@"
                         INSERT INTO product_variants (product_id, sku, size, color)

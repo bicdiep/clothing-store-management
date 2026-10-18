@@ -9,9 +9,139 @@
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
                     <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+                    <FontWeight x:Key="ComboBoxHeaderThemeFontWeight">SemiBold</FontWeight>
+                    <FontWeight x:Key="TextControlHeaderThemeFontWeight">SemiBold</FontWeight>
+                    <SolidColorBrush x:Key="TextControlHeaderForeground" Color="#1A2138" />
+                    <SolidColorBrush x:Key="ComboBoxHeaderForeground" Color="#1A2138" />
+                    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#7E8BA8" />
+                    <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#7E8BA8" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1A2138" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#4A5578" />
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#6B7895" />
+                    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="#C91A58" />
+                    <SolidColorBrush x:Key="PrimaryDeepBrush" Color="#A9144B" />
+                    <SolidColorBrush x:Key="SecondaryDarkBrush" Color="#0369A1" />
+                    <SolidColorBrush x:Key="AccentAmberDarkBrush" Color="#9A5800" />
+                    <SolidColorBrush x:Key="RedCrimsonBrush" Color="#C81E4B" />
+                    <SolidColorBrush x:Key="PrimarySoftBrush" Color="#FFFFF0F6" />
+                    <SolidColorBrush x:Key="PrimaryPaleBrush" Color="#FFFFE4EF" />
+                    <SolidColorBrush x:Key="SecondarySoftBrush" Color="#FFEAF6FF" />
+                    <SolidColorBrush x:Key="SecondaryPaleBrush" Color="#FFF2FAFF" />
+                    <SolidColorBrush x:Key="AccentMintSoftBrush" Color="#FFE6FCF5" />
+                    <SolidColorBrush x:Key="BgMainBrush" Color="#FFF4F7FC" />
+                    <SolidColorBrush x:Key="BgSurfaceBrush" Color="#FFF8FAFD" />
+                    <SolidColorBrush x:Key="BgSurface2Brush" Color="#FFFFF5F8" />
+                    <SolidColorBrush x:Key="BgSurface3Brush" Color="#FFF0F7FC" />
+                    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#FFDCE6F5" />
+                    <SolidColorBrush x:Key="BorderBrush2" Color="#FFFFD2E4" />
+                    <SolidColorBrush x:Key="BorderFocusBrush" Color="#FFFF85B3" />
+                    <LinearGradientBrush x:Key="AppBgBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#EEF4FC" Offset="0" />
+                        <GradientStop Color="#F4F8FD" Offset="0.5" />
+                        <GradientStop Color="#EAF2FA" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="GlassCardBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#F8FFFFFF" Offset="0" />
+                        <GradientStop Color="#EFFFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="GlassCardSoftBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#EFFFFFFF" Offset="0" />
+                        <GradientStop Color="#DFFFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="GlassButtonBrush" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#F8FFFFFF" Offset="0" />
+                        <GradientStop Color="#E8FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                    <AcrylicBrush x:Key="GlassHeaderBrush" TintColor="#FFFFFF" TintOpacity="0.82" FallbackColor="#FFF4F7FC" />
+                    <AcrylicBrush x:Key="GlassSidebarBrush" TintColor="#FFF8FBFF" TintOpacity="0.92" FallbackColor="#FFF4F7FC" />
+                    <AcrylicBrush x:Key="GlassInputBrush" TintColor="#FFFFFF" TintOpacity="0.92" FallbackColor="#FFF9FBFF" />
+                    <LinearGradientBrush x:Key="Glass3DBorderBrush" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FFFDFEFF" Offset="0" />
+                        <GradientStop Color="#FFDCE6F5" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="SidebarActivePillBrush" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#FFFFEBF2" Offset="0" />
+                        <GradientStop Color="#FFFFF2F7" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="SoftGlassInputBrush" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FFF8FAFC" Offset="0" />
+                        <GradientStop Color="#FFEFF4FA" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="OutlineButtonHoverBrush" Color="#FFFFEBF3" />
+                    <SolidColorBrush x:Key="OutlineButtonPressedBrush" Color="#FFFFD8E8" />
+                    <SolidColorBrush x:Key="OutlineButtonHoverBorderBrush" Color="#FFFFB8D2" />
+                    <SolidColorBrush x:Key="BrandButtonHoverBrush" Color="#FFD92768" />
+                    <SolidColorBrush x:Key="BrandButtonPressedBrush" Color="#FFB91452" />
+                    <SolidColorBrush x:Key="BrandButtonHoverBorderBrush" Color="#FFA2104B" />
+                    <SolidColorBrush x:Key="SoftDividerBrush" Color="#FFE4ECF8" />
                 </ResourceDictionary>
-                <ResourceDictionary x:Key="Light">
+                <ResourceDictionary x:Key="Dark">
                     <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+                    <FontWeight x:Key="ComboBoxHeaderThemeFontWeight">SemiBold</FontWeight>
+                    <FontWeight x:Key="TextControlHeaderThemeFontWeight">SemiBold</FontWeight>
+                    <SolidColorBrush x:Key="TextControlHeaderForeground" Color="#FFF4F6FB" />
+                    <SolidColorBrush x:Key="ComboBoxHeaderForeground" Color="#FFF4F6FB" />
+                    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FFAEB6C8" />
+                    <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FFAEB6C8" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFF4F6FB" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFD1D6E2" />
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#FFAEB6C8" />
+                    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="#FFFF91B4" />
+                    <SolidColorBrush x:Key="PrimaryDeepBrush" Color="#FFFFB7CD" />
+                    <SolidColorBrush x:Key="SecondaryDarkBrush" Color="#FF7DD3FC" />
+                    <SolidColorBrush x:Key="AccentAmberDarkBrush" Color="#FFFFC46B" />
+                    <SolidColorBrush x:Key="RedCrimsonBrush" Color="#FFFF8299" />
+                    <SolidColorBrush x:Key="PrimarySoftBrush" Color="#FF382735" />
+                    <SolidColorBrush x:Key="PrimaryPaleBrush" Color="#FF49303E" />
+                    <SolidColorBrush x:Key="SecondarySoftBrush" Color="#FF203442" />
+                    <SolidColorBrush x:Key="SecondaryPaleBrush" Color="#FF253B4B" />
+                    <SolidColorBrush x:Key="AccentMintSoftBrush" Color="#FF203A35" />
+                    <SolidColorBrush x:Key="BgMainBrush" Color="#FF171B24" />
+                    <SolidColorBrush x:Key="BgSurfaceBrush" Color="#FF222836" />
+                    <SolidColorBrush x:Key="BgSurface2Brush" Color="#FF292F3D" />
+                    <SolidColorBrush x:Key="BgSurface3Brush" Color="#FF303747" />
+                    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#FF42495A" />
+                    <SolidColorBrush x:Key="BorderBrush2" Color="#FF555D70" />
+                    <SolidColorBrush x:Key="BorderFocusBrush" Color="#FFFF91B4" />
+                    <LinearGradientBrush x:Key="AppBgBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FF171B24" Offset="0" />
+                        <GradientStop Color="#FF1D2230" Offset="0.52" />
+                        <GradientStop Color="#FF202735" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="GlassCardBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#F02A3040" Offset="0" />
+                        <GradientStop Color="#EE222836" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="GlassCardSoftBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FF303747" Offset="0" />
+                        <GradientStop Color="#FF292F3D" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="GlassButtonBrush" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FF343B4D" Offset="0" />
+                        <GradientStop Color="#FF2A3040" Offset="1" />
+                    </LinearGradientBrush>
+                    <AcrylicBrush x:Key="GlassHeaderBrush" TintColor="#FF171B24" TintOpacity="0.94" FallbackColor="#FF1A1F2A" />
+                    <AcrylicBrush x:Key="GlassSidebarBrush" TintColor="#FF171B24" TintOpacity="0.98" FallbackColor="#FF181D28" />
+                    <AcrylicBrush x:Key="GlassInputBrush" TintColor="#FF2A3040" TintOpacity="0.98" FallbackColor="#FF292F3C" />
+                    <LinearGradientBrush x:Key="Glass3DBorderBrush" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FF555D70" Offset="0" />
+                        <GradientStop Color="#FF3A4253" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="SidebarActivePillBrush" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#FF3D2B3A" Offset="0" />
+                        <GradientStop Color="#FF332936" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="SoftGlassInputBrush" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FF303747" Offset="0" />
+                        <GradientStop Color="#FF272D3A" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="OutlineButtonHoverBrush" Color="#FF453447" />
+                    <SolidColorBrush x:Key="OutlineButtonPressedBrush" Color="#FF503749" />
+                    <SolidColorBrush x:Key="OutlineButtonHoverBorderBrush" Color="#FF8D6378" />
+                    <SolidColorBrush x:Key="BrandButtonHoverBrush" Color="#FFD24C7B" />
+                    <SolidColorBrush x:Key="BrandButtonPressedBrush" Color="#FFB93867" />
+                    <SolidColorBrush x:Key="BrandButtonHoverBorderBrush" Color="#FF922B51" />
+                    <SolidColorBrush x:Key="SoftDividerBrush" Color="#FF42495A" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <ResourceDictionary.MergedDictionaries>

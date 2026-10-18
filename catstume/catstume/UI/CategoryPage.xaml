@@ -14,8 +14,8 @@
 
             <!-- Clean Glass Header + Category Pills -->
             <Border x:Name="CategoryHeaderGlass"
-                    Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4"
                     CornerRadius="20"
                     Padding="20,16">
@@ -27,10 +27,10 @@
                                        Text="Danh mục thời trang"
                                        FontSize="18"
                                        FontWeight="ExtraBold"
-                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}"
                                        VerticalAlignment="Center"/>
-                            <Border Background="#B5FFFFFF"
-                                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                            <Border Background="{ThemeResource GlassCardSoftBrush}"
+                                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Padding="8,2"
@@ -39,7 +39,7 @@
                                            Text="16 SP"
                                            FontSize="11"
                                            FontWeight="ExtraBold"
-                                           Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                           Foreground="{ThemeResource PrimaryDarkBrush}"/>
                             </Border>
                         </StackPanel>
 

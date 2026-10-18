@@ -12,13 +12,21 @@ namespace catstume.Products
     /// <summary>Quản lý size, màu và SKU của một sản phẩm.</summary>
     public sealed partial class ProductVariantEditor : UserControl
     {
+        /// <summary>Sản phẩm cha mà trình chỉnh sửa đang quản lý.</summary>
         private readonly Product _product;
+        /// <summary>Service thao tác dữ liệu biến thể.</summary>
         private readonly ProductService _service = new();
+        /// <summary>Các biến thể của sản phẩm đang hiển thị.</summary>
         private readonly ObservableCollection<ProductVariant> _variants = new();
+        /// <summary>Mã biến thể đang sửa; bằng 0 nếu form ở chế độ thêm mới.</summary>
         private int _editingVariantId;
+        /// <summary>Mã biến thể đang chờ người dùng xác nhận xóa.</summary>
         private int _pendingDeleteVariantId;
+        /// <summary>Đánh dấu danh sách đã được tải lần đầu.</summary>
         private bool _loaded;
 
+        /// <summary>Khởi tạo trình chỉnh sửa biến thể gắn với sản phẩm được chọn.</summary>
+        /// <param name="product">Sản phẩm mà các biến thể sẽ được quản lý.</param>
         public ProductVariantEditor(Product product)
         {
             _product = product ?? throw new ArgumentNullException(nameof(product));
@@ -28,6 +36,7 @@ namespace catstume.Products
             Loaded += ProductVariantEditor_Loaded;
         }
 
+        /// <summary>Tải biến thể một lần khi trình chỉnh sửa được hiển thị.</summary>
         private async void ProductVariantEditor_Loaded(object sender, RoutedEventArgs e)
         {
             if (_loaded) return;
@@ -35,6 +44,7 @@ namespace catstume.Products
             await ReloadVariantsAsync();
         }
 
+        /// <summary>Đọc lại biến thể của sản phẩm và cập nhật danh sách cùng số lượng trên giao diện.</summary>
         private async Task ReloadVariantsAsync()
         {
             try
@@ -45,7 +55,7 @@ namespace catstume.Products
                     _variants.Add(variant);
                 VariantCountText.Text = $"({_variants.Count})";
                 if (_variants.Count == 0)
-                    SetStatus("Sản phẩm chưa có biến thể nào.");
+                    SetStatus("Sản phẩm chưa có biến thể nào.", InfoBarSeverity.Informational);
                 else
                     ClearStatus();
             }
@@ -63,6 +73,7 @@ namespace catstume.Products
             }
         }
 
+        /// <summary>Tạo hoặc cập nhật SKU, size và màu; không cho form này sửa tồn kho.</summary>
         private async void SaveVariant_Click(object sender, RoutedEventArgs e)
         {
             SaveVariantButton.IsEnabled = false;
@@ -93,7 +104,7 @@ namespace catstume.Products
                 ResetForm();
                 SetStatus(current == null
                     ? "Đã thêm biến thể. Tồn kho ban đầu là 0."
-                    : "Đã cập nhật thông tin biến thể; tồn kho được giữ nguyên.");
+                    : "Đã cập nhật thông tin biến thể; tồn kho được giữ nguyên.", InfoBarSeverity.Success);
             }
             catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
             {
@@ -119,6 +130,7 @@ namespace catstume.Products
             }
         }
 
+        /// <summary>Chép thông tin biến thể được chọn vào form để chỉnh sửa.</summary>
         private void EditVariant_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not int variantId)
@@ -135,8 +147,10 @@ namespace catstume.Products
             ClearStatus();
         }
 
+        /// <summary>Xóa dữ liệu form khi người dùng yêu cầu tạo biến thể mới.</summary>
         private void ResetForm_Click(object sender, RoutedEventArgs e) => ResetForm();
 
+        /// <summary>Đưa form về chế độ thêm mới và xóa các giá trị đang nhập.</summary>
         private void ResetForm()
         {
             _editingVariantId = 0;
@@ -147,6 +161,7 @@ namespace catstume.Products
             ClearStatus();
         }
 
+        /// <summary>Mở bước xác nhận xóa và thông báo trước nếu biến thể có lịch sử giao dịch.</summary>
         private void RequestDelete_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not int variantId)
@@ -162,6 +177,7 @@ namespace catstume.Products
             ClearStatus();
         }
 
+        /// <summary>Thực hiện xóa sau xác nhận, xử lý trạng thái tham chiếu và làm mới danh sách.</summary>
         private async void ConfirmDelete_Click(object sender, RoutedEventArgs e)
         {
             if (_pendingDeleteVariantId <= 0) return;
@@ -174,7 +190,7 @@ namespace catstume.Products
                 if (result == VariantDeleteResult.NotFound)
                 {
                     await ReloadVariantsAsync();
-                    SetStatus("Biến thể không còn tồn tại; danh sách đã được làm mới.");
+                    SetStatus("Biến thể không còn tồn tại; danh sách đã được làm mới.", InfoBarSeverity.Warning);
                     return;
                 }
 
@@ -187,7 +203,7 @@ namespace catstume.Products
 
                 if (_editingVariantId == variantId)
                     ResetForm();
-                SetStatus("Đã xóa biến thể.");
+                SetStatus("Đã xóa biến thể.", InfoBarSeverity.Success);
             }
             catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
             {
@@ -212,22 +228,31 @@ namespace catstume.Products
             }
         }
 
+        /// <summary>Đóng xác nhận xóa mà không thay đổi dữ liệu.</summary>
         private void CancelDelete_Click(object sender, RoutedEventArgs e)
         {
             _pendingDeleteVariantId = 0;
             DeleteConfirmationPanel.Visibility = Visibility.Collapsed;
         }
 
-        private void SetStatus(string message)
+        /// <summary>Hiển thị thông báo kết quả hoặc lỗi trên InfoBar của trình chỉnh sửa.</summary>
+        /// <param name="message">Nội dung người dùng cần biết.</param>
+        /// <param name="severity">Mức độ thông báo, mặc định là lỗi.</param>
+        private void SetStatus(string message, InfoBarSeverity severity = InfoBarSeverity.Error)
         {
-            StatusText.Text = message;
-            StatusText.Visibility = Visibility.Visible;
+            StatusBar.Severity = severity;
+            StatusBar.Title = severity switch
+            {
+                InfoBarSeverity.Success => "Thành công",
+                InfoBarSeverity.Warning => "Cần kiểm tra",
+                InfoBarSeverity.Informational => "Thông tin",
+                _ => "Thao tác chưa hoàn tất"
+            };
+            StatusBar.Message = message;
+            StatusBar.IsOpen = true;
         }
 
-        private void ClearStatus()
-        {
-            StatusText.Text = string.Empty;
-            StatusText.Visibility = Visibility.Collapsed;
-        }
+        /// <summary>Ẩn InfoBar đang hiển thị.</summary>
+        private void ClearStatus() => StatusBar.IsOpen = false;
     }
 }

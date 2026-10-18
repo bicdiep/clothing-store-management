@@ -14,6 +14,7 @@ namespace catstume.Products
     /// </summary>
     public sealed class ProductRepository
     {
+        /// <summary>Phần dùng chung của câu truy vấn lấy thông tin bán hàng và tồn của biến thể.</summary>
         private const string VariantSelect = @"
             SELECT pv.variant_id, p.name, pv.size, pv.color, p.price,
                    pv.stock_qty, p.status, p.image_url
@@ -70,6 +71,7 @@ namespace catstume.Products
             return products;
         }
 
+        /// <summary>Đọc tất cả sản phẩm cùng thông tin danh mục từ cơ sở dữ liệu.</summary>
         public List<Product> GetAllProducts()
         {
             var products = new List<Product>();
@@ -379,6 +381,13 @@ namespace catstume.Products
             }
         }
 
+        /// <summary>Ghi một biến động nhập/kiểm kê bên trong transaction hiện hành.</summary>
+        /// <param name="connection">Connection đang mở.</param>
+        /// <param name="transaction">Transaction bao trùm cập nhật tồn.</param>
+        /// <param name="variantId">Biến thể có tồn thay đổi.</param>
+        /// <param name="changeQuantity">Chênh lệch tồn có dấu.</param>
+        /// <param name="reason">Loại nghiệp vụ tạo ra biến động.</param>
+        /// <param name="note">Ghi chú tùy chọn.</param>
         private static void InsertManualMovement(
             NpgsqlConnection connection,
             NpgsqlTransaction transaction,
@@ -666,6 +675,9 @@ namespace catstume.Products
             return remainingStock;
         }
 
+        /// <summary>Chuyển một dòng kết quả truy vấn thành mô hình thông tin biến thể.</summary>
+        /// <param name="reader">Reader đang đứng tại dòng cần chuyển đổi.</param>
+        /// <returns>Thông tin biến thể gồm giá, tồn, trạng thái và ảnh sản phẩm.</returns>
         private static VariantInfo MapVariant(NpgsqlDataReader reader)
         {
             return new VariantInfo
@@ -681,6 +693,9 @@ namespace catstume.Products
             };
         }
 
+        /// <summary>Chuyển một dòng truy vấn sản phẩm và danh mục thành mô hình Product.</summary>
+        /// <param name="reader">Reader đang đứng tại dòng dữ liệu sản phẩm.</param>
+        /// <returns>Đối tượng sản phẩm đã ánh xạ đầy đủ các cột truy vấn.</returns>
         private static Product MapProduct(NpgsqlDataReader reader)
         {
             return new Product
@@ -697,6 +712,9 @@ namespace catstume.Products
             };
         }
 
+        /// <summary>Chuyển một dòng truy vấn biến thể thành mô hình ProductVariant.</summary>
+        /// <param name="reader">Reader đang đứng tại dòng dữ liệu biến thể.</param>
+        /// <returns>Biến thể gồm mã, SKU, size, màu và tồn hiện tại.</returns>
         private static ProductVariant MapProductVariant(NpgsqlDataReader reader)
         {
             return new ProductVariant
@@ -710,11 +728,21 @@ namespace catstume.Products
             };
         }
 
+        /// <summary>Thêm tham số chuỗi vào câu lệnh và chuyển null thành DBNull.Value.</summary>
+        /// <param name="command">Câu lệnh SQL nhận tham số.</param>
+        /// <param name="name">Tên tham số, không cần ký tự @.</param>
+        /// <param name="value">Giá trị chuỗi hoặc null.</param>
         private static void AddNullableText(NpgsqlCommand command, string name, string? value)
         {
             command.Parameters.AddWithValue(name, (object?)value ?? DBNull.Value);
         }
 
+        /// <summary>Đảm bảo connection, transaction, biến thể, số lượng và đơn hàng hợp lệ trước khi ghi kho.</summary>
+        /// <param name="connection">Connection phải đang mở.</param>
+        /// <param name="transaction">Transaction được dùng để thực hiện câu lệnh.</param>
+        /// <param name="variantId">Mã biến thể phải lớn hơn 0.</param>
+        /// <param name="quantity">Số lượng thay đổi phải lớn hơn 0.</param>
+        /// <param name="orderId">Mã đơn hàng phải lớn hơn 0.</param>
         private static void ValidateTransactionArguments(
             NpgsqlConnection connection,
             NpgsqlTransaction transaction,
@@ -734,6 +762,12 @@ namespace catstume.Products
                 throw new ArgumentOutOfRangeException(nameof(orderId), "Mã đơn hàng phải lớn hơn 0.");
         }
 
+        /// <summary>Tạo thông báo lỗi cụ thể khi không thể trừ tồn, phân biệt biến thể thiếu, sản phẩm ngưng bán và thiếu hàng.</summary>
+        /// <param name="connection">Connection đang mở để kiểm tra trạng thái hiện tại.</param>
+        /// <param name="transaction">Transaction chứa thao tác trừ tồn.</param>
+        /// <param name="variantId">Mã biến thể được yêu cầu xuất.</param>
+        /// <param name="requestedQuantity">Số lượng cần xuất.</param>
+        /// <returns>Exception mô tả nguyên nhân cập nhật tồn thất bại.</returns>
         private static Exception BuildStockUpdateException(
             NpgsqlConnection connection,
             NpgsqlTransaction transaction,
@@ -760,6 +794,14 @@ namespace catstume.Products
                 $"Tồn kho không đủ cho biến thể mã {variantId}. Còn {available}, cần {requestedQuantity}.");
         }
 
+        /// <summary>Ghi lịch sử xuất hoặc hoàn kho gắn với đơn hàng trong cùng transaction.</summary>
+        /// <param name="connection">Connection đang mở.</param>
+        /// <param name="transaction">Transaction bao trùm thay đổi tồn và lịch sử.</param>
+        /// <param name="variantId">Biến thể có tồn thay đổi.</param>
+        /// <param name="orderId">Đơn hàng gây ra biến động.</param>
+        /// <param name="changeQuantity">Số lượng thay đổi có dấu.</param>
+        /// <param name="reason">Loại nghiệp vụ như Sale hoặc CancelOrder.</param>
+        /// <param name="note">Mô tả ngắn về nguyên nhân thay đổi.</param>
         private static void InsertMovement(
             NpgsqlConnection connection,
             NpgsqlTransaction transaction,

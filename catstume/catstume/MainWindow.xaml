@@ -15,7 +15,7 @@
         <MicaBackdrop/>
     </Window.SystemBackdrop>
 
-    <Grid x:Name="RootGrid" Background="{StaticResource AppBgBrush}">
+    <Grid x:Name="RootGrid" Background="{ThemeResource AppBgBrush}">
         <Grid.RowDefinitions>
             <!-- Top Boutique Glass Header Bar -->
             <RowDefinition Height="72"/>
@@ -137,7 +137,7 @@
                 <!-- ── B. Clean Pill Search Bar with Trend Shortcuts (Aligned with Hero Left) ── -->
                 <Border x:Name="SearchGlassBorder"
                         Grid.Column="1"
-                        Background="{StaticResource SoftGlassInputBrush}"
+                        Background="{ThemeResource SoftGlassInputBrush}"
                         BorderBrush="{StaticResource SoftGlassBorderBrush}"
                         BorderThickness="1.2"
                         CornerRadius="22"
@@ -166,7 +166,7 @@
                                  BorderThickness="0"
                                  Padding="2,6,4,6"
                                  FontSize="13.5"
-                                 Foreground="{StaticResource TextPrimaryBrush}"
+                                 Foreground="{ThemeResource TextPrimaryBrush}"
                                  PlaceholderText="Tìm áo, váy, phụ kiện..."
                                  VerticalAlignment="Center"
                                  TextChanged="HeaderSearchBox_TextChanged"/>
@@ -177,37 +177,37 @@
                                     Spacing="6"
                                     VerticalAlignment="Center">
                             <Button x:Name="TagHoodieBtn"
-                                    Background="#50EBF8FF"
-                                    BorderBrush="#BEE3F8"
+                                    Background="{ThemeResource SecondarySoftBrush}"
+                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
                                     BorderThickness="1,1,1,1.8"
                                     CornerRadius="14"
                                     Height="28"
                                     Padding="10,0"
                                     Tag="Hoodie"
                                     Click="QuickSearchTag_Click">
-                                <TextBlock Text="#Hoodie" FontSize="11.5" FontWeight="Bold" Foreground="#0284C7"/>
+                                <TextBlock Text="#Hoodie" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
                             </Button>
                             <Button x:Name="TagBabydollBtn"
-                                    Background="#50EBF8FF"
-                                    BorderBrush="#BEE3F8"
+                                    Background="{ThemeResource SecondarySoftBrush}"
+                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
                                     BorderThickness="1,1,1,1.8"
                                     CornerRadius="14"
                                     Height="28"
                                     Padding="10,0"
                                     Tag="Babydoll"
                                     Click="QuickSearchTag_Click">
-                                <TextBlock Text="#Babydoll" FontSize="11.5" FontWeight="Bold" Foreground="#0284C7"/>
+                                <TextBlock Text="#Babydoll" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
                             </Button>
                             <Button x:Name="ClearSearchBtn"
                                     Visibility="Collapsed"
-                                    Background="{StaticResource PrimaryPaleBrush}"
+                                    Background="{ThemeResource PrimaryPaleBrush}"
                                     BorderThickness="0"
                                     CornerRadius="14"
                                     Width="28"
                                     Height="28"
                                     Padding="0"
                                     Click="ClearSearchBtn_Click">
-                                <FontIcon Glyph="&#xE711;" FontSize="10" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                <FontIcon Glyph="&#xE711;" FontSize="10" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                             </Button>
                         </StackPanel>
                     </Grid>
@@ -230,7 +230,7 @@
                             Click="VoucherQuick_Click">
                         <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                             <Image Source="ms-appx:///Assets/Icons/voucher_ticket.svg" Width="18" Height="18" VerticalAlignment="Center"/>
-                            <TextBlock Text="Voucher" FontSize="13" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Voucher" FontSize="13" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
                         </StackPanel>
                     </Button>
 
@@ -266,24 +266,24 @@
                                 <StackPanel Width="250" Spacing="8">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <Image Source="ms-appx:///Assets/Icons/sparkle.svg" Width="16" Height="16"/>
-                                        <TextBlock Text="Thông báo mới" FontSize="13.5" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="Thông báo mới" FontSize="13.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
                                     </StackPanel>
-                                    <Border Background="{StaticResource PrimarySoftBrush}" CornerRadius="10" Padding="10,8">
+                                    <Border Background="{ThemeResource PrimarySoftBrush}" CornerRadius="10" Padding="10,8">
                                         <StackPanel Spacing="2">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                 <Image Source="ms-appx:///Assets/Icons/truck_fast.svg" Width="16" Height="16"/>
-                                                <TextBlock Text="Đơn #CAT-0025 đang giao" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                                <TextBlock Text="Đơn #CAT-0025 đang giao" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                             </StackPanel>
-                                            <TextBlock Text="Dự kiến giao trong hôm nay." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="Dự kiến giao trong hôm nay." FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </Border>
-                                    <Border Background="{StaticResource SecondarySoftBrush}" CornerRadius="10" Padding="10,8">
+                                    <Border Background="{ThemeResource SecondarySoftBrush}" CornerRadius="10" Padding="10,8">
                                         <StackPanel Spacing="2">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                 <Image Source="ms-appx:///Assets/Icons/voucher_ticket.svg" Width="16" Height="16"/>
-                                                <TextBlock Text="Mã CATSTUME50" FontSize="12" FontWeight="Bold" Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                                <TextBlock Text="Mã CATSTUME50" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
                                             </StackPanel>
-                                            <TextBlock Text="Giảm ngay 50.000đ cho đơn từ 299K." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="Giảm ngay 50.000đ cho đơn từ 299K." FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
@@ -343,7 +343,7 @@
                                            VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Minh Anh" FontSize="12.5" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Minh Anh" FontSize="12.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <TextBlock Text="VIP" FontSize="10" FontWeight="ExtraBold" Foreground="{StaticResource PrimaryBrush}"/>
                                     <Image Source="ms-appx:///Assets/Icons/crown_vip.svg" Width="12" Height="12" VerticalAlignment="Center"/>
@@ -353,14 +353,14 @@
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
                                 <StackPanel Width="220" Spacing="8">
-                                    <TextBlock Text="Nguyễn Minh Anh" FontSize="13.5" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <Border Background="{StaticResource PrimarySoftBrush}" CornerRadius="10" Padding="10,7">
+                                    <TextBlock Text="Nguyễn Minh Anh" FontSize="13.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                    <Border Background="{ThemeResource PrimarySoftBrush}" CornerRadius="10" Padding="10,7">
                                         <Grid>
                                             <StackPanel Orientation="Horizontal" Spacing="5">
                                                 <Image Source="ms-appx:///Assets/Icons/cat_paw.svg" Width="15" Height="15"/>
-                                                <TextBlock Text="Điểm tích lũy" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="Điểm tích lũy" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                             </StackPanel>
-                                            <TextBlock Text="1.250 điểm" FontSize="11.5" FontWeight="ExtraBold" Foreground="{StaticResource PrimaryDarkBrush}" HorizontalAlignment="Right"/>
+                                            <TextBlock Text="1.250 điểm" FontSize="11.5" FontWeight="ExtraBold" Foreground="{ThemeResource PrimaryDarkBrush}" HorizontalAlignment="Right"/>
                                         </Grid>
                                     </Border>
                                 </StackPanel>
@@ -387,8 +387,8 @@
             <!-- ════════════════════════════════════════════════════════════ -->
             <Border x:Name="SidebarGlassBorder"
                     Grid.Column="0"
-                    Background="{StaticResource GlassSidebarBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassSidebarBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="0,0,1.5,0"
                     Padding="14,16,14,14">
                 <Grid>
@@ -401,7 +401,7 @@
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Spacing="6" Padding="0,0,4,0">
                             <!-- Nhãn phân hệ Quản trị (Admin) -->
-                            <TextBlock Text="QUẢN TRỊ VIÊN" FontSize="10.5" FontWeight="ExtraBold" Foreground="{StaticResource TextMutedBrush}" Margin="8,2,0,4"/>
+                            <TextBlock Text="QUẢN TRỊ VIÊN" FontSize="10.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextMutedBrush}" Margin="8,2,0,4"/>
 
                             <!-- 1. Danh mục (Diệp phụ trách) -->
                             <Button x:Name="NavCategories"
@@ -410,10 +410,10 @@
                                     Tag="Categories">
                                 <Grid HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
                                             <Image Source="ms-appx:///Assets/Icons/category.svg" Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="Danh mục" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Danh mục" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -425,10 +425,10 @@
                                     Tag="Products">
                                 <Grid HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
-                                            <FontIcon Glyph="&#xE7BF;" FontSize="16" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
+                                            <FontIcon Glyph="&#xE7BF;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                         </Border>
-                                        <TextBlock Text="Sản phẩm" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Sản phẩm" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -440,10 +440,10 @@
                                     Tag="Customers">
                                 <Grid HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
-                                            <FontIcon Glyph="&#xE779;" FontSize="16" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
+                                            <FontIcon Glyph="&#xE779;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                         </Border>
-                                        <TextBlock Text="Khách hàng" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Khách hàng" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -455,10 +455,10 @@
                                     Tag="Orders">
                                 <Grid HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
                                             <Image Source="ms-appx:///Assets/Icons/box_order.svg" Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="Đơn hàng" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Đơn hàng" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -470,10 +470,10 @@
                                     Tag="Inventory">
                                 <Grid HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
-                                            <FontIcon Glyph="&#xE8B9;" FontSize="16" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
+                                            <FontIcon Glyph="&#xE8B9;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                         </Border>
-                                        <TextBlock Text="Tồn kho" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Tồn kho" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -485,19 +485,19 @@
                                     Tag="Reports">
                                 <Grid HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
-                                            <FontIcon Glyph="&#xE9D2;" FontSize="16" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
+                                            <FontIcon Glyph="&#xE9D2;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                         </Border>
-                                        <TextBlock Text="Thống kê" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Thống kê" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
 
                             <!-- Subtle Glass Divider -->
-                            <Border Height="1" Background="#E4ECF8" Margin="8,6"/>
+                            <Border Height="1" Background="{ThemeResource SoftDividerBrush}" Margin="8,6"/>
 
                             <!-- Nhãn Xem trước Cửa hàng khách mua -->
-                            <TextBlock Text="GIAO DIỆN MUA HÀNG" FontSize="10" FontWeight="ExtraBold" Foreground="{StaticResource TextMutedBrush}" Margin="8,0,0,3"/>
+                            <TextBlock Text="GIAO DIỆN MUA HÀNG" FontSize="10" FontWeight="ExtraBold" Foreground="{ThemeResource TextMutedBrush}" Margin="8,0,0,3"/>
 
                             <!-- Trang chủ -->
                             <Button x:Name="NavHome"
@@ -506,10 +506,10 @@
                                     Tag="Home">
                                 <Grid HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
                                             <Image Source="ms-appx:///Assets/Icons/home_pink.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="Cửa hàng" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Cửa hàng" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -521,10 +521,10 @@
                                     Tag="Category">
                                 <Grid HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
-                                            <FontIcon Glyph="&#xE8EC;" FontSize="16" Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
+                                            <FontIcon Glyph="&#xE8EC;" FontSize="16" Foreground="{ThemeResource SecondaryDarkBrush}"/>
                                         </Border>
-                                        <TextBlock Text="Bộ sưu tập" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Bộ sưu tập" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -540,10 +540,10 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
                                             <Image Source="ms-appx:///Assets/Icons/voucher_ticket.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="Ưu đãi" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Ưu đãi" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                     <Border Grid.Column="1"
                                             Background="{StaticResource PrimaryGradientBrush}"
@@ -560,10 +560,10 @@
                                     Style="{StaticResource NavButtonStyle}"
                                     Click="SupportButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="12">
-                                    <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource AccentMintSoftBrush}" BorderBrush="#C3F3E2" BorderThickness="1">
+                                    <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource AccentMintSoftBrush}" BorderBrush="#C3F3E2" BorderThickness="1">
                                         <Image Source="ms-appx:///Assets/Icons/shield_return.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="Hỗ trợ" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="Hỗ trợ" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -600,8 +600,8 @@
                     <!-- Cart Drawer Glass Panel -->
                     <Border x:Name="CartDrawerGlassPanel"
                             Grid.Column="1"
-                            Background="#F8FAFCFF"
-                            BorderBrush="{StaticResource Glass3DBorderBrush}"
+                            Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
                             BorderThickness="2,0,0,0"
                             Padding="20,18">
                         <Grid RowSpacing="14">
@@ -618,8 +618,8 @@
                                         <Image Source="ms-appx:///Assets/Icons/cart_white.svg" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel>
-                                        <TextBlock Text="Giỏ hàng" FontSize="16.5" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                        <TextBlock x:Name="CartDrawerSubtitle" Text="3 sản phẩm · Freeship" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock Text="Giỏ hàng" FontSize="16.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                        <TextBlock x:Name="CartDrawerSubtitle" Text="3 sản phẩm · Freeship" FontSize="12" Foreground="{ThemeResource TextMutedBrush}"/>
                                     </StackPanel>
                                 </StackPanel>
 
@@ -627,12 +627,12 @@
                                         Width="34" Height="34"
                                         CornerRadius="17"
                                         Padding="0"
-                                        Background="{StaticResource GlassCardBrush}"
-                                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                        Background="{ThemeResource GlassCardBrush}"
+                                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                         BorderThickness="1,1,1,2.5"
                                         HorizontalAlignment="Right"
                                         Click="CartDrawerClose_Click">
-                                    <FontIcon Glyph="&#xE711;" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <FontIcon Glyph="&#xE711;" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                 </Button>
                             </Grid>
 
@@ -643,8 +643,8 @@
 
                             <!-- Cart Summary & 3D Tactile Checkout Footer -->
                             <Border Grid.Row="2"
-                                    Background="{StaticResource GlassCardBrush}"
-                                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                    Background="{ThemeResource GlassCardBrush}"
+                                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                     BorderThickness="1.2,1.2,1.2,3.2"
                                     CornerRadius="20"
                                     Padding="16,14">
@@ -653,23 +653,23 @@
                                     <Grid>
                                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                             <Image Source="ms-appx:///Assets/Icons/voucher_ticket.svg" Width="17" Height="17"/>
-                                            <TextBlock Text="Voucher" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="Voucher" FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                         </StackPanel>
-                                        <Border Background="{StaticResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" HorizontalAlignment="Right">
-                                            <TextBlock x:Name="CartDrawerVoucherText" Text="CATSTUME50 (-50K)" FontSize="11.5" FontWeight="ExtraBold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                        <Border Background="{ThemeResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" HorizontalAlignment="Right">
+                                            <TextBlock x:Name="CartDrawerVoucherText" Text="CATSTUME50 (-50K)" FontSize="11.5" FontWeight="ExtraBold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                         </Border>
                                     </Grid>
 
                                     <Grid>
-                                        <TextBlock Text="Tạm tính" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="CartDrawerSubtotalText" Text="947.000đ" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="Tạm tính" FontSize="12.5" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="CartDrawerSubtotalText" Text="947.000đ" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" HorizontalAlignment="Right"/>
                                     </Grid>
 
-                                    <Border Height="1" Background="#E4ECF8" Margin="0,2"/>
+                                    <Border Height="1" Background="{ThemeResource SoftDividerBrush}" Margin="0,2"/>
 
                                     <Grid>
-                                        <TextBlock Text="Tổng cộng" FontSize="14.5" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="CartDrawerFinalTotalText" Text="897.000đ" FontSize="18.5" FontWeight="ExtraBold" Foreground="{StaticResource PrimaryDarkBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Tổng cộng" FontSize="14.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="CartDrawerFinalTotalText" Text="897.000đ" FontSize="18.5" FontWeight="ExtraBold" Foreground="{ThemeResource PrimaryDarkBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
 
                                     <Button x:Name="CheckoutCartBtn"

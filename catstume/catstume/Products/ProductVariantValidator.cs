@@ -6,6 +6,8 @@ namespace catstume.Products
     /// <summary>Chuẩn hóa và kiểm tra dữ liệu trước khi lưu biến thể.</summary>
     public static class ProductVariantValidator
     {
+        /// <summary>Loại bỏ khoảng trắng thừa và chuẩn hóa SKU/size trước khi kiểm tra hoặc lưu.</summary>
+        /// <param name="variant">Biến thể cần chuẩn hóa trực tiếp.</param>
         public static void Normalize(ProductVariant variant)
         {
             variant.Sku = (variant.Sku ?? string.Empty).Trim().ToUpperInvariant();
@@ -13,6 +15,9 @@ namespace catstume.Products
             variant.Color = (variant.Color ?? string.Empty).Trim();
         }
 
+        /// <summary>Kiểm tra trường bắt buộc, độ dài và các mã/số lượng hợp lệ của biến thể.</summary>
+        /// <param name="variant">Dữ liệu biến thể sau khi đã chuẩn hóa.</param>
+        /// <returns>Danh sách thông báo lỗi; rỗng nếu dữ liệu hợp lệ.</returns>
         public static List<string> Validate(ProductVariant variant)
         {
             var errors = new List<string>();
@@ -33,6 +38,9 @@ namespace catstume.Products
             return errors;
         }
 
+        /// <summary>Chép thông báo của một kết quả kiểm tra thất bại vào danh sách lỗi tổng.</summary>
+        /// <param name="errors">Danh sách lỗi được tích lũy.</param>
+        /// <param name="result">Kết quả kiểm tra một trường.</param>
         private static void AddError(List<string> errors, ValidationResult result)
         {
             if (!result.IsValid && result.ErrorMessage != null)

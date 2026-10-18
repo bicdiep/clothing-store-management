@@ -9,27 +9,27 @@
     <Page.Resources>
         <DataTemplate x:Key="InventoryItemTemplate" x:DataType="products:InventoryItem">
             <Border Padding="12" Margin="0,0,0,8"
-                    Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1,1,1,2" CornerRadius="12">
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                     <StackPanel VerticalAlignment="Center" Spacing="3">
                         <TextBlock Text="{x:Bind ProductName}" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   Foreground="{ThemeResource TextPrimaryBrush}"
                                    TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{x:Bind Sku}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind Size}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind Color}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{x:Bind Sku}" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" />
+                        <TextBlock Text="{x:Bind Size}" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" />
+                        <TextBlock Text="{x:Bind Color}" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                        <TextBlock Text="TỒN HIỆN TẠI" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind StockQuantity}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Text="TỒN HIỆN TẠI" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" />
+                        <TextBlock Text="{x:Bind StockQuantity}" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="6">
                         <Button Tag="{x:Bind VariantId}" Style="{StaticResource OutlineButtonStyle}"
-                                Click="ReceiveStock_Click"><TextBlock Text="Nhập hàng" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                                Click="ReceiveStock_Click"><TextBlock Text="Nhập hàng" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                         <Button Tag="{x:Bind VariantId}" Style="{StaticResource OutlineButtonStyle}"
-                                Click="AdjustStock_Click"><TextBlock Text="Điều chỉnh" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                                Click="AdjustStock_Click"><TextBlock Text="Điều chỉnh" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -37,33 +37,66 @@
 
         <DataTemplate x:Key="MovementTemplate" x:DataType="products:StockMovement">
             <Grid Padding="8,6" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                <TextBlock Text="{x:Bind CreatedAtText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                <TextBlock Text="{x:Bind CreatedAtText}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"
                            VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Spacing="2">
                     <TextBlock Text="{x:Bind ProductName}" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
+                               Foreground="{ThemeResource TextPrimaryBrush}"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{x:Bind Sku}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
-                    <TextBlock Text="{x:Bind Size}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
-                    <TextBlock Text="{x:Bind Color}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
-                    <TextBlock Text="{x:Bind Note}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                    <TextBlock Text="{x:Bind Sku}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind Size}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind Color}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind Note}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"
                                TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
                     <TextBlock Text="{x:Bind ChangeText}" FontSize="16" FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
+                               Foreground="{ThemeResource TextPrimaryBrush}"
                                HorizontalAlignment="Right" />
-                    <TextBlock Text="{x:Bind Reason}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                    <TextBlock Text="{x:Bind Reason}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"
                                HorizontalAlignment="Right" />
                 </StackPanel>
             </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="LowStockTemplate" x:DataType="products:InventoryItem">
+            <Border Padding="10,8" Margin="0,0,0,6"
+                    Background="{ThemeResource GlassCardSoftBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                    BorderThickness="1" CornerRadius="10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{x:Bind ProductName}" FontWeight="SemiBold"
+                                   Foreground="{ThemeResource TextPrimaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{x:Bind Sku}" FontSize="12"
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
+                            <TextBlock Text="·" FontSize="12"
+                                       Foreground="{ThemeResource TextMutedBrush}" />
+                            <TextBlock Text="{x:Bind Size}" FontSize="12"
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
+                            <TextBlock Text="/" FontSize="12"
+                                       Foreground="{ThemeResource TextMutedBrush}" />
+                            <TextBlock Text="{x:Bind Color}" FontSize="12"
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind StockQuantity}" FontSize="15" FontWeight="Bold"
+                                   Foreground="{ThemeResource AccentAmberDarkBrush}" />
+                        <TextBlock Text="còn" FontSize="12"
+                                   Foreground="{ThemeResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
         </DataTemplate>
     </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="18" Padding="24,18,24,34">
-            <Border Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+            <Border Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4" CornerRadius="20" Padding="22,16">
                 <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                     <Border Width="42" Height="42" CornerRadius="14" Background="{StaticResource PrimaryGradientBrush}">
@@ -71,72 +104,76 @@
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Quản lý Tồn kho" FontSize="18" FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}" />
+                                   Foreground="{ThemeResource TextPrimaryBrush}" />
                         <TextBlock Text="Nhập hàng, kiểm kê và xem lịch sử thay đổi tồn theo từng biến thể"
-                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                   FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
-            <TextBlock x:Name="StatusText" Visibility="Collapsed" TextWrapping="Wrap"
-                       Foreground="{StaticResource PrimaryDarkBrush}" />
+            <InfoBar x:Name="StatusBar" IsOpen="False" IsClosable="False"
+                     Severity="Error" Title="Thao tác chưa hoàn tất"
+                     Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
 
             <Grid ColumnDefinitions="1.2*,*" ColumnSpacing="16" MinHeight="560">
-                <Border Padding="16" Background="{StaticResource GlassCardBrush}"
-                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                <Border Padding="16" Height="560" Background="{ThemeResource GlassCardBrush}"
+                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
                         BorderThickness="1,1,1,2" CornerRadius="16">
                     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="Tồn theo biến thể" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                            <TextBlock x:Name="InventoryCountText" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="Tồn theo biến thể" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Name="InventoryCountText" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}" />
                         </StackPanel>
                         <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                             <TextBox x:Name="SearchBox" PlaceholderText="Tên, SKU, size hoặc màu"
-                                     Foreground="{StaticResource TextPrimaryBrush}"
-                                     PlaceholderForeground="{StaticResource TextSecondaryBrush}" />
-                            <Button Grid.Column="1" Style="{StaticResource OutlineButtonStyle}" Click="SearchInventory_Click"><TextBlock Text="Tìm" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
-                            <Button Grid.Column="2" Style="{StaticResource OutlineButtonStyle}" Click="Reload_Click"><TextBlock Text="Tải lại" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                                     Foreground="{ThemeResource TextPrimaryBrush}"
+                                     PlaceholderForeground="{ThemeResource TextSecondaryBrush}" />
+                            <Button Grid.Column="1" Style="{StaticResource OutlineButtonStyle}" Click="SearchInventory_Click"><TextBlock Text="Tìm" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
+                            <Button Grid.Column="2" Style="{StaticResource OutlineButtonStyle}" Click="Reload_Click"><TextBlock Text="Tải lại" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                         </Grid>
                         <ListView x:Name="InventoryList" Grid.Row="2"
                                   ItemTemplate="{StaticResource InventoryItemTemplate}"
-                                  SelectionMode="None" />
+                                  SelectionMode="None"
+                                  ScrollViewer.VerticalScrollMode="Enabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
                     </Grid>
                 </Border>
 
                 <StackPanel Grid.Column="1" Spacing="14">
-                    <Border Padding="16" Background="{StaticResource GlassCardBrush}"
-                            BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    <Border Padding="16" Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
                             BorderThickness="1,1,1,2" CornerRadius="16">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="Thao tác tồn kho" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="Thao tác tồn kho" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}" />
                             <TextBlock x:Name="SelectedVariantText" Text="Chọn Nhập hàng hoặc Điều chỉnh ở một biến thể."
-                                       TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
+                                       TextWrapping="Wrap" Foreground="{ThemeResource TextSecondaryBrush}" />
                             <NumberBox x:Name="QuantityBox" Header="Số lượng nhập / tồn thực tế"
                                        Minimum="0" SpinButtonPlacementMode="Compact"
-                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
                             <TextBox x:Name="NoteBox" Header="Ghi chú" MaxLength="300"
                                      PlaceholderText="Ví dụ: nhập hàng hóa đơn..., kiểm kê ngày..."
-                                     Foreground="{StaticResource TextPrimaryBrush}"
-                                     PlaceholderForeground="{StaticResource TextSecondaryBrush}" />
+                                     Foreground="{ThemeResource TextPrimaryBrush}"
+                                     PlaceholderForeground="{ThemeResource TextSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button x:Name="SaveStockButton" Content="Lưu thay đổi"
                                         Style="{StaticResource PrimaryButtonStyle}"
                                         Click="SaveStock_Click" IsEnabled="False" />
-                                <Button Style="{StaticResource OutlineButtonStyle}" Click="ClearSelection_Click"><TextBlock Text="Hủy chọn" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                                <Button Style="{StaticResource OutlineButtonStyle}" Click="ClearSelection_Click"><TextBlock Text="Hủy chọn" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                             </StackPanel>
                             <TextBlock Text="Nhập hàng cộng thêm số lượng; điều chỉnh đặt tồn bằng số kiểm kê thực tế. Mỗi thay đổi được ghi cùng lịch sử kho trong một transaction."
                                        TextWrapping="Wrap" FontSize="12"
-                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
                         </StackPanel>
                     </Border>
 
-                    <Border Padding="14" Background="{StaticResource GlassCardBrush}"
-                            BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    <Border Padding="14" Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
                             BorderThickness="1,1,1,2" CornerRadius="16">
                         <Grid RowDefinitions="Auto,*" RowSpacing="8" Height="330">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="Lịch sử kho" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock x:Name="MovementCountText" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="Lịch sử kho" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}" />
+                                <TextBlock x:Name="MovementCountText" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}" />
                             </StackPanel>
                             <ListView x:Name="MovementsList" Grid.Row="1"
                                       ItemTemplate="{StaticResource MovementTemplate}"
@@ -145,6 +182,37 @@
                     </Border>
                 </StackPanel>
             </Grid>
+
+            <Border Padding="16" Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                    BorderThickness="1,1,1,2" CornerRadius="16">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10" MinHeight="280">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Cảnh báo sắp hết hàng" FontSize="18" FontWeight="Bold"
+                                   Foreground="{ThemeResource TextPrimaryBrush}" />
+                        <TextBlock x:Name="LowStockCountText" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,160,Auto,*" ColumnSpacing="10">
+                        <TextBlock Text="Ngưỡng tồn" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextSecondaryBrush}" />
+                        <NumberBox x:Name="LowStockThresholdBox" Grid.Column="1"
+                                   Minimum="0" Value="5" SpinButtonPlacementMode="Compact"
+                                   Foreground="{ThemeResource TextPrimaryBrush}" />
+                        <Button Grid.Column="2" Style="{StaticResource OutlineButtonStyle}"
+                                Click="LoadLowStock_Click">
+                            <TextBlock Text="Tải cảnh báo" Foreground="{ThemeResource TextPrimaryBrush}" />
+                        </Button>
+                    </Grid>
+                    <InfoBar x:Name="LowStockInfoBar" Grid.Row="2" IsOpen="False"
+                             IsClosable="False" Severity="Informational"
+                             Title="Không có biến thể sắp hết hàng"
+                             Message="Không có biến thể đang bán nằm dưới ngưỡng đã chọn." />
+                    <ListView x:Name="LowStockList" Grid.Row="3" MaxHeight="280"
+                              ItemTemplate="{StaticResource LowStockTemplate}"
+                              SelectionMode="None" />
+                </Grid>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </Page>

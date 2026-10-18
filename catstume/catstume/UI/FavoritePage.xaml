@@ -14,8 +14,8 @@
 
             <!-- Clean Glass Wishlist Header -->
             <Border x:Name="FavoriteHeaderGlass"
-                    Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4"
                     CornerRadius="20"
                     Padding="20,14">
@@ -25,9 +25,9 @@
                         <TextBlock Text="Tủ đồ yêu thích"
                                    FontSize="18"
                                    FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   Foreground="{ThemeResource TextPrimaryBrush}"
                                    VerticalAlignment="Center"/>
-                        <Border Background="{StaticResource PrimarySoftBrush}"
+                        <Border Background="{ThemeResource PrimarySoftBrush}"
                                 BorderBrush="#FFD2E4"
                                 BorderThickness="1"
                                 CornerRadius="10"
@@ -37,7 +37,7 @@
                                        Text="3 SP"
                                        FontSize="11.5"
                                        FontWeight="ExtraBold"
-                                       Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                       Foreground="{ThemeResource PrimaryDarkBrush}"/>
                         </Border>
                     </StackPanel>
 
@@ -62,8 +62,8 @@
             <!-- Empty Wishlist State -->
             <Border x:Name="EmptyFavoriteCard"
                     Visibility="Collapsed"
-                    Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4"
                     CornerRadius="20"
                     Padding="32,36">
@@ -72,7 +72,7 @@
                     <TextBlock Text="Chưa có sản phẩm yêu thích"
                                FontSize="16"
                                FontWeight="ExtraBold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
+                               Foreground="{ThemeResource TextPrimaryBrush}"
                                HorizontalAlignment="Center"/>
                     <Button x:Name="BackHomeFavBtn"
                             Style="{StaticResource PrimaryButtonStyle}"

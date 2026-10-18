@@ -12,8 +12,8 @@
         <StackPanel Spacing="18" Padding="24,18,24,34">
 
             <!-- Glass Header Panel -->
-            <Border Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+            <Border Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4"
                     CornerRadius="20"
                     Padding="22,16">
@@ -29,12 +29,12 @@
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="Quản lý Danh mục" FontSize="18" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <Border Background="{StaticResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
-                                    <TextBlock Text="Diệp phụ trách" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                <TextBlock Text="Quản lý Danh mục" FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                <Border Background="{ThemeResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
+                                    <TextBlock Text="Diệp phụ trách" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Quản lý các nhóm hàng thời trang, phân loại sản phẩm và theo dõi số lượng" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="Quản lý các nhóm hàng thời trang, phân loại sản phẩm và theo dõi số lượng" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -53,8 +53,8 @@
             </Border>
 
             <!-- Search & Filter Bar -->
-            <Border Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+            <Border Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1,1,1,2"
                     CornerRadius="16"
                     Padding="16,12">
@@ -75,7 +75,7 @@
                                Text="Đang tải dữ liệu danh mục..."
                                FontSize="12.5"
                                FontWeight="SemiBold"
-                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Foreground="{ThemeResource TextSecondaryBrush}"
                                VerticalAlignment="Center"/>
                 </Grid>
             </Border>

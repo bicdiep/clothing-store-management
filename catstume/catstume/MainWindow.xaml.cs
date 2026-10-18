@@ -71,6 +71,7 @@ namespace catstume
             RootGrid.Loaded += RootGrid_Loaded;
         }
 
+        /// <summary>Khởi tạo điều hướng và dữ liệu giao diện sau khi cửa sổ đã được nạp.</summary>
         private async void RootGrid_Loaded(object sender, RoutedEventArgs e)
         {
             try

@@ -8,33 +8,33 @@
     <UserControl.Resources>
         <DataTemplate x:Key="VariantTemplate" x:DataType="products:ProductVariant">
             <Border Padding="10" Margin="0,0,0,6"
-                    Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1,1,1,2"
                     CornerRadius="12">
                 <Grid ColumnDefinitions="0.65*,0.75*,1.35*,Auto,Auto"
                       ColumnSpacing="12" VerticalAlignment="Center">
                     <StackPanel Spacing="2">
-                        <TextBlock Text="SIZE" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind Size}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Text="SIZE" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" />
+                        <TextBlock Text="{x:Bind Size}" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock Text="MÀU" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind Color}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="MÀU" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" />
+                        <TextBlock Text="{x:Bind Color}" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="2">
-                        <TextBlock Text="SKU" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind Sku}" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="SKU" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" />
+                        <TextBlock Text="{x:Bind Sku}" Foreground="{ThemeResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <StackPanel Grid.Column="3" Spacing="2" MinWidth="64">
-                        <TextBlock Text="TỒN" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
-                        <TextBlock Text="{x:Bind StockQuantity}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Text="TỒN" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" />
+                        <TextBlock Text="{x:Bind StockQuantity}" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" />
                     </StackPanel>
                     <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
                         <Button Tag="{x:Bind VariantId}" Style="{StaticResource OutlineButtonStyle}"
-                                Click="EditVariant_Click"><TextBlock Text="Sửa" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                                Click="EditVariant_Click"><TextBlock Text="Sửa" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                         <Button Tag="{x:Bind VariantId}" Style="{StaticResource OutlineButtonStyle}"
-                                Click="RequestDelete_Click"><TextBlock Text="Xóa" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                                Click="RequestDelete_Click"><TextBlock Text="Xóa" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -45,29 +45,32 @@
           VerticalAlignment="Stretch" RowDefinitions="Auto,Auto,Auto,Auto,*"
           RowSpacing="12" Padding="4">
         <TextBlock x:Name="ProductSummaryText" FontSize="13"
-                   Foreground="{StaticResource TextSecondaryBrush}" />
+                   Foreground="{ThemeResource TextSecondaryBrush}" />
 
         <Border Grid.Row="1" Padding="14"
-                Background="{StaticResource GlassCardBrush}"
-                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                Background="{ThemeResource GlassCardBrush}"
+                BorderBrush="{ThemeResource Glass3DBorderBrush}"
                 BorderThickness="1,1,1,2" CornerRadius="14">
             <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*,*"
                   ColumnSpacing="10" RowSpacing="10">
                 <TextBox x:Name="SkuBox" Header="SKU *" MaxLength="40"
-                         Foreground="{StaticResource TextPrimaryBrush}" />
+                         Background="{ThemeResource GlassInputBrush}"
+                         Foreground="{ThemeResource TextPrimaryBrush}" />
                 <TextBox x:Name="SizeBox" Grid.Column="1" Header="Size *"
                          MaxLength="10" PlaceholderText="S, M, L, XL..."
-                         Foreground="{StaticResource TextPrimaryBrush}"
-                         PlaceholderForeground="{StaticResource TextSecondaryBrush}" />
+                         Background="{ThemeResource GlassInputBrush}"
+                         Foreground="{ThemeResource TextPrimaryBrush}"
+                         PlaceholderForeground="{ThemeResource TextSecondaryBrush}" />
                 <TextBox x:Name="ColorBox" Grid.Column="2" Header="Màu sắc *"
                          MaxLength="30" PlaceholderText="Đen, trắng..."
-                         Foreground="{StaticResource TextPrimaryBrush}"
-                         PlaceholderForeground="{StaticResource TextSecondaryBrush}" />
+                         Background="{ThemeResource GlassInputBrush}"
+                         Foreground="{ThemeResource TextPrimaryBrush}"
+                         PlaceholderForeground="{ThemeResource TextSecondaryBrush}" />
 
                 <TextBlock Grid.Row="1" Grid.ColumnSpan="3"
                            Text="Biến thể mới bắt đầu với tồn kho 0. Tồn hiện tại được hiển thị bên dưới; nhập/điều chỉnh tồn thuộc K6."
                            TextWrapping="Wrap" FontSize="12"
-                           Foreground="{StaticResource TextSecondaryBrush}" />
+                           Foreground="{ThemeResource TextSecondaryBrush}" />
 
                 <StackPanel Grid.Row="2" Grid.ColumnSpan="3"
                             Orientation="Horizontal" Spacing="8">
@@ -81,29 +84,30 @@
             </Grid>
         </Border>
 
-        <TextBlock x:Name="StatusText" Grid.Row="2" Visibility="Collapsed"
-                   TextWrapping="Wrap" Foreground="{StaticResource PrimaryDarkBrush}" />
+        <InfoBar x:Name="StatusBar" Grid.Row="2" IsOpen="False" IsClosable="False"
+                 Severity="Error" Title="Thao tác chưa hoàn tất"
+                 Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
 
         <Border x:Name="DeleteConfirmationPanel" Grid.Row="3"
                 Visibility="Collapsed" Padding="10"
-                Background="{StaticResource PrimarySoftBrush}"
+                Background="{ThemeResource PrimarySoftBrush}"
                 CornerRadius="10">
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                 <TextBlock x:Name="DeleteConfirmationText" VerticalAlignment="Center"
-                           TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}" />
+                           TextWrapping="Wrap" Foreground="{ThemeResource TextPrimaryBrush}" />
                 <Button Grid.Column="1" Style="{StaticResource OutlineButtonStyle}"
-                        Click="ConfirmDelete_Click"><TextBlock Text="Xác nhận xóa" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                        Click="ConfirmDelete_Click"><TextBlock Text="Xác nhận xóa" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                 <Button Grid.Column="2" Style="{StaticResource OutlineButtonStyle}"
-                        Click="CancelDelete_Click"><TextBlock Text="Hủy" Foreground="{StaticResource TextPrimaryBrush}" /></Button>
+                        Click="CancelDelete_Click"><TextBlock Text="Hủy" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
             </Grid>
         </Border>
 
         <Grid Grid.Row="4" RowDefinitions="Auto,*" RowSpacing="8">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Text="Các biến thể" FontSize="16" FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimaryBrush}" />
+                           Foreground="{ThemeResource TextPrimaryBrush}" />
                 <TextBlock x:Name="VariantCountText" VerticalAlignment="Center"
-                           Foreground="{StaticResource TextSecondaryBrush}" />
+                           Foreground="{ThemeResource TextSecondaryBrush}" />
             </StackPanel>
             <ListView x:Name="VariantsList" Grid.Row="1"
                       ItemTemplate="{StaticResource VariantTemplate}"

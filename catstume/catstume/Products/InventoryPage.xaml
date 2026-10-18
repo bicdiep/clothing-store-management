@@ -99,7 +99,7 @@
                     BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4" CornerRadius="20" Padding="22,16">
                 <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <Border Width="42" Height="42" CornerRadius="14" Background="{StaticResource PrimaryGradientBrush}">
+                    <Border Width="42" Height="42" CornerRadius="14" Background="{ThemeResource PrimaryGradientBrush}">
                         <FontIcon Glyph="&#xE8B9;" FontSize="20" Foreground="White" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
@@ -116,7 +116,8 @@
                      Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
 
             <Grid ColumnDefinitions="1.2*,*" ColumnSpacing="16" MinHeight="560">
-                <Border Padding="16" Height="560" Background="{ThemeResource GlassCardBrush}"
+                <Border Padding="16" Height="560" VerticalAlignment="Top"
+                        Background="{ThemeResource GlassCardBrush}"
                         BorderBrush="{ThemeResource Glass3DBorderBrush}"
                         BorderThickness="1,1,1,2" CornerRadius="16">
                     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
@@ -140,7 +141,7 @@
                     </Grid>
                 </Border>
 
-                <StackPanel Grid.Column="1" Spacing="14">
+                <StackPanel Grid.Column="1" Spacing="14" VerticalAlignment="Top">
                     <Border Padding="16" Background="{ThemeResource GlassCardBrush}"
                             BorderBrush="{ThemeResource Glass3DBorderBrush}"
                             BorderThickness="1,1,1,2" CornerRadius="16">
@@ -198,6 +199,7 @@
                                    Foreground="{ThemeResource TextSecondaryBrush}" />
                         <NumberBox x:Name="LowStockThresholdBox" Grid.Column="1"
                                    Minimum="0" Value="5" SpinButtonPlacementMode="Compact"
+                                   Height="36" VerticalAlignment="Center"
                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                         <Button Grid.Column="2" Style="{StaticResource OutlineButtonStyle}"
                                 Click="LoadLowStock_Click">

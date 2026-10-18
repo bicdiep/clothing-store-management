@@ -496,19 +496,49 @@ namespace catstume.Products
         }
 
         /// <summary>
-        /// Xóa cứng chỉ thành công khi biến thể chưa được tham chiếu bởi đơn hàng
-        /// hoặc lịch sử kho; khóa ngoại database bảo vệ dữ liệu lịch sử.
+        /// Xóa cứng chỉ khi biến thể chưa được tham chiếu bởi đơn hàng hoặc lịch sử kho.
+        /// Trả trạng thái thay vì để lỗi khóa ngoại thông thường thoát tới UI/debugger.
         /// </summary>
-        public bool DeleteVariant(int productId, int variantId)
+        public VariantDeleteResult DeleteVariant(int productId, int variantId)
         {
             using NpgsqlConnection connection = Database.CreateConnection();
             connection.Open();
             using var command = new NpgsqlCommand(@"
                 DELETE FROM product_variants
-                WHERE product_id = @productId AND variant_id = @variantId", connection);
+                WHERE product_id = @productId AND variant_id = @variantId
+                  AND NOT EXISTS (
+                      SELECT 1 FROM order_items oi
+                      WHERE oi.variant_id = product_variants.variant_id)
+                  AND NOT EXISTS (
+                      SELECT 1 FROM stock_movements sm
+                      WHERE sm.variant_id = product_variants.variant_id)
+                RETURNING variant_id", connection);
             command.Parameters.AddWithValue("productId", productId);
             command.Parameters.AddWithValue("variantId", variantId);
-            return command.ExecuteNonQuery() > 0;
+
+            try
+            {
+                object? deletedId = command.ExecuteScalar();
+                if (deletedId != null && deletedId != DBNull.Value)
+                    return VariantDeleteResult.Deleted;
+            }
+            catch (PostgresException ex) when (
+                ex.SqlState == PostgresErrorCodes.ForeignKeyViolation &&
+                ex.ConstraintName is "order_items_variant_id_fkey" or "stock_movements_variant_id_fkey")
+            {
+                // Bao phủ trường hợp có order/movement được ghi đồng thời sau khi kiểm tra NOT EXISTS.
+                return VariantDeleteResult.InUse;
+            }
+
+            using var existsCommand = new NpgsqlCommand(@"
+                SELECT EXISTS (
+                    SELECT 1 FROM product_variants
+                    WHERE product_id = @productId AND variant_id = @variantId)", connection);
+            existsCommand.Parameters.AddWithValue("productId", productId);
+            existsCommand.Parameters.AddWithValue("variantId", variantId);
+            return Convert.ToBoolean(existsCommand.ExecuteScalar())
+                ? VariantDeleteResult.InUse
+                : VariantDeleteResult.NotFound;
         }
 
         /// <summary>

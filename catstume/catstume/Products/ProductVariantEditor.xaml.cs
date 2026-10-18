@@ -169,18 +169,25 @@ namespace catstume.Products
             int variantId = _pendingDeleteVariantId;
             try
             {
-                bool deleted = await Task.Run(() => _service.DeleteVariant(_product.ProductId, variantId));
-                if (!deleted)
+                VariantDeleteResult result = await Task.Run(() =>
+                    _service.DeleteVariant(_product.ProductId, variantId));
+                if (result == VariantDeleteResult.NotFound)
                 {
-                    SetStatus("Biến thể không còn tồn tại; danh sách đã được làm mới.");
                     await ReloadVariantsAsync();
+                    SetStatus("Biến thể không còn tồn tại; danh sách đã được làm mới.");
+                    return;
+                }
+
+                await ReloadVariantsAsync();
+                if (result == VariantDeleteResult.InUse)
+                {
+                    SetStatus("Không thể xóa biến thể vì biến thể này đã được dùng trong đơn hàng hoặc lịch sử kho. Dữ liệu giao dịch được giữ lại.");
                     return;
                 }
 
                 if (_editingVariantId == variantId)
                     ResetForm();
                 SetStatus("Đã xóa biến thể.");
-                await ReloadVariantsAsync();
             }
             catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
             {

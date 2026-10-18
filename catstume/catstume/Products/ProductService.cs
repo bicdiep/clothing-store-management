@@ -78,7 +78,7 @@ namespace catstume.Products
             return errors;
         }
 
-        public bool DeleteVariant(int productId, int variantId)
+        public VariantDeleteResult DeleteVariant(int productId, int variantId)
         {
             if (productId <= 0)
                 throw new System.ArgumentOutOfRangeException(nameof(productId));

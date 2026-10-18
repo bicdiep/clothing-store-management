@@ -1,5 +1,12 @@
 namespace catstume.Products
 {
+    public enum VariantDeleteResult
+    {
+        Deleted,
+        NotFound,
+        InUse
+    }
+
     /// <summary>
     /// Một tổ hợp size/màu thuộc sản phẩm; tồn kho được lưu riêng cho biến thể.
     /// </summary>

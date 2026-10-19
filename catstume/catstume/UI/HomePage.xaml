@@ -70,7 +70,7 @@
                     CornerRadius="{StaticResource RadiusHero}"
                     Height="320"
                     Background="{StaticResource HomeHeroFallbackBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="{StaticResource HomeHeroLipThickness}">
                 <!-- Inner Grid with CornerRadius clips the enlarged signpost cleanly at the bottom -->
                 <Grid CornerRadius="25">
@@ -99,8 +99,8 @@
                                     Spacing="11">
 
                             <!-- Frosted Sky Collection Pill -->
-                            <Border Background="{StaticResource SecondarySoftBrush}"
-                                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                            <Border Background="{ThemeResource SecondarySoftBrush}"
+                                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                     BorderThickness="{StaticResource HomePillLipThickness}"
                                     CornerRadius="{StaticResource RadiusPill}"
                                     Padding="13,5"
@@ -110,7 +110,7 @@
                                     <TextBlock Text="PASTEL CLOUD · 2026"
                                                FontSize="11"
                                                FontWeight="ExtraBold"
-                                               Foreground="{StaticResource SecondaryDarkBrush}"
+                                               Foreground="{ThemeResource SecondaryDarkBrush}"
                                                CharacterSpacing="50"/>
                                 </StackPanel>
                             </Border>
@@ -125,7 +125,7 @@
                                     <TextBlock Text="Đến với không gian thời trang"
                                                FontSize="27"
                                                FontWeight="ExtraBold"
-                                               Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                               Foreground="{ThemeResource SecondaryDarkBrush}"/>
                                     <Image Source="ms-appx:///Assets/Icons/sparkle.svg" Width="22" Height="22" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
@@ -133,14 +133,14 @@
                             <!-- Subtitle text -->
                             <TextBlock Text="Set đồ xinh xắn, phụ kiện trendy, ưu đãi hấp dẫn mỗi ngày có tại CATSTUME!"
                                        FontSize="12.5"
-                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Foreground="{ThemeResource TextSecondaryBrush}"
                                        MaxWidth="420"
                                        TextWrapping="Wrap"/>
 
                             <!-- Clean Perk Badges -->
                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
                                 <Border Background="{StaticResource HomeGlassPillBrush}"
-                                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                         BorderThickness="{StaticResource HomePillLipThickness}"
                                         CornerRadius="14"
                                         Padding="10,5">
@@ -151,7 +151,7 @@
                                 </Border>
 
                                 <Border Background="{StaticResource HomeGlassPillBrush}"
-                                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                         BorderThickness="{StaticResource HomePillLipThickness}"
                                         CornerRadius="14"
                                         Padding="10,5">
@@ -197,13 +197,13 @@
                         <TextBlock Text="Danh mục"
                                    FontSize="18"
                                    FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{ThemeResource TextPrimaryBrush}"/>
                         <Image Source="ms-appx:///Assets/Icons/sparkle.svg" Width="17" Height="17" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <Button x:Name="ViewAllCatBtn"
-                            Background="{StaticResource GlassButtonBrush}"
-                            BorderBrush="{StaticResource Glass3DBorderBrush}"
+                            Background="{ThemeResource GlassButtonBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
                             BorderThickness="{StaticResource HomePillLipThickness}"
                             CornerRadius="16"
                             Padding="14,5"
@@ -212,7 +212,7 @@
                         <TextBlock Text="Xem tất cả →"
                                    FontSize="12"
                                    FontWeight="ExtraBold"
-                                   Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                   Foreground="{ThemeResource PrimaryDarkBrush}"/>
                     </Button>
                 </Grid>
 
@@ -238,8 +238,8 @@
 
                 <!-- Frosted Glass Filter & Sort Header (Uses Larger 17px SVG Icons) -->
                 <Border x:Name="FilterGlassBorder"
-                        Background="{StaticResource GlassCardBrush}"
-                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                        Background="{ThemeResource GlassCardBrush}"
+                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
                         BorderThickness="{StaticResource HomeCardLipThickness}"
                         CornerRadius="{StaticResource HomePanelRadius}"
                         Padding="18,10">
@@ -256,10 +256,10 @@
                                        Text="Bộ sưu tập"
                                        FontSize="17"
                                        FontWeight="ExtraBold"
-                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}"
                                        VerticalAlignment="Center"/>
-                            <Border Background="{StaticResource PrimarySoftBrush}"
-                                    BorderBrush="{StaticResource BorderBrush2}"
+                            <Border Background="{ThemeResource PrimarySoftBrush}"
+                                    BorderBrush="{ThemeResource BorderBrush2}"
                                     BorderThickness="1"
                                     CornerRadius="12"
                                     Padding="10,3"
@@ -268,7 +268,7 @@
                                            Text="16 SP"
                                            FontSize="11.5"
                                            FontWeight="ExtraBold"
-                                           Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                           Foreground="{ThemeResource PrimaryDarkBrush}"/>
                             </Border>
                         </StackPanel>
 
@@ -354,8 +354,8 @@
                 <!-- Empty Search State -->
                 <Border x:Name="EmptyStateCard"
                         Visibility="Collapsed"
-                        Background="{StaticResource GlassCardBrush}"
-                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                        Background="{ThemeResource GlassCardBrush}"
+                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
                         BorderThickness="{StaticResource HomeCardLipThickness}"
                         CornerRadius="{StaticResource RadiusCard}"
                         Padding="32,32">
@@ -364,7 +364,7 @@
                         <TextBlock Text="Không tìm thấy sản phẩm phù hợp"
                                    FontSize="16"
                                    FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   Foreground="{ThemeResource TextPrimaryBrush}"
                                    HorizontalAlignment="Center"/>
                         <Button x:Name="ResetFilterEmptyBtn"
                                 Style="{StaticResource PrimaryButtonStyle}"
@@ -382,7 +382,7 @@
             <Border x:Name="ClubGlassBanner"
                     CornerRadius="{StaticResource RadiusCard}"
                     Background="{StaticResource BoutiquePastelBannerBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="{StaticResource HomeCardLipThickness}"
                     Padding="28,20">
                 <Grid ColumnSpacing="20">
@@ -393,7 +393,7 @@
 
                     <StackPanel Grid.Column="0" Spacing="6" VerticalAlignment="Center">
                         <Border Background="{StaticResource HomeGlassPillSoftBrush}"
-                                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="{StaticResource RadiusPill}"
                                 Padding="12,4"
@@ -403,14 +403,14 @@
                                 <TextBlock Text="CATSTUME CLUB"
                                            FontSize="10.5"
                                            FontWeight="ExtraBold"
-                                           Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                           Foreground="{ThemeResource PrimaryDarkBrush}"/>
                             </StackPanel>
                         </Border>
 
                         <TextBlock Text="Giảm ngay 50.000đ cho đơn từ 299K"
                                    FontSize="18.5"
                                    FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{ThemeResource TextPrimaryBrush}"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1"
@@ -418,7 +418,7 @@
                                 Spacing="10"
                                 VerticalAlignment="Center">
                         <Border Background="{StaticResource HomeGlassPillSoftBrush}"
-                                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                 BorderThickness="{StaticResource HomePillLipThickness}"
                                 CornerRadius="16"
                                 Padding="14,7"
@@ -428,7 +428,7 @@
                                 <TextBlock Text="CATSTUME50"
                                            FontSize="13.5"
                                            FontWeight="ExtraBold"
-                                           Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                           Foreground="{ThemeResource PrimaryDarkBrush}"/>
                             </StackPanel>
                         </Border>
 

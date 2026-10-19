@@ -10,8 +10,8 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="18" Padding="24,18,24,34">
-            <Border Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+            <Border Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4"
                     CornerRadius="20"
                     Padding="22,16">
@@ -27,29 +27,29 @@
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="Thống kê &amp; Báo cáo" FontSize="18" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <Border Background="{StaticResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
-                                    <TextBlock Text="Diệp phụ trách (D4-D5)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                <TextBlock Text="Thống kê &amp; Báo cáo" FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                <Border Background="{ThemeResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
+                                    <TextBlock Text="Diệp phụ trách (D4-D5)" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Doanh thu theo ngày/tháng, top sản phẩm bán chạy, số lượng đơn theo trạng thái và cảnh báo tồn" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="Doanh thu theo ngày/tháng, top sản phẩm bán chạy, số lượng đơn theo trạng thái và cảnh báo tồn" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- Placeholder Card -->
-            <Border Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+            <Border Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1,1,1,2"
                     CornerRadius="16"
                     Padding="24,32">
                 <StackPanel HorizontalAlignment="Center" Spacing="12">
-                    <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource PrimarySoftBrush}" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE9D2;" FontSize="28" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                    <Border Width="64" Height="64" CornerRadius="32" Background="{ThemeResource PrimarySoftBrush}" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE9D2;" FontSize="28" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                     </Border>
-                    <TextBlock Text="Phân hệ Thống kê &amp; Dashboard (Reports)" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}"/>
-                    <TextBlock Text="Khung trang sẵn sàng để Diệp triển khai truy vấn doanh thu, biểu đồ và top sản phẩm (theo kế hoạch 17-21/10)." FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Phân hệ Thống kê &amp; Dashboard (Reports)" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Khung trang sẵn sàng để Diệp triển khai truy vấn doanh thu, biểu đồ và top sản phẩm (theo kế hoạch 17-21/10)." FontSize="13" Foreground="{ThemeResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Border>
         </StackPanel>

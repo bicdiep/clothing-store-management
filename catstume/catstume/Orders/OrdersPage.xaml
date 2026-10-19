@@ -8,8 +8,8 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="18" Padding="24,18,24,34">
-            <Border Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+            <Border Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4"
                     CornerRadius="20" Padding="22,18">
                 <Grid ColumnSpacing="16">
@@ -17,12 +17,19 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="5" VerticalAlignment="Center">
-                        <TextBlock Text="Quản lý đơn hàng" FontSize="21" FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}" />
-                        <TextBlock Text="Tra cứu đơn, lọc trạng thái và xem chi tiết từ dữ liệu cửa hàng"
-                                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Border Width="42" Height="42" CornerRadius="14" Background="{StaticResource PrimaryGradientBrush}">
+                            <FontIcon Glyph="&#xE8A1;" FontSize="20" Foreground="White"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Quản lý Đơn hàng" FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                            </StackPanel>
+                            <TextBlock Text="Tra cứu đơn, lọc trạng thái, xử lý tiến trình và hủy đơn hoàn tồn kho" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                        </StackPanel>
                     </StackPanel>
+
                     <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}"
                             Height="42" Padding="16,0" Click="CreateOrder_Click">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -33,8 +40,8 @@
                 </Grid>
             </Border>
 
-            <Border Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+            <Border Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1,1,1,2" CornerRadius="16" Padding="16">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
@@ -58,7 +65,7 @@
                 </Grid>
             </Border>
 
-            <TextBlock x:Name="ResultText" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+            <TextBlock x:Name="ResultText" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" />
             <TextBlock x:Name="ErrorText" Visibility="Collapsed" TextWrapping="Wrap"
                        Foreground="#FFB423" FontSize="13" />
             <ProgressRing x:Name="LoadingRing" IsActive="False" Width="34" Height="34"

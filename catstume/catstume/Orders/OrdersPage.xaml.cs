@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 using catstume.Core;
 using catstume.Orders.Models;
@@ -17,13 +18,18 @@ namespace catstume.Orders
     {
         private readonly IOrderService _orders = OrderServices.Orders;
         private bool _loading;
+        private string _currentStatus = "";
 
         public OrdersPage()
         {
             InitializeComponent();
         }
 
-        private async void Page_Loaded(object sender, RoutedEventArgs e) => await LoadOrdersAsync();
+        private async void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            UpdateTabSelection(_currentStatus);
+            await LoadOrdersAsync();
+        }
 
         private async void Search_Click(object sender, RoutedEventArgs e) => await LoadOrdersAsync();
 
@@ -34,9 +40,49 @@ namespace catstume.Orders
             await LoadOrdersAsync();
         }
 
-        private async void StatusBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void StatusTab_Click(object sender, RoutedEventArgs e)
         {
-            if (IsLoaded) await LoadOrdersAsync();
+            if (sender is Button btn)
+            {
+                _currentStatus = btn.Tag?.ToString() ?? string.Empty;
+                UpdateTabSelection(_currentStatus);
+                await LoadOrdersAsync();
+            }
+        }
+
+        public void SelectStatusTab(string status)
+        {
+            _currentStatus = status ?? string.Empty;
+            UpdateTabSelection(_currentStatus);
+        }
+
+        private void UpdateTabSelection(string selectedStatus)
+        {
+            var tabs = new (Button Button, TextBlock Text, string Status)[]
+            {
+                (TabAll, TextTabAll, ""),
+                (TabPending, TextTabPending, OrderStatusHelper.Pending),
+                (TabConfirmed, TextTabConfirmed, OrderStatusHelper.Confirmed),
+                (TabShipping, TextTabShipping, OrderStatusHelper.Shipping),
+                (TabCompleted, TextTabCompleted, OrderStatusHelper.Completed),
+                (TabCancelled, TextTabCancelled, OrderStatusHelper.Cancelled)
+            };
+
+            var activeBg = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["PrimaryGradientBrush"];
+            var inactiveBg = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["GlassCardSoftBrush"];
+            var activeFg = ProductCardFactory.BrushFromHex("#FFFFFF");
+            var inactiveFg = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextPrimaryBrush"];
+            var activeBorder = ProductCardFactory.BrushFromHex("#FF80AB");
+            var inactiveBorder = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["Glass3DBorderBrush"];
+
+            foreach (var (button, text, status) in tabs)
+            {
+                bool isSelected = string.Equals(status, selectedStatus, StringComparison.OrdinalIgnoreCase);
+                button.Background = isSelected ? activeBg : inactiveBg;
+                button.BorderBrush = isSelected ? activeBorder : inactiveBorder;
+                button.BorderThickness = isSelected ? new Thickness(1.5, 1.5, 1.5, 2.5) : new Thickness(1, 1, 1, 1.5);
+                text.Foreground = isSelected ? activeFg : inactiveFg;
+            }
         }
 
         private async Task LoadOrdersAsync()
@@ -49,23 +95,46 @@ namespace catstume.Orders
             try
             {
                 string keyword = SearchBox.Text?.Trim() ?? string.Empty;
-                string status = (StatusBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? string.Empty;
-                List<OrderSummary> orders = await Task.Run(() => _orders.SearchOrders(keyword, status));
-                ResultText.Text = orders.Count == 300
-                    ? "Đang hiển thị 300 đơn gần nhất. Hãy tìm theo mã đơn hoặc khách hàng để thu hẹp kết quả."
-                    : $"Tìm thấy {orders.Count} đơn hàng.";
+                // Lấy toàn bộ đơn để cập nhật số đếm trên các tab
+                List<OrderSummary> allOrders = await Task.Run(() => _orders.SearchOrders(keyword, string.Empty));
 
-                if (orders.Count == 0)
+                // 1. Cập nhật số lượng trên các Tab trạng thái
+                CountAllText.Text = allOrders.Count.ToString();
+                CountPendingText.Text = allOrders.Count(o => o.Status == OrderStatusHelper.Pending).ToString();
+                CountConfirmedText.Text = allOrders.Count(o => o.Status == OrderStatusHelper.Confirmed).ToString();
+                CountShippingText.Text = allOrders.Count(o => o.Status == OrderStatusHelper.Shipping).ToString();
+                CountCompletedText.Text = allOrders.Count(o => o.Status == OrderStatusHelper.Completed).ToString();
+                CountCancelledText.Text = allOrders.Count(o => o.Status == OrderStatusHelper.Cancelled).ToString();
+
+                // 2. Lọc danh sách hiển thị theo Tab trạng thái đang chọn
+                List<OrderSummary> displayOrders = string.IsNullOrEmpty(_currentStatus)
+                    ? allOrders
+                    : allOrders.Where(o => string.Equals(o.Status, _currentStatus, StringComparison.OrdinalIgnoreCase)).ToList();
+
+                ResultText.Text = string.IsNullOrEmpty(_currentStatus)
+                    ? $"Đang hiển thị {displayOrders.Count} đơn hàng (Tất cả trạng thái)."
+                    : $"Danh sách đơn '{OrderStatusHelper.ToVietnamese(_currentStatus)}': {displayOrders.Count} đơn hàng.";
+
+                if (displayOrders.Count == 0)
                 {
                     OrdersPanel.Children.Add(new TextBlock
                     {
-                        Text = "Chưa có đơn hàng phù hợp.",
+                        Text = string.IsNullOrEmpty(_currentStatus)
+                            ? "Chưa có đơn hàng phù hợp."
+                            : $"Không có đơn hàng nào trong trạng thái '{OrderStatusHelper.ToVietnamese(_currentStatus)}'.",
                         HorizontalAlignment = HorizontalAlignment.Center,
-                        Margin = new Thickness(0, 24, 0, 24),
-                        Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"]
+                        Margin = new Thickness(0, 28, 0, 28),
+                        Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"],
+                        FontSize = 13
                     });
                 }
-                foreach (OrderSummary order in orders) OrdersPanel.Children.Add(CreateOrderCard(order));
+                else
+                {
+                    foreach (OrderSummary order in displayOrders)
+                    {
+                        OrdersPanel.Children.Add(CreateOrderCard(order));
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -143,6 +212,7 @@ namespace catstume.Orders
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextPrimaryBrush"]
             });
+
             var actionsRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right };
 
             var viewButton = new Button { Content = "Chi tiết", Tag = order, Padding = new Thickness(10, 4, 10, 4) };
@@ -201,9 +271,12 @@ namespace catstume.Orders
             {
                 await Task.Run(() => _orders.UpdateOrderStatus(orderId, nextStatus));
                 await DialogHelper.ShowSuccessAsync(
-                    $"Đơn hàng #{orderId} đã được chuyển sang trạng thái '{OrderStatusHelper.ToVietnamese(nextStatus)}'.",
+                    $"Đơn hàng #{orderId} đã được chuyển sang danh sách '{OrderStatusHelper.ToVietnamese(nextStatus)}'.",
                     "Thành công",
                     XamlRoot);
+
+                // TỰ ĐỘNG CHUYỂN TAB SANG DANH SÁCH ĐÚNG TRẠNG THÁI MỚI
+                SelectStatusTab(nextStatus);
                 await LoadOrdersAsync();
             }
             catch (Exception ex)
@@ -232,6 +305,9 @@ namespace catstume.Orders
                     $"Đơn hàng #{order.OrderId} đã được hủy thành công và hoàn trả tồn kho.",
                     "Hủy đơn thành công",
                     XamlRoot);
+
+                // TỰ ĐỘNG CHUYỂN TAB SANG DANH SÁCH ĐÃ HỦY
+                SelectStatusTab(OrderStatusHelper.Cancelled);
                 await LoadOrdersAsync();
             }
             catch (Exception ex)
@@ -300,15 +376,7 @@ namespace catstume.Orders
 
         private void CreateOrder_Click(object sender, RoutedEventArgs e) => MainWindow.Current?.NavigateToTag("CreateOrder");
 
-        private static string StatusLabel(string status) => status switch
-        {
-            "Pending" => "Chờ xác nhận",
-            "Confirmed" => "Đã xác nhận",
-            "Shipping" => "Đang giao",
-            "Completed" => "Hoàn thành",
-            "Cancelled" => "Đã hủy",
-            _ => status
-        };
+        private static string StatusLabel(string status) => OrderStatusHelper.ToVietnamese(status);
 
         private static string PaymentLabel(string method) => method switch
         {

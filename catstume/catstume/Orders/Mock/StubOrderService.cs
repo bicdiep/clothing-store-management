@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using catstume.Orders.Models;
+using System.Collections.Generic;
 using catstume.Orders.Services;
 
 namespace catstume.Orders.Mock
@@ -13,6 +14,20 @@ namespace catstume.Orders.Mock
             foreach (var l in draft.Lines)
                 Debug.WriteLine("  variant " + l.VariantId + " x" + l.Quantity + " @ " + l.UnitPrice);
             return 0;
+        }
+
+        public List<OrderSummary> SearchOrders(string keyword, string status) => new List<OrderSummary>();
+
+        public List<OrderDetailLine> GetOrderDetails(int orderId) => new List<OrderDetailLine>();
+
+        public void UpdateOrderStatus(int orderId, string newStatus)
+        {
+            Debug.WriteLine($"[StubOrderService] UpdateOrderStatus: orderId={orderId}, newStatus={newStatus}");
+        }
+
+        public void CancelOrder(int orderId, string? cancelReason = null)
+        {
+            Debug.WriteLine($"[StubOrderService] CancelOrder: orderId={orderId}, reason={cancelReason}");
         }
     }
 }

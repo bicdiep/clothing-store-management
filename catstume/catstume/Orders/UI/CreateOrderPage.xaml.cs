@@ -38,7 +38,7 @@ namespace catstume.Orders.UI
 
         private void ViewOrdersBtn_Click(object sender, RoutedEventArgs e)
         {
-            MainWindow.Current?.NavigateToTag("Order");
+            MainWindow.Current?.NavigateToTag("OrderList");
         }
 
         // ------------------------------------------------------- Khách hàng

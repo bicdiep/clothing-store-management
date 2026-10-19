@@ -15,6 +15,16 @@ namespace catstume.Orders.Services
     public class SqlOrderService : IOrderService
     {
         private readonly ProductService _productService = new ProductService();
+        private readonly OrderRepository _orderRepository = new OrderRepository();
+
+        public System.Collections.Generic.List<OrderSummary> SearchOrders(string keyword, string status) =>
+            _orderRepository.Search(keyword, status);
+
+        public System.Collections.Generic.List<OrderDetailLine> GetOrderDetails(int orderId)
+        {
+            if (orderId <= 0) throw new ArgumentOutOfRangeException(nameof(orderId));
+            return _orderRepository.GetDetails(orderId);
+        }
 
         public int CreateOrder(OrderDraft draft)
         {
@@ -82,6 +92,129 @@ namespace catstume.Orders.Services
             catch
             {
                 // Bất kỳ lỗi nào (hết hàng, đứt mạng...) -> Rollback sạch sẽ
+                trans.Rollback();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật trạng thái đơn hàng (Task T6).
+        /// Kiểm tra luật chuyển đổi: Pending -> Confirmed -> Shipping -> Completed.
+        /// Chặn chuyển trạng thái sai hoặc sửa đơn đã Hoàn tất/Đã hủy.
+        /// Nếu đích là Cancelled, tự động chuyển sang luồng CancelOrder để hoàn tồn kho.
+        /// </summary>
+        public void UpdateOrderStatus(int orderId, string newStatus)
+        {
+            if (orderId <= 0) throw new ArgumentOutOfRangeException(nameof(orderId));
+            if (string.IsNullOrWhiteSpace(newStatus)) throw new ArgumentException("Trạng thái mới không hợp lệ.", nameof(newStatus));
+
+            if (string.Equals(newStatus, OrderStatusHelper.Cancelled, StringComparison.OrdinalIgnoreCase))
+            {
+                CancelOrder(orderId, "Hủy đơn hàng");
+                return;
+            }
+
+            using var conn = Database.CreateConnection();
+            conn.Open();
+
+            string currentStatus;
+            using (var checkCmd = new NpgsqlCommand("SELECT status FROM orders WHERE order_id = @orderId", conn))
+            {
+                checkCmd.Parameters.AddWithValue("orderId", orderId);
+                var result = checkCmd.ExecuteScalar();
+                if (result == null || result == DBNull.Value)
+                    throw new InvalidOperationException($"Không tìm thấy đơn hàng #{orderId}.");
+                currentStatus = result.ToString()!;
+            }
+
+            if (!OrderStatusHelper.CanTransition(currentStatus, newStatus))
+            {
+                throw new InvalidOperationException(
+                    $"Không thể chuyển trạng thái đơn hàng từ '{OrderStatusHelper.ToVietnamese(currentStatus)}' sang '{OrderStatusHelper.ToVietnamese(newStatus)}'.");
+            }
+
+            using (var updateCmd = new NpgsqlCommand("UPDATE orders SET status = @status WHERE order_id = @orderId", conn))
+            {
+                updateCmd.Parameters.AddWithValue("status", newStatus);
+                updateCmd.Parameters.AddWithValue("orderId", orderId);
+                updateCmd.ExecuteNonQuery();
+            }
+        }
+
+        /// <summary>
+        /// Hủy đơn hàng và hoàn lại tồn kho trong cùng một transaction (Task T6).
+        /// 1. Kiểm tra trạng thái: chỉ cho phép hủy khi đang Pending, Confirmed hoặc Shipping.
+        /// 2. Khóa dòng đơn (FOR UPDATE).
+        /// 3. Lấy toàn bộ chi tiết đơn và gọi RestoreStock của Kiên để hoàn kho và ghi stock_movements.
+        /// 4. Đổi trạng thái đơn thành 'Cancelled'.
+        /// </summary>
+        public void CancelOrder(int orderId, string? cancelReason = null)
+        {
+            if (orderId <= 0) throw new ArgumentOutOfRangeException(nameof(orderId));
+
+            using var conn = Database.CreateConnection();
+            conn.Open();
+            using var trans = conn.BeginTransaction();
+
+            try
+            {
+                string currentStatus;
+                string? existingNote;
+
+                using (var checkCmd = new NpgsqlCommand(
+                    "SELECT status, note FROM orders WHERE order_id = @orderId FOR UPDATE", conn, trans))
+                {
+                    checkCmd.Parameters.AddWithValue("orderId", orderId);
+                    using var reader = checkCmd.ExecuteReader();
+                    if (!reader.Read())
+                        throw new InvalidOperationException($"Không tìm thấy đơn hàng #{orderId}.");
+
+                    currentStatus = reader.GetString(0);
+                    existingNote = reader.IsDBNull(1) ? null : reader.GetString(1);
+                }
+
+                if (string.Equals(currentStatus, OrderStatusHelper.Completed, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Đơn hàng đã hoàn tất, không thể hủy.");
+
+                if (string.Equals(currentStatus, OrderStatusHelper.Cancelled, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Đơn hàng này đã bị hủy trước đó.");
+
+                // Lấy danh sách biến thể và số lượng cần hoàn trả kho
+                var itemsToRestore = new System.Collections.Generic.List<(int variantId, int quantity)>();
+                using (var itemsCmd = new NpgsqlCommand(
+                    "SELECT variant_id, quantity FROM order_items WHERE order_id = @orderId", conn, trans))
+                {
+                    itemsCmd.Parameters.AddWithValue("orderId", orderId);
+                    using var reader = itemsCmd.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        itemsToRestore.Add((reader.GetInt32(0), reader.GetInt32(1)));
+                    }
+                }
+
+                // Gọi hàm K2 của Kiên: Hoàn lại tồn kho trong product_variants và ghi stock_movements lý do 'CancelOrder'
+                foreach (var item in itemsToRestore)
+                {
+                    _productService.RestoreStock(conn, trans, item.variantId, item.quantity, orderId);
+                }
+
+                // Cập nhật trạng thái 'Cancelled' và ghi chú lý do hủy
+                string updatedNote = string.IsNullOrWhiteSpace(cancelReason)
+                    ? existingNote ?? string.Empty
+                    : (string.IsNullOrEmpty(existingNote) ? $"[Lý do hủy: {cancelReason}]" : $"{existingNote} | [Lý do hủy: {cancelReason}]");
+
+                using (var updateCmd = new NpgsqlCommand(
+                    "UPDATE orders SET status = 'Cancelled', note = @note WHERE order_id = @orderId", conn, trans))
+                {
+                    updateCmd.Parameters.AddWithValue("note", (object)updatedNote ?? DBNull.Value);
+                    updateCmd.Parameters.AddWithValue("orderId", orderId);
+                    updateCmd.ExecuteNonQuery();
+                }
+
+                trans.Commit();
+            }
+            catch
+            {
                 trans.Rollback();
                 throw;
             }

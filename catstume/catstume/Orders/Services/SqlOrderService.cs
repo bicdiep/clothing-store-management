@@ -52,11 +52,12 @@ namespace catstume.Orders.Services
                     _ => "Cash"
                 };
 
-                // 4. Lưu bảng orders (Đơn bán tại quầy mặc định trạng thái 'Completed')
+                // 4. Lưu bảng orders: đơn mới tạo khởi đầu ở trạng thái 'Pending' (Chờ xác nhận)
+                // giúp Admin theo dõi trạng thái, xác nhận, giao hàng và hoàn tất/hủy theo đúng yêu cầu đồ án.
                 int orderId;
                 using (var cmd = new NpgsqlCommand(@"
                     INSERT INTO orders (customer_id, status, payment_method, total_amount, note)
-                    VALUES (@customerId, 'Completed', @paymentMethod, @totalAmount, @note)
+                    VALUES (@customerId, 'Pending', @paymentMethod, @totalAmount, @note)
                     RETURNING order_id", conn, trans))
                 {
                     cmd.Parameters.AddWithValue("customerId", (object?)draft.CustomerId ?? DBNull.Value);

@@ -132,7 +132,9 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="SearchBox" PlaceholderText="Tìm theo mã đơn (#...), tên hoặc số điện thoại khách hàng"
-                             VerticalContentAlignment="Center" KeyDown="SearchBox_KeyDown" Height="42" />
+                             VerticalContentAlignment="Center"
+                             TextChanged="SearchBox_TextChanged"
+                             KeyDown="SearchBox_KeyDown" Height="42" />
                     <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Height="42" Padding="18,0" Click="Search_Click">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Glyph="&#xE721;" FontSize="14" />

@@ -17,12 +17,22 @@ namespace catstume.Orders
     public sealed partial class OrdersPage : Page
     {
         private readonly IOrderService _orders = OrderServices.Orders;
-        private bool _loading;
+        private readonly DispatcherTimer _searchDebounceTimer;
+        private int _searchSequence;
         private string _currentStatus = "";
 
         public OrdersPage()
         {
             InitializeComponent();
+            _searchDebounceTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(250)
+            };
+            _searchDebounceTimer.Tick += async (s, e) =>
+            {
+                _searchDebounceTimer.Stop();
+                await LoadOrdersAsync();
+            };
         }
 
         private async void Page_Loaded(object sender, RoutedEventArgs e)
@@ -31,12 +41,23 @@ namespace catstume.Orders
             await LoadOrdersAsync();
         }
 
-        private async void Search_Click(object sender, RoutedEventArgs e) => await LoadOrdersAsync();
+        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            _searchDebounceTimer.Stop();
+            _searchDebounceTimer.Start();
+        }
+
+        private async void Search_Click(object sender, RoutedEventArgs e)
+        {
+            _searchDebounceTimer.Stop();
+            await LoadOrdersAsync();
+        }
 
         private async void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)
         {
             if (e.Key != Windows.System.VirtualKey.Enter) return;
             e.Handled = true;
+            _searchDebounceTimer.Stop();
             await LoadOrdersAsync();
         }
 
@@ -46,6 +67,7 @@ namespace catstume.Orders
             {
                 _currentStatus = btn.Tag?.ToString() ?? string.Empty;
                 UpdateTabSelection(_currentStatus);
+                _searchDebounceTimer.Stop();
                 await LoadOrdersAsync();
             }
         }
@@ -87,16 +109,23 @@ namespace catstume.Orders
 
         private async Task LoadOrdersAsync()
         {
-            if (_loading) return;
-            _loading = true;
+            int currentSequence = ++_searchSequence;
             LoadingRing.IsActive = true;
             ErrorText.Visibility = Visibility.Collapsed;
-            OrdersPanel.Children.Clear();
+
             try
             {
                 string keyword = SearchBox.Text?.Trim() ?? string.Empty;
-                // Lấy toàn bộ đơn để cập nhật số đếm trên các tab
+                string activeStatus = _currentStatus;
+
+                // Lấy toàn bộ đơn để cập nhật số đếm trên các tab theo từ khóa tìm kiếm
                 List<OrderSummary> allOrders = await Task.Run(() => _orders.SearchOrders(keyword, string.Empty));
+
+                // Nếu có thao tác tìm kiếm mới hơn được kích hoạt khi đang truy vấn, bỏ qua kết quả cũ
+                if (currentSequence != _searchSequence)
+                {
+                    return;
+                }
 
                 // 1. Cập nhật số lượng trên các Tab trạng thái
                 CountAllText.Text = allOrders.Count.ToString();
@@ -107,21 +136,38 @@ namespace catstume.Orders
                 CountCancelledText.Text = allOrders.Count(o => o.Status == OrderStatusHelper.Cancelled).ToString();
 
                 // 2. Lọc danh sách hiển thị theo Tab trạng thái đang chọn
-                List<OrderSummary> displayOrders = string.IsNullOrEmpty(_currentStatus)
+                List<OrderSummary> displayOrders = string.IsNullOrEmpty(activeStatus)
                     ? allOrders
-                    : allOrders.Where(o => string.Equals(o.Status, _currentStatus, StringComparison.OrdinalIgnoreCase)).ToList();
+                    : allOrders.Where(o => string.Equals(o.Status, activeStatus, StringComparison.OrdinalIgnoreCase)).ToList();
 
-                ResultText.Text = string.IsNullOrEmpty(_currentStatus)
-                    ? $"Đang hiển thị {displayOrders.Count} đơn hàng (Tất cả trạng thái)."
-                    : $"Danh sách đơn '{OrderStatusHelper.ToVietnamese(_currentStatus)}': {displayOrders.Count} đơn hàng.";
+                OrdersPanel.Children.Clear();
+
+                if (string.IsNullOrEmpty(keyword))
+                {
+                    ResultText.Text = string.IsNullOrEmpty(activeStatus)
+                        ? $"Đang hiển thị {displayOrders.Count} đơn hàng (Tất cả trạng thái)."
+                        : $"Danh sách đơn '{OrderStatusHelper.ToVietnamese(activeStatus)}': {displayOrders.Count} đơn hàng.";
+                }
+                else
+                {
+                    ResultText.Text = string.IsNullOrEmpty(activeStatus)
+                        ? $"Tìm thấy {displayOrders.Count} đơn hàng phù hợp với \"{keyword}\"."
+                        : $"Tìm thấy {displayOrders.Count} đơn hàng trong '{OrderStatusHelper.ToVietnamese(activeStatus)}' phù hợp với \"{keyword}\".";
+                }
 
                 if (displayOrders.Count == 0)
                 {
+                    string emptyMsg = !string.IsNullOrEmpty(keyword)
+                        ? (string.IsNullOrEmpty(activeStatus)
+                            ? $"Không tìm thấy đơn hàng nào khớp với từ khóa \"{keyword}\"."
+                            : $"Không có đơn hàng nào trong trạng thái '{OrderStatusHelper.ToVietnamese(activeStatus)}' khớp với \"{keyword}\".")
+                        : (string.IsNullOrEmpty(activeStatus)
+                            ? "Chưa có đơn hàng phù hợp."
+                            : $"Không có đơn hàng nào trong trạng thái '{OrderStatusHelper.ToVietnamese(activeStatus)}'.");
+
                     OrdersPanel.Children.Add(new TextBlock
                     {
-                        Text = string.IsNullOrEmpty(_currentStatus)
-                            ? "Chưa có đơn hàng phù hợp."
-                            : $"Không có đơn hàng nào trong trạng thái '{OrderStatusHelper.ToVietnamese(_currentStatus)}'.",
+                        Text = emptyMsg,
                         HorizontalAlignment = HorizontalAlignment.Center,
                         Margin = new Thickness(0, 28, 0, 28),
                         Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"],
@@ -138,14 +184,19 @@ namespace catstume.Orders
             }
             catch (Exception ex)
             {
-                ResultText.Text = string.Empty;
-                ErrorText.Text = "Không tải được danh sách đơn hàng: " + GetUserError(ex);
-                ErrorText.Visibility = Visibility.Visible;
+                if (currentSequence == _searchSequence)
+                {
+                    ResultText.Text = string.Empty;
+                    ErrorText.Text = "Không tải được danh sách đơn hàng: " + GetUserError(ex);
+                    ErrorText.Visibility = Visibility.Visible;
+                }
             }
             finally
             {
-                LoadingRing.IsActive = false;
-                _loading = false;
+                if (currentSequence == _searchSequence)
+                {
+                    LoadingRing.IsActive = false;
+                }
             }
         }
 

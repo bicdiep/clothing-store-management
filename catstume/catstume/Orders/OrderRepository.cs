@@ -14,6 +14,9 @@ namespace catstume.Orders
             using var connection = Database.CreateConnection();
             connection.Open();
 
+            string cleanKeyword = (keyword ?? string.Empty).Trim();
+            string orderIdSearch = cleanKeyword.StartsWith("#") ? cleanKeyword.TrimStart('#') : cleanKeyword;
+
             using var command = new NpgsqlCommand(@"
                 SELECT o.order_id, o.order_date, c.full_name, c.phone, o.status,
                        o.payment_method, o.total_amount,
@@ -24,14 +27,16 @@ namespace catstume.Orders
                 LEFT JOIN order_items oi ON oi.order_id = o.order_id
                 WHERE (@status = '' OR o.status = @status)
                   AND (@keyword = '' OR CAST(o.order_id AS TEXT) ILIKE @pattern
+                       OR CAST(o.order_id AS TEXT) ILIKE @orderIdPattern
                        OR COALESCE(c.full_name, '') ILIKE @pattern
                        OR COALESCE(c.phone, '') ILIKE @pattern)
                 GROUP BY o.order_id, c.full_name, c.phone, o.note
                 ORDER BY o.order_date DESC, o.order_id DESC
                 LIMIT 300", connection);
             command.Parameters.AddWithValue("status", status ?? string.Empty);
-            command.Parameters.AddWithValue("keyword", keyword ?? string.Empty);
-            command.Parameters.AddWithValue("pattern", "%" + (keyword ?? string.Empty) + "%");
+            command.Parameters.AddWithValue("keyword", cleanKeyword);
+            command.Parameters.AddWithValue("pattern", "%" + cleanKeyword + "%");
+            command.Parameters.AddWithValue("orderIdPattern", "%" + orderIdSearch + "%");
 
             using var reader = command.ExecuteReader();
             while (reader.Read())

@@ -49,7 +49,30 @@ namespace catstume.UI
         private void RenderOrders()
         {
             OrdersListPanel.Children.Clear();
-            IEnumerable<OrderRecord> query = StoreCatalogService.Orders;
+            List<OrderRecord> allOrders = new();
+            try
+            {
+                var repo = new catstume.Orders.OrderRepository();
+                var dbOrders = repo.Search("", "");
+                allOrders = dbOrders.Select(o => new OrderRecord
+                {
+                    OrderId = o.OrderId,
+                    CustomerName = !string.IsNullOrWhiteSpace(o.CustomerName) ? o.CustomerName : "Khách vãng lai",
+                    OrderDate = o.OrderDate,
+                    Status = o.Status,
+                    PaymentMethod = o.PaymentMethod,
+                    TotalAmount = o.TotalAmount,
+                    ItemsSummary = !string.IsNullOrWhiteSpace(o.Note) ? o.Note : $"Đơn hàng gồm {o.ItemCount} sản phẩm",
+                    ItemCount = o.ItemCount
+                }).ToList();
+            }
+            catch
+            {
+                // Fallback nếu mất kết nối mạng
+                allOrders = StoreCatalogService.Orders.ToList();
+            }
+
+            IEnumerable<OrderRecord> query = allOrders;
 
             if (_statusFilter != "All")
             {

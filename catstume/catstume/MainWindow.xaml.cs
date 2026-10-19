@@ -384,18 +384,15 @@ namespace catstume
                     ContentFrame.Navigate(typeof(CustomerPage));
                     break;
                 case "Orders":
-                case "CreateOrder":
-                    SetActiveNavButton(NavOrders);
-                    ContentFrame.Navigate(typeof(CreateOrderPage));
-                    break;
                 case "Order":
-                    SetActiveNavButton(NavOrders);
-                    ContentFrame.Navigate(typeof(catstume.UI.OrderPage));
-                    break;
                 case "OrderList":
                 case "AdminOrders":
                     SetActiveNavButton(NavOrders);
                     ContentFrame.Navigate(typeof(OrdersPage));
+                    break;
+                case "CreateOrder":
+                    SetActiveNavButton(NavOrders);
+                    ContentFrame.Navigate(typeof(CreateOrderPage));
                     break;
                 case "Inventory":
                     SetActiveNavButton(NavInventory);

@@ -19,7 +19,7 @@
                     <TextBlock Text="Kho Voucher ưu đãi"
                                FontSize="18.5"
                                FontWeight="ExtraBold"
-                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                               Foreground="{ThemeResource TextPrimaryBrush}"/>
                 </StackPanel>
                 <ui:WrapPanel x:Name="VouchersWrapPanel" MinItemWidth="320"/>
             </StackPanel>
@@ -31,7 +31,7 @@
                     <TextBlock Text="Sản phẩm giảm giá"
                                FontSize="18"
                                FontWeight="ExtraBold"
-                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                               Foreground="{ThemeResource TextPrimaryBrush}"/>
                     <Border Background="{StaticResource PrimaryGradientBrush}"
                             BorderBrush="{StaticResource Primary3DLipBrush}"
                             BorderThickness="1,1,1,2.2"

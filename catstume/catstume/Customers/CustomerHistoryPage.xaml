@@ -15,8 +15,8 @@
 
         <!-- ═════ Header kính ═════ -->
         <Border Grid.Row="0"
-                Background="{StaticResource GlassCardBrush}"
-                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                Background="{ThemeResource GlassCardBrush}"
+                BorderBrush="{ThemeResource Glass3DBorderBrush}"
                 BorderThickness="1.2,1.2,1.2,3.2"
                 CornerRadius="20"
                 Padding="22,16">
@@ -39,14 +39,14 @@
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock x:Name="txtCustomerName" Text="Lịch sử mua hàng" FontSize="18.5" FontWeight="ExtraBold"
-                                       Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <Border Background="{StaticResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
+                                       Foreground="{ThemeResource TextPrimaryBrush}"/>
+                            <Border Background="{ThemeResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
                                 <TextBlock x:Name="txtCustomerCode" Text="Khách hàng" FontSize="11" FontWeight="Bold"
-                                           Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                           Foreground="{ThemeResource PrimaryDarkBrush}"/>
                             </Border>
                         </StackPanel>
                         <TextBlock x:Name="txtCustomerContact" Text="Lịch sử mua và tổng chi tiêu" FontSize="12.5"
-                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                   Foreground="{ThemeResource TextSecondaryBrush}"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -70,62 +70,62 @@
             </Grid.ColumnDefinitions>
 
             <Border x:Name="cardTotal" Grid.Column="0"
-                    Background="{StaticResource GlassCardBrush}" BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}" BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.0" CornerRadius="18" Padding="18,14">
                 <StackPanel Orientation="Horizontal" Spacing="14">
-                    <Border Width="44" Height="44" CornerRadius="14" Background="{StaticResource PrimarySoftBrush}">
-                        <FontIcon Glyph="&#xE8C7;" FontSize="20" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                    <Border Width="44" Height="44" CornerRadius="14" Background="{ThemeResource PrimarySoftBrush}">
+                        <FontIcon Glyph="&#xE8C7;" FontSize="20" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Tổng tiền đã chi" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                        <TextBlock Text="Tổng tiền đã chi" FontSize="12" Foreground="{ThemeResource TextMutedBrush}"/>
                         <TextBlock x:Name="txtTotalSpent" Text="0 đ" FontSize="22" FontWeight="ExtraBold"
-                                   Foreground="{StaticResource PrimaryDarkBrush}"/>
-                        <TextBlock Text="Không tính đơn đã hủy" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                   Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                        <TextBlock Text="Không tính đơn đã hủy" FontSize="11" Foreground="{ThemeResource TextMutedBrush}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <Border x:Name="cardValid" Grid.Column="1"
-                    Background="{StaticResource GlassCardBrush}" BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}" BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.0" CornerRadius="18" Padding="18,14">
                 <StackPanel Orientation="Horizontal" Spacing="14">
-                    <Border Width="44" Height="44" CornerRadius="14" Background="{StaticResource AccentMintSoftBrush}">
-                        <FontIcon Glyph="&#xE73E;" FontSize="20" Foreground="{StaticResource AccentMintBrush}"/>
+                    <Border Width="44" Height="44" CornerRadius="14" Background="{ThemeResource AccentMintSoftBrush}">
+                        <FontIcon Glyph="&#xE73E;" FontSize="20" Foreground="{ThemeResource AccentMintBrush}"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Đơn hợp lệ" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                        <TextBlock Text="Đơn hợp lệ" FontSize="12" Foreground="{ThemeResource TextMutedBrush}"/>
                         <TextBlock x:Name="txtValidCount" Text="0" FontSize="22" FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{ThemeResource TextPrimaryBrush}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <Border x:Name="cardCancelled" Grid.Column="2"
-                    Background="{StaticResource GlassCardBrush}" BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}" BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.0" CornerRadius="18" Padding="18,14">
                 <StackPanel Orientation="Horizontal" Spacing="14">
-                    <Border Width="44" Height="44" CornerRadius="14" Background="{StaticResource PrimaryPaleBrush}">
-                        <FontIcon Glyph="&#xE711;" FontSize="20" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                    <Border Width="44" Height="44" CornerRadius="14" Background="{ThemeResource PrimaryPaleBrush}">
+                        <FontIcon Glyph="&#xE711;" FontSize="20" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Đơn đã hủy" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                        <TextBlock Text="Đơn đã hủy" FontSize="12" Foreground="{ThemeResource TextMutedBrush}"/>
                         <TextBlock x:Name="txtCancelledCount" Text="0" FontSize="22" FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{ThemeResource TextPrimaryBrush}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <Border x:Name="cardLast" Grid.Column="3"
-                    Background="{StaticResource GlassCardBrush}" BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}" BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.0" CornerRadius="18" Padding="18,14">
                 <StackPanel Orientation="Horizontal" Spacing="14">
-                    <Border Width="44" Height="44" CornerRadius="14" Background="{StaticResource SecondarySoftBrush}">
-                        <FontIcon Glyph="&#xE787;" FontSize="20" Foreground="{StaticResource SecondaryDarkBrush}"/>
+                    <Border Width="44" Height="44" CornerRadius="14" Background="{ThemeResource SecondarySoftBrush}">
+                        <FontIcon Glyph="&#xE787;" FontSize="20" Foreground="{ThemeResource SecondaryDarkBrush}"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Mua gần nhất" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                        <TextBlock Text="Mua gần nhất" FontSize="12" Foreground="{ThemeResource TextMutedBrush}"/>
                         <TextBlock x:Name="txtLastOrder" Text="—" FontSize="16" FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{ThemeResource TextPrimaryBrush}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -133,7 +133,7 @@
 
         <!-- ═════ Danh sách đơn ═════ -->
         <Border x:Name="listCard" Grid.Row="2"
-                Background="{StaticResource GlassCardBrush}" BorderBrush="{StaticResource Glass3DBorderBrush}"
+                Background="{ThemeResource GlassCardBrush}" BorderBrush="{ThemeResource Glass3DBorderBrush}"
                 BorderThickness="1.2,1.2,1.2,3.0" CornerRadius="18" Padding="8,10">
             <Grid RowSpacing="6">
                 <Grid.RowDefinitions>
@@ -141,7 +141,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" Background="{StaticResource PrimarySoftBrush}" CornerRadius="12" Padding="14,9">
+                <Border Grid.Row="0" Background="{ThemeResource PrimarySoftBrush}" CornerRadius="12" Padding="14,9">
                     <Grid ColumnSpacing="10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="50"/>
@@ -152,13 +152,13 @@
                             <ColumnDefinition Width="130"/>
                             <ColumnDefinition Width="1.2*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="STT" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
-                        <TextBlock Grid.Column="1" Text="Mã đơn" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
-                        <TextBlock Grid.Column="2" Text="Ngày đặt" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
-                        <TextBlock Grid.Column="3" Text="Số lượng" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
-                        <TextBlock Grid.Column="4" Text="Thanh toán" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
-                        <TextBlock Grid.Column="5" Text="Trạng thái" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
-                        <TextBlock Grid.Column="6" Text="Tổng tiền" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"
+                        <TextBlock Grid.Column="0" Text="STT" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                        <TextBlock Grid.Column="1" Text="Mã đơn" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                        <TextBlock Grid.Column="2" Text="Ngày đặt" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                        <TextBlock Grid.Column="3" Text="Số lượng" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                        <TextBlock Grid.Column="4" Text="Thanh toán" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                        <TextBlock Grid.Column="5" Text="Trạng thái" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                        <TextBlock Grid.Column="6" Text="Tổng tiền" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"
                                    HorizontalAlignment="Right"/>
                     </Grid>
                 </Border>
@@ -185,22 +185,22 @@
                                     <ColumnDefinition Width="1.2*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="{x:Bind Stt}" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                           Foreground="{ThemeResource TextMutedBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" Text="{x:Bind OrderCode}" FontSize="14" FontWeight="Bold"
-                                           Foreground="{StaticResource PrimaryDarkBrush}" VerticalAlignment="Center"/>
+                                           Foreground="{ThemeResource PrimaryDarkBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="2" Text="{x:Bind DateText}" FontSize="13.5"
-                                           Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                           Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="3" Text="{x:Bind ItemsText}" FontSize="13"
-                                           Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                           Foreground="{ThemeResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="4" Text="{x:Bind PaymentText}" FontSize="13"
-                                           Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                           Foreground="{ThemeResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                 <Border Grid.Column="5" HorizontalAlignment="Left" VerticalAlignment="Center"
                                         CornerRadius="10" Padding="10,3" Background="{x:Bind BadgeBackground}">
                                     <TextBlock Text="{x:Bind StatusText}" FontSize="11.5" FontWeight="SemiBold"
                                                Foreground="{x:Bind BadgeForeground}"/>
                                 </Border>
                                 <TextBlock Grid.Column="6" Text="{x:Bind TotalText}" FontSize="14" FontWeight="Bold"
-                                           Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right"
+                                           Foreground="{ThemeResource TextPrimaryBrush}" HorizontalAlignment="Right"
                                            TextDecorations="{x:Bind TotalDecoration}" VerticalAlignment="Center"/>
                             </Grid>
                         </DataTemplate>
@@ -209,11 +209,11 @@
 
                 <StackPanel x:Name="emptyState" Grid.Row="1" Visibility="Collapsed"
                             HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
-                    <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource PrimarySoftBrush}" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE7BF;" FontSize="26" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                    <Border Width="64" Height="64" CornerRadius="32" Background="{ThemeResource PrimarySoftBrush}" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE7BF;" FontSize="26" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                     </Border>
                     <TextBlock Text="Khách hàng này chưa có đơn hàng nào" FontSize="15" FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                               Foreground="{ThemeResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Grid>
         </Border>

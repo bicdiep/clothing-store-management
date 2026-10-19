@@ -13,8 +13,8 @@
 
             <!-- Clean Glass Header + Status Filter Pills -->
             <Border x:Name="OrdersHeaderGlass"
-                    Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4"
                     CornerRadius="20"
                     Padding="20,14">
@@ -24,7 +24,7 @@
                         <TextBlock Text="Đơn hàng của bạn"
                                    FontSize="17.5"
                                    FontWeight="ExtraBold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   Foreground="{ThemeResource TextPrimaryBrush}"
                                    VerticalAlignment="Center"/>
 
                         <StackPanel Orientation="Horizontal" Spacing="6" Margin="14,0,0,0">

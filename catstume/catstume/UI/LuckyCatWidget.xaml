@@ -9,8 +9,8 @@
 
     <Grid>
         <Border x:Name="MascotContainer"
-                Background="{StaticResource GlassCardBrush}"
-                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                Background="{ThemeResource GlassCardBrush}"
+                BorderBrush="{ThemeResource Glass3DBorderBrush}"
                 BorderThickness="1,1,1,2.0"
                 CornerRadius="18"
                 Padding="12,10"
@@ -74,16 +74,16 @@
                     <!-- Header Text -->
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                            <TextBlock Text="Meow Stylist" FontSize="13" FontWeight="ExtraBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Meow Stylist" FontSize="13" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
                             <Image Source="ms-appx:///Assets/Icons/sparkle.svg" Width="15" Height="15" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Text="Gợi ý hôm nay" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                        <TextBlock Text="Gợi ý hôm nay" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                     </StackPanel>
                 </Grid>
 
                 <!-- Concise Glass Dialogue Bubble -->
-                <Border Background="#F0F6FAFF"
-                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                <Border Background="{ThemeResource GlassCardBrush}"
+                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="10,7">
@@ -91,15 +91,15 @@
                                Text="Mã CATSTUME50 giảm ngay 50K"
                                FontSize="11.5"
                                FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
+                               Foreground="{ThemeResource TextPrimaryBrush}"
                                TextWrapping="Wrap"/>
                 </Border>
 
                 <!-- Tactile 3D Pill Button with 16px SVG Paw Icon -->
                 <Button x:Name="InteractButton"
                         HorizontalAlignment="Stretch"
-                        Background="{StaticResource SidebarActivePillBrush}"
-                        Foreground="{StaticResource PrimaryDarkBrush}"
+                        Background="{ThemeResource SidebarActivePillBrush}"
+                        Foreground="{ThemeResource PrimaryDarkBrush}"
                         BorderBrush="#FFD2E4"
                         BorderThickness="1,1,1,1.8"
                         CornerRadius="16"
@@ -108,7 +108,7 @@
                         Click="InteractButton_Click">
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                         <Image Source="ms-appx:///Assets/Icons/cat_paw.svg" Width="16" Height="16" VerticalAlignment="Center"/>
-                        <TextBlock Text="Gợi ý khác" FontSize="11.5" FontWeight="ExtraBold" Foreground="{StaticResource PrimaryDarkBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="Gợi ý khác" FontSize="11.5" FontWeight="ExtraBold" Foreground="{ThemeResource PrimaryDarkBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </StackPanel>

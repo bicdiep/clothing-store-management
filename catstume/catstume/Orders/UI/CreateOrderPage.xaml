@@ -15,8 +15,8 @@
             <!-- ============================================================== -->
             <!-- 1. GLASS HEADER PANEL (Tuân thủ UI_DESIGN_RULES.md của Diệp)   -->
             <!-- ============================================================== -->
-            <Border Background="{StaticResource GlassCardBrush}"
-                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+            <Border Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1.2,1.2,1.2,3.4"
                     CornerRadius="20"
                     Padding="22,16">
@@ -35,11 +35,11 @@
                                        FontFamily="{StaticResource CatstumeDisplayFont}"
                                        FontSize="20"
                                        FontWeight="ExtraBold"
-                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                                       Foreground="{ThemeResource TextPrimaryBrush}"/>
                             <TextBlock Text="Soạn đơn hàng tại quầy, kiểm tra tồn kho và thanh toán trong một giao dịch an toàn"
                                        FontFamily="{StaticResource CatstumeBodyFont}"
                                        FontSize="12.5"
-                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                       Foreground="{ThemeResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -51,12 +51,12 @@
                             Padding="16,0"
                             Click="ViewOrdersBtn_Click">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE8B9;" FontSize="15" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                            <FontIcon Glyph="&#xE8B9;" FontSize="15" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                             <TextBlock Text="Xem danh sách đơn"
                                        FontFamily="{StaticResource CatstumeDisplayFont}"
                                        FontSize="13"
                                        FontWeight="Bold"
-                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                                       Foreground="{ThemeResource TextPrimaryBrush}"/>
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -77,8 +77,8 @@
                 <!-- CỘT TRÁI: TÌM & CHỌN BIẾN THỂ SẢN PHẨM                     -->
                 <!-- ────────────────────────────────────────────────────────── -->
                 <Border Grid.Column="0"
-                        Background="{StaticResource GlassCardBrush}"
-                        BorderBrush="{StaticResource Glass3DBorderBrush}"
+                        Background="{ThemeResource GlassCardBrush}"
+                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
                         BorderThickness="1.2,1.2,1.2,3.0"
                         CornerRadius="20"
                         Padding="18,16">
@@ -92,19 +92,19 @@
                         <!-- Card Header -->
                         <Grid Grid.Row="0">
                             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource PrimarySoftBrush}">
-                                    <FontIcon Glyph="&#xE7BF;" FontSize="16" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{ThemeResource PrimarySoftBrush}">
+                                    <FontIcon Glyph="&#xE7BF;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Thêm sản phẩm"
                                                FontFamily="{StaticResource CatstumeDisplayFont}"
                                                FontSize="16"
                                                FontWeight="ExtraBold"
-                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                               Foreground="{ThemeResource TextPrimaryBrush}"/>
                                     <TextBlock Text="Gõ tên hoặc chọn biến thể bên dưới"
                                                FontFamily="{StaticResource CatstumeBodyFont}"
                                                FontSize="11.5"
-                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                               Foreground="{ThemeResource TextMutedBrush}"/>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -122,8 +122,8 @@
                         <Border Grid.Row="2"
                                 MinHeight="380"
                                 MaxHeight="520"
-                                Background="#30FFFFFF"
-                                BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                Background="{ThemeResource GlassCardBrush}"
+                                BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="14">
                             <ListView ItemsSource="{x:Bind VariantResults}" SelectionMode="None" Padding="6">
@@ -135,8 +135,8 @@
                                 </ListView.ItemContainerStyle>
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="models:VariantInfo">
-                                        <Border Background="White"
-                                                BorderBrush="#EAEFF8"
+                                        <Border Background="{ThemeResource GlassCardSoftBrush}"
+                                                BorderBrush="{ThemeResource BorderSubtleBrush}"
                                                 BorderThickness="1"
                                                 CornerRadius="12"
                                                 Padding="10,8">
@@ -149,8 +149,8 @@
 
                                                 <!-- Thumbnail Image -->
                                                 <Border Grid.Column="0" Width="44" Height="44" CornerRadius="8"
-                                                        Background="{StaticResource PrimarySoftBrush}"
-                                                        BorderBrush="#FFDEEC" BorderThickness="1">
+                                                        Background="{ThemeResource PrimarySoftBrush}"
+                                                        BorderBrush="{ThemeResource BorderBrush2}" BorderThickness="1">
                                                     <Image Source="{x:Bind ImageUrl}" Stretch="UniformToFill"/>
                                                 </Border>
 
@@ -160,34 +160,34 @@
                                                                FontFamily="{StaticResource CatstumeDisplayFont}"
                                                                FontSize="13"
                                                                FontWeight="Bold"
-                                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                                               Foreground="{ThemeResource TextPrimaryBrush}"
                                                                TextTrimming="CharacterEllipsis"/>
                                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                                        <Border Background="{StaticResource SecondarySoftBrush}" CornerRadius="6" Padding="6,1.5">
+                                                        <Border Background="{ThemeResource SecondarySoftBrush}" CornerRadius="6" Padding="6,1.5">
                                                             <TextBlock Text="{x:Bind Size}"
                                                                        FontFamily="{StaticResource CatstumeBodyFont}"
                                                                        FontSize="11"
                                                                        FontWeight="Bold"
-                                                                       Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                                                       Foreground="{ThemeResource SecondaryDarkBrush}"/>
                                                         </Border>
-                                                        <Border Background="#F1F5F9" CornerRadius="6" Padding="6,1.5">
+                                                        <Border Background="{ThemeResource GlassButtonBrush}" CornerRadius="6" Padding="6,1.5">
                                                             <TextBlock Text="{x:Bind Color}"
                                                                        FontFamily="{StaticResource CatstumeBodyFont}"
                                                                        FontSize="11"
                                                                        FontWeight="SemiBold"
-                                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                                       Foreground="{ThemeResource TextSecondaryBrush}"/>
                                                         </Border>
-                                                        <Border Background="{StaticResource PrimarySoftBrush}" CornerRadius="6" Padding="6,1.5">
+                                                        <Border Background="{ThemeResource PrimarySoftBrush}" CornerRadius="6" Padding="6,1.5">
                                                             <StackPanel Orientation="Horizontal" Spacing="2">
                                                                 <TextBlock Text="Tồn:"
                                                                            FontFamily="{StaticResource CatstumeBodyFont}"
                                                                            FontSize="10.5"
-                                                                           Foreground="{StaticResource TextMutedBrush}"/>
+                                                                           Foreground="{ThemeResource TextMutedBrush}"/>
                                                                 <TextBlock Text="{x:Bind Stock}"
                                                                            FontFamily="{StaticResource CatstumeBodyFont}"
                                                                            FontSize="10.5"
                                                                            FontWeight="Bold"
-                                                                           Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                                                           Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                                             </StackPanel>
                                                         </Border>
                                                     </StackPanel>
@@ -195,7 +195,7 @@
                                                                FontFamily="{StaticResource CatstumeDisplayFont}"
                                                                FontSize="13"
                                                                FontWeight="ExtraBold"
-                                                               Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                                               Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                                 </StackPanel>
 
                                                 <!-- Add Button -->
@@ -230,8 +230,8 @@
                 <StackPanel Grid.Column="1" Spacing="16">
 
                     <!-- Card 1: Khách hàng & Thanh toán -->
-                    <Border Background="{StaticResource GlassCardBrush}"
-                            BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    <Border Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
                             BorderThickness="1.2,1.2,1.2,3.0"
                             CornerRadius="20"
                             Padding="18,16">
@@ -242,19 +242,19 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource SecondarySoftBrush}">
-                                    <FontIcon Glyph="&#xE779;" FontSize="16" Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{ThemeResource SecondarySoftBrush}">
+                                    <FontIcon Glyph="&#xE779;" FontSize="16" Foreground="{ThemeResource SecondaryDarkBrush}"/>
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Khách hàng &amp; Thanh toán"
                                                FontFamily="{StaticResource CatstumeDisplayFont}"
                                                FontSize="16"
                                                FontWeight="ExtraBold"
-                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                               Foreground="{ThemeResource TextPrimaryBrush}"/>
                                     <TextBlock Text="Tìm khách hàng thành viên và phương thức trả tiền"
                                                FontFamily="{StaticResource CatstumeBodyFont}"
                                                FontSize="11.5"
-                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                               Foreground="{ThemeResource TextMutedBrush}"/>
                                 </StackPanel>
                             </StackPanel>
 
@@ -276,7 +276,7 @@
                                                    FontFamily="{StaticResource CatstumeBodyFont}"
                                                    FontSize="12.5"
                                                    FontWeight="SemiBold"
-                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   Foreground="{ThemeResource TextPrimaryBrush}"
                                                    Margin="0,0,0,4"/>
                                     </AutoSuggestBox.Header>
                                 </AutoSuggestBox>
@@ -291,7 +291,7 @@
                                                    FontFamily="{StaticResource CatstumeBodyFont}"
                                                    FontSize="12.5"
                                                    FontWeight="SemiBold"
-                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   Foreground="{ThemeResource TextPrimaryBrush}"
                                                    Margin="0,0,0,4"/>
                                     </ComboBox.Header>
                                     <ComboBoxItem Content="Tiền mặt"/>
@@ -303,8 +303,8 @@
                     </Border>
 
                     <!-- Card 2: Giỏ hàng & Thanh toán đơn -->
-                    <Border Background="{StaticResource GlassCardBrush}"
-                            BorderBrush="{StaticResource Glass3DBorderBrush}"
+                    <Border Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
                             BorderThickness="1.2,1.2,1.2,3.0"
                             CornerRadius="20"
                             Padding="18,16">
@@ -321,25 +321,25 @@
                             <!-- Card Header -->
                             <Grid Grid.Row="0">
                                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                    <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource PrimarySoftBrush}">
-                                        <FontIcon Glyph="&#xE8A1;" FontSize="16" Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                    <Border Width="34" Height="34" CornerRadius="10" Background="{ThemeResource PrimarySoftBrush}">
+                                        <FontIcon Glyph="&#xE8A1;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="Giỏ hàng đơn"
                                                    FontFamily="{StaticResource CatstumeDisplayFont}"
                                                    FontSize="16"
                                                    FontWeight="ExtraBold"
-                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                   Foreground="{ThemeResource TextPrimaryBrush}"/>
                                         <TextBlock Text="Các sản phẩm được chọn mua tại quầy"
                                                    FontFamily="{StaticResource CatstumeBodyFont}"
                                                    FontSize="11.5"
-                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                                   Foreground="{ThemeResource TextMutedBrush}"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>
 
                             <!-- Table Header -->
-                            <Border Grid.Row="1" Background="#F1F5F9" CornerRadius="8" Padding="12,7">
+                            <Border Grid.Row="1" Background="{ThemeResource GlassButtonBrush}" CornerRadius="8" Padding="12,7">
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="42"/>
@@ -356,32 +356,32 @@
                                                FontFamily="{StaticResource CatstumeBodyFont}"
                                                FontSize="11.5"
                                                FontWeight="Bold"
-                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                               Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     <TextBlock Grid.Column="2" Text="Size"
                                                FontFamily="{StaticResource CatstumeBodyFont}"
                                                FontSize="11.5"
                                                FontWeight="Bold"
-                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                               Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     <TextBlock Grid.Column="3" Text="Màu"
                                                FontFamily="{StaticResource CatstumeBodyFont}"
                                                FontSize="11.5"
                                                FontWeight="Bold"
-                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                               Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     <TextBlock Grid.Column="4" Text="Đơn giá"
                                                FontFamily="{StaticResource CatstumeBodyFont}"
                                                FontSize="11.5"
                                                FontWeight="Bold"
-                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                               Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     <TextBlock Grid.Column="5" Text="Số lượng"
                                                FontFamily="{StaticResource CatstumeBodyFont}"
                                                FontSize="11.5"
                                                FontWeight="Bold"
-                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                               Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     <TextBlock Grid.Column="6" Text="Thành tiền"
                                                FontFamily="{StaticResource CatstumeBodyFont}"
                                                FontSize="11.5"
                                                FontWeight="Bold"
-                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                               Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     <TextBlock Grid.Column="7" Text=""/>
                                 </Grid>
                             </Border>
@@ -390,8 +390,8 @@
                             <Border Grid.Row="2"
                                     MinHeight="150"
                                     MaxHeight="260"
-                                    Background="#30FFFFFF"
-                                    BorderBrush="{StaticResource Glass3DBorderBrush}"
+                                    Background="{ThemeResource GlassCardBrush}"
+                                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
                                     BorderThickness="1"
                                     CornerRadius="12">
                                 <ListView ItemsSource="{x:Bind Lines}" SelectionMode="None" Padding="4">
@@ -403,8 +403,8 @@
                                     </ListView.ItemContainerStyle>
                                     <ListView.ItemTemplate>
                                         <DataTemplate x:DataType="vm:OrderLineViewModel">
-                                            <Border Background="White"
-                                                    BorderBrush="#EAEFF8"
+                                            <Border Background="{ThemeResource GlassCardSoftBrush}"
+                                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
                                                     BorderThickness="1"
                                                     CornerRadius="10"
                                                     Padding="8,6">
@@ -426,38 +426,39 @@
 
                                                     <!-- Image Thumbnail -->
                                                     <Border Grid.Column="0" Width="38" Height="38" CornerRadius="6"
-                                                            Background="{StaticResource PrimarySoftBrush}"
-                                                            BorderBrush="#FFDEEC" BorderThickness="1">
+                                                            Background="{ThemeResource PrimarySoftBrush}"
+                                                            BorderBrush="{ThemeResource BorderBrush2}" BorderThickness="1">
                                                         <Image Source="{x:Bind ImageUrl}" Stretch="UniformToFill"/>
                                                     </Border>
 
                                                     <TextBlock Grid.Column="1" Text="{x:Bind ProductName}"
                                                                FontFamily="{StaticResource CatstumeDisplayFont}"
                                                                FontSize="12.5" FontWeight="Bold"
-                                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                                               Foreground="{ThemeResource TextPrimaryBrush}"
                                                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 
-                                                    <Border Grid.Column="2" Background="{StaticResource SecondarySoftBrush}"
+                                                    <Border Grid.Column="2" Background="{ThemeResource SecondarySoftBrush}"
                                                             CornerRadius="6" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                         <TextBlock Text="{x:Bind Size}"
                                                                    FontFamily="{StaticResource CatstumeBodyFont}"
-                                                                   FontSize="11" FontWeight="Bold" Foreground="{StaticResource SecondaryDarkBrush}"/>
+                                                                   FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
                                                     </Border>
 
-                                                    <Border Grid.Column="3" Background="#F1F5F9"
+                                                    <Border Grid.Column="3" Background="{ThemeResource GlassButtonBrush}"
                                                             CornerRadius="6" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                         <TextBlock Text="{x:Bind Color}"
                                                                    FontFamily="{StaticResource CatstumeBodyFont}"
-                                                                   FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                                   FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                                     </Border>
 
                                                     <TextBlock Grid.Column="4" Text="{x:Bind UnitPriceText}"
                                                                FontFamily="{StaticResource CatstumeBodyFont}"
-                                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                                               FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"
                                                                VerticalAlignment="Center"/>
 
                                                     <NumberBox Grid.Column="5" Value="{x:Bind Quantity, Mode=TwoWay}"
                                                                Minimum="1" SpinButtonPlacementMode="Inline"
+                                                               Foreground="{ThemeResource TextPrimaryBrush}"
                                                                SmallChange="1" LargeChange="5"
                                                                ValidationMode="InvalidInputOverwritten"
                                                                FontFamily="{StaticResource CatstumeBodyFont}"
@@ -465,7 +466,7 @@
 
                                                     <TextBlock Grid.Column="6" Text="{x:Bind LineTotalText, Mode=OneWay}"
                                                                FontFamily="{StaticResource CatstumeDisplayFont}"
-                                                               FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}"
+                                                               FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"
                                                                VerticalAlignment="Center"/>
 
                                                     <Button Grid.Column="7"
@@ -493,7 +494,7 @@
                             </Border>
 
                             <!-- Divider -->
-                            <Border Grid.Row="3" Height="1" Background="#E2E8F0" Margin="0,2"/>
+                            <Border Grid.Row="3" Height="1" Background="{ThemeResource SoftDividerBrush}" Margin="0,2"/>
 
                             <!-- Row 4: Ghi chú đơn hàng (Hàng riêng biệt, rộng rãi, không bị che/cắt chữ) -->
                             <TextBox Grid.Row="4"
@@ -507,7 +508,7 @@
                                                FontFamily="{StaticResource CatstumeBodyFont}"
                                                FontSize="12.5"
                                                FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               Foreground="{ThemeResource TextPrimaryBrush}"
                                                Margin="0,0,0,4"/>
                                 </TextBox.Header>
                             </TextBox>
@@ -516,7 +517,7 @@
                             <Grid Grid.Row="5" VerticalAlignment="Center">
                                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                     <!-- Total summary pill -->
-                                    <Border Background="{StaticResource PrimarySoftBrush}"
+                                    <Border Background="{ThemeResource PrimarySoftBrush}"
                                             BorderBrush="#FFD0E2"
                                             BorderThickness="1.2"
                                             CornerRadius="16"
@@ -526,13 +527,13 @@
                                                        FontFamily="{StaticResource CatstumeDisplayFont}"
                                                        FontSize="10"
                                                        FontWeight="ExtraBold"
-                                                       Foreground="{StaticResource TextMutedBrush}"/>
+                                                       Foreground="{ThemeResource TextMutedBrush}"/>
                                             <TextBlock x:Name="TotalText"
                                                        Text="TỔNG: 0 đ"
                                                        FontFamily="{StaticResource CatstumeDisplayFont}"
                                                        FontSize="18"
                                                        FontWeight="ExtraBold"
-                                                       Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                                       Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                         </StackPanel>
                                     </Border>
 

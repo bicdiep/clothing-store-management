@@ -168,7 +168,6 @@
                             <!-- Từ ngày -->
                             <CalendarDatePicker x:Name="FromDatePicker" Grid.Column="1"
                                                 PlaceholderText="Từ ngày"
-                                                DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
                                                 Width="140" Height="36"
                                                 DateChanged="DateFilter_Changed" />
 
@@ -177,7 +176,6 @@
                             <!-- Đến ngày -->
                             <CalendarDatePicker x:Name="ToDatePicker" Grid.Column="3"
                                                 PlaceholderText="Đến ngày"
-                                                DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
                                                 Width="140" Height="36"
                                                 DateChanged="DateFilter_Changed" />
 
@@ -191,7 +189,9 @@
                             <!-- Nút Xóa lọc ngày -->
                             <Button x:Name="ClearDateFilterBtn" Grid.Column="5"
                                     Visibility="Collapsed"
-                                    Style="{StaticResource DangerOutlineButtonStyle}"
+                                    Style="{StaticResource OutlineButtonStyle}"
+                                    Foreground="#C92A2A"
+                                    BorderBrush="#FFD0D0"
                                     Padding="10,4" CornerRadius="8" FontSize="11.5"
                                     Click="ClearDateFilter_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="4">

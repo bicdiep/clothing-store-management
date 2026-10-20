@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Npgsql;
+using NpgsqlTypes;
 using catstume.Core;
 using catstume.Orders.Models;
 
@@ -26,8 +27,8 @@ namespace catstume.Orders
                 LEFT JOIN customers c ON c.customer_id = o.customer_id
                 LEFT JOIN order_items oi ON oi.order_id = o.order_id
                 WHERE (@status = '' OR o.status = @status)
-                  AND (@fromDate IS NULL OR o.order_date >= @fromDate)
-                  AND (@exclusiveToDate IS NULL OR o.order_date < @exclusiveToDate)
+                  AND (CAST(@fromDate AS TIMESTAMP) IS NULL OR o.order_date >= CAST(@fromDate AS TIMESTAMP))
+                  AND (CAST(@exclusiveToDate AS TIMESTAMP) IS NULL OR o.order_date < CAST(@exclusiveToDate AS TIMESTAMP))
                   AND (@keyword = '' OR CAST(o.order_id AS TEXT) ILIKE @pattern
                        OR CAST(o.order_id AS TEXT) ILIKE @orderIdPattern
                        OR COALESCE(c.full_name, '') ILIKE @pattern
@@ -39,8 +40,8 @@ namespace catstume.Orders
             command.Parameters.AddWithValue("keyword", cleanKeyword);
             command.Parameters.AddWithValue("pattern", "%" + cleanKeyword + "%");
             command.Parameters.AddWithValue("orderIdPattern", "%" + orderIdSearch + "%");
-            command.Parameters.AddWithValue("fromDate", (object?)fromDate?.Date ?? DBNull.Value);
-            command.Parameters.AddWithValue("exclusiveToDate", (object?)toDate?.Date.AddDays(1) ?? DBNull.Value);
+            command.Parameters.Add("fromDate", NpgsqlDbType.Timestamp).Value = (object?)fromDate?.Date ?? DBNull.Value;
+            command.Parameters.Add("exclusiveToDate", NpgsqlDbType.Timestamp).Value = (object?)toDate?.Date.AddDays(1) ?? DBNull.Value;
 
             using var reader = command.ExecuteReader();
             while (reader.Read())

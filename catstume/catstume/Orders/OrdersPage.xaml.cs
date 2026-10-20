@@ -111,12 +111,14 @@ namespace catstume.Orders
         #region Bộ lọc khoảng ngày (Task T7)
         private async void DateFilter_Changed(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args)
         {
+            if (FromDatePicker == null || ToDatePicker == null || ClearDateFilterBtn == null) return;
             UpdateClearDateButtonVisibility();
             await LoadOrdersAsync();
         }
 
         private void DatePreset_Click(object sender, RoutedEventArgs e)
         {
+            if (FromDatePicker == null || ToDatePicker == null) return;
             if ((sender as Button)?.Tag is not string tag) return;
             var now = DateTime.Now;
             switch (tag)
@@ -138,6 +140,7 @@ namespace catstume.Orders
 
         private void ClearDateFilter_Click(object sender, RoutedEventArgs e)
         {
+            if (FromDatePicker == null || ToDatePicker == null) return;
             FromDatePicker.Date = null;
             ToDatePicker.Date = null;
             UpdateClearDateButtonVisibility();
@@ -145,6 +148,7 @@ namespace catstume.Orders
 
         private void UpdateClearDateButtonVisibility()
         {
+            if (FromDatePicker == null || ToDatePicker == null || ClearDateFilterBtn == null) return;
             bool hasDateFilter = FromDatePicker.Date.HasValue || ToDatePicker.Date.HasValue;
             ClearDateFilterBtn.Visibility = hasDateFilter ? Visibility.Visible : Visibility.Collapsed;
         }

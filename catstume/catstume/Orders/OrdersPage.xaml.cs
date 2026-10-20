@@ -397,9 +397,18 @@ namespace catstume.Orders
                 {
                     Content = "Hủy đơn",
                     Tag = order,
-                    Style = (Style)Application.Current.Resources["DangerOutlineButtonStyle"],
                     Padding = new Thickness(10, 4, 10, 4)
                 };
+                if (Application.Current.Resources.TryGetValue("DangerOutlineButtonStyle", out object? dangerStyle) && dangerStyle is Style ds)
+                {
+                    cancelButton.Style = ds;
+                }
+                else if (Application.Current.Resources.TryGetValue("OutlineButtonStyle", out object? outlineStyle) && outlineStyle is Style os)
+                {
+                    cancelButton.Style = os;
+                    cancelButton.Foreground = ProductCardFactory.BrushFromHex("#C92A2A");
+                    cancelButton.BorderBrush = ProductCardFactory.BrushFromHex("#FFA8A8");
+                }
                 cancelButton.Click += CancelOrder_Click;
                 actionsRow.Children.Add(cancelButton);
             }

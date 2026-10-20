@@ -189,9 +189,7 @@
                             <!-- Nút Xóa lọc ngày -->
                             <Button x:Name="ClearDateFilterBtn" Grid.Column="5"
                                     Visibility="Collapsed"
-                                    Style="{StaticResource OutlineButtonStyle}"
-                                    Foreground="#C92A2A"
-                                    BorderBrush="#FFD0D0"
+                                    Style="{StaticResource DangerOutlineButtonStyle}"
                                     Padding="10,4" CornerRadius="8" FontSize="11.5"
                                     Click="ClearDateFilter_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="4">

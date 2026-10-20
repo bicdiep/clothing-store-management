@@ -27,7 +27,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="Quản lý Đơn hàng" FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
                             </StackPanel>
-                            <TextBlock Text="Phân loại theo từng trạng thái, tra cứu đơn, xử lý tiến trình và hủy đơn hoàn tồn kho" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                            <TextBlock Text="Phân loại theo trạng thái, lọc theo khoảng ngày, tra cứu khách hàng và xem chi tiết đơn" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -122,26 +122,86 @@
                 </ScrollViewer>
             </Border>
 
-            <!-- 3. Search Box -->
+            <!-- 3. Search & Date Filter Bar (Task T7) -->
             <Border Background="{ThemeResource GlassCardBrush}"
                     BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1,1,1,2" CornerRadius="16" Padding="14">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox x:Name="SearchBox" PlaceholderText="Tìm theo mã đơn (#...), tên hoặc số điện thoại khách hàng"
-                             VerticalContentAlignment="Center"
-                             TextChanged="SearchBox_TextChanged"
-                             KeyDown="SearchBox_KeyDown" Height="42" />
-                    <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Height="42" Padding="18,0" Click="Search_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE721;" FontSize="14" />
-                            <TextBlock Text="Tìm kiếm" FontWeight="Bold" Foreground="White" />
-                        </StackPanel>
-                    </Button>
-                </Grid>
+                <StackPanel Spacing="12">
+                    <!-- Hàng 1: Tìm kiếm tức thì -->
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="SearchBox" PlaceholderText="Tìm theo mã đơn (#...), tên hoặc số điện thoại khách hàng"
+                                 VerticalContentAlignment="Center"
+                                 TextChanged="SearchBox_TextChanged"
+                                 KeyDown="SearchBox_KeyDown" Height="42" />
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Height="42" Padding="18,0" Click="Search_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE721;" FontSize="14" />
+                                <TextBlock Text="Tìm kiếm" FontWeight="Bold" Foreground="White" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Hàng 2: Bộ lọc theo khoảng ngày (Từ ngày -> Đến ngày & Preset nhanh) -->
+                    <Border Background="{ThemeResource GlassCardSoftBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="12,8">
+                        <Grid ColumnSpacing="10" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Nhãn Khoảng thời gian -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE787;" FontSize="14" Foreground="{ThemeResource PrimaryDarkBrush}" />
+                                <TextBlock Text="Khoảng ngày:" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <!-- Từ ngày -->
+                            <CalendarDatePicker x:Name="FromDatePicker" Grid.Column="1"
+                                                PlaceholderText="Từ ngày"
+                                                DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                                                Width="140" Height="36"
+                                                DateChanged="DateFilter_Changed" />
+
+                            <TextBlock Grid.Column="2" Text="—" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}" />
+
+                            <!-- Đến ngày -->
+                            <CalendarDatePicker x:Name="ToDatePicker" Grid.Column="3"
+                                                PlaceholderText="Đến ngày"
+                                                DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                                                Width="140" Height="36"
+                                                DateChanged="DateFilter_Changed" />
+
+                            <!-- Nút chọn nhanh (Presets) -->
+                            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <Button x:Name="PresetTodayBtn" Tag="today" Content="Hôm nay" Padding="8,4" CornerRadius="8" FontSize="11.5" Style="{StaticResource OutlineButtonStyle}" Click="DatePreset_Click" />
+                                <Button x:Name="Preset7DaysBtn" Tag="7days" Content="7 ngày qua" Padding="8,4" CornerRadius="8" FontSize="11.5" Style="{StaticResource OutlineButtonStyle}" Click="DatePreset_Click" />
+                                <Button x:Name="PresetThisMonthBtn" Tag="thismonth" Content="Tháng này" Padding="8,4" CornerRadius="8" FontSize="11.5" Style="{StaticResource OutlineButtonStyle}" Click="DatePreset_Click" />
+                            </StackPanel>
+
+                            <!-- Nút Xóa lọc ngày -->
+                            <Button x:Name="ClearDateFilterBtn" Grid.Column="5"
+                                    Visibility="Collapsed"
+                                    Style="{StaticResource DangerOutlineButtonStyle}"
+                                    Padding="10,4" CornerRadius="8" FontSize="11.5"
+                                    Click="ClearDateFilter_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <FontIcon Glyph="&#xE894;" FontSize="11" />
+                                    <TextBlock Text="Xóa lọc ngày" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </StackPanel>
             </Border>
 
             <!-- 4. Result Status & List -->

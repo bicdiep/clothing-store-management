@@ -16,7 +16,7 @@ namespace catstume.Orders.Mock
             return 0;
         }
 
-        public List<OrderSummary> SearchOrders(string keyword, string status) => new List<OrderSummary>();
+        public List<OrderSummary> SearchOrders(string keyword, string status, System.DateTime? fromDate = null, System.DateTime? toDate = null) => new List<OrderSummary>();
 
         public List<OrderDetailLine> GetOrderDetails(int orderId) => new List<OrderDetailLine>();
 

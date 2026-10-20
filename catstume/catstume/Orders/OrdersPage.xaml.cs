@@ -38,6 +38,7 @@ namespace catstume.Orders
         private async void Page_Loaded(object sender, RoutedEventArgs e)
         {
             UpdateTabSelection(_currentStatus);
+            UpdateClearDateButtonVisibility();
             await LoadOrdersAsync();
         }
 
@@ -107,6 +108,48 @@ namespace catstume.Orders
             }
         }
 
+        #region Bộ lọc khoảng ngày (Task T7)
+        private async void DateFilter_Changed(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args)
+        {
+            UpdateClearDateButtonVisibility();
+            await LoadOrdersAsync();
+        }
+
+        private void DatePreset_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.Tag is not string tag) return;
+            var now = DateTime.Now;
+            switch (tag)
+            {
+                case "today":
+                    FromDatePicker.Date = new DateTimeOffset(now.Date);
+                    ToDatePicker.Date = new DateTimeOffset(now.Date);
+                    break;
+                case "7days":
+                    FromDatePicker.Date = new DateTimeOffset(now.Date.AddDays(-7));
+                    ToDatePicker.Date = new DateTimeOffset(now.Date);
+                    break;
+                case "thismonth":
+                    FromDatePicker.Date = new DateTimeOffset(new DateTime(now.Year, now.Month, 1));
+                    ToDatePicker.Date = new DateTimeOffset(now.Date);
+                    break;
+            }
+        }
+
+        private void ClearDateFilter_Click(object sender, RoutedEventArgs e)
+        {
+            FromDatePicker.Date = null;
+            ToDatePicker.Date = null;
+            UpdateClearDateButtonVisibility();
+        }
+
+        private void UpdateClearDateButtonVisibility()
+        {
+            bool hasDateFilter = FromDatePicker.Date.HasValue || ToDatePicker.Date.HasValue;
+            ClearDateFilterBtn.Visibility = hasDateFilter ? Visibility.Visible : Visibility.Collapsed;
+        }
+        #endregion
+
         private async Task LoadOrdersAsync()
         {
             int currentSequence = ++_searchSequence;
@@ -118,8 +161,18 @@ namespace catstume.Orders
                 string keyword = SearchBox.Text?.Trim() ?? string.Empty;
                 string activeStatus = _currentStatus;
 
-                // Lấy toàn bộ đơn để cập nhật số đếm trên các tab theo từ khóa tìm kiếm
-                List<OrderSummary> allOrders = await Task.Run(() => _orders.SearchOrders(keyword, string.Empty));
+                // Lấy giá trị khoảng ngày lọc (Task T7)
+                DateTime? fromDate = FromDatePicker?.Date?.DateTime.Date;
+                DateTime? toDate = ToDatePicker?.Date?.DateTime.Date;
+
+                if (fromDate.HasValue && toDate.HasValue && fromDate.Value > toDate.Value)
+                {
+                    // Tự động đảo ngược nếu người dùng chọn ngày bắt đầu lớn hơn ngày kết thúc
+                    (fromDate, toDate) = (toDate, fromDate);
+                }
+
+                // Lấy toàn bộ đơn để cập nhật số đếm trên các tab theo từ khóa và ngày lọc
+                List<OrderSummary> allOrders = await Task.Run(() => _orders.SearchOrders(keyword, string.Empty, fromDate, toDate));
 
                 // Nếu có thao tác tìm kiếm mới hơn được kích hoạt khi đang truy vấn, bỏ qua kết quả cũ
                 if (currentSequence != _searchSequence)
@@ -142,28 +195,45 @@ namespace catstume.Orders
 
                 OrdersPanel.Children.Clear();
 
+                // Tạo chuỗi mô tả điều kiện lọc hiển thị cho người dùng
+                string dateDesc = "";
+                if (fromDate.HasValue && toDate.HasValue)
+                {
+                    dateDesc = fromDate.Value == toDate.Value
+                        ? $" trong ngày {fromDate.Value:dd/MM/yyyy}"
+                        : $" từ {fromDate.Value:dd/MM/yyyy} đến {toDate.Value:dd/MM/yyyy}";
+                }
+                else if (fromDate.HasValue)
+                {
+                    dateDesc = $" từ ngày {fromDate.Value:dd/MM/yyyy}";
+                }
+                else if (toDate.HasValue)
+                {
+                    dateDesc = $" đến ngày {toDate.Value:dd/MM/yyyy}";
+                }
+
                 if (string.IsNullOrEmpty(keyword))
                 {
                     ResultText.Text = string.IsNullOrEmpty(activeStatus)
-                        ? $"Đang hiển thị {displayOrders.Count} đơn hàng (Tất cả trạng thái)."
-                        : $"Danh sách đơn '{OrderStatusHelper.ToVietnamese(activeStatus)}': {displayOrders.Count} đơn hàng.";
+                        ? $"Đang hiển thị {displayOrders.Count} đơn hàng (Tất cả trạng thái){dateDesc}."
+                        : $"Danh sách đơn '{OrderStatusHelper.ToVietnamese(activeStatus)}'{dateDesc}: {displayOrders.Count} đơn hàng.";
                 }
                 else
                 {
                     ResultText.Text = string.IsNullOrEmpty(activeStatus)
-                        ? $"Tìm thấy {displayOrders.Count} đơn hàng phù hợp với \"{keyword}\"."
-                        : $"Tìm thấy {displayOrders.Count} đơn hàng trong '{OrderStatusHelper.ToVietnamese(activeStatus)}' phù hợp với \"{keyword}\".";
+                        ? $"Tìm thấy {displayOrders.Count} đơn hàng khớp với \"{keyword}\"{dateDesc}."
+                        : $"Tìm thấy {displayOrders.Count} đơn trong '{OrderStatusHelper.ToVietnamese(activeStatus)}' khớp với \"{keyword}\"{dateDesc}.";
                 }
 
                 if (displayOrders.Count == 0)
                 {
                     string emptyMsg = !string.IsNullOrEmpty(keyword)
                         ? (string.IsNullOrEmpty(activeStatus)
-                            ? $"Không tìm thấy đơn hàng nào khớp với từ khóa \"{keyword}\"."
-                            : $"Không có đơn hàng nào trong trạng thái '{OrderStatusHelper.ToVietnamese(activeStatus)}' khớp với \"{keyword}\".")
+                            ? $"Không tìm thấy đơn hàng nào khớp với từ khóa \"{keyword}\"{dateDesc}."
+                            : $"Không có đơn hàng nào trong trạng thái '{OrderStatusHelper.ToVietnamese(activeStatus)}' khớp với \"{keyword}\"{dateDesc}.")
                         : (string.IsNullOrEmpty(activeStatus)
-                            ? "Chưa có đơn hàng phù hợp."
-                            : $"Không có đơn hàng nào trong trạng thái '{OrderStatusHelper.ToVietnamese(activeStatus)}'.");
+                            ? $"Chưa có đơn hàng nào phù hợp{dateDesc}."
+                            : $"Không có đơn hàng nào trong trạng thái '{OrderStatusHelper.ToVietnamese(activeStatus)}'{dateDesc}.");
 
                     OrdersPanel.Children.Add(new TextBlock
                     {
@@ -238,27 +308,57 @@ namespace catstume.Orders
                 }
             });
             details.Children.Add(heading);
-            details.Children.Add(new TextBlock
+
+            // Nút bấm nhanh lọc theo khách hàng khi nhấp vào tên khách
+            var customerBtn = new HyperlinkButton
             {
-                Text = order.CustomerDisplay,
-                FontSize = 12,
-                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextPrimaryBrush"]
-            });
+                Padding = new Thickness(0),
+                Margin = new Thickness(0),
+                Content = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 5,
+                    Children =
+                    {
+                        new FontIcon { Glyph = "\uE77B", FontSize = 12, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["PrimaryDarkBrush"] },
+                        new TextBlock { Text = order.CustomerDisplay, FontSize = 12.5, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextPrimaryBrush"] }
+                    }
+                }
+            };
+            customerBtn.Click += (s, e) =>
+            {
+                SearchBox.Text = !string.IsNullOrWhiteSpace(order.CustomerPhone) ? order.CustomerPhone : order.CustomerName ?? "";
+            };
+            details.Children.Add(customerBtn);
+
             details.Children.Add(new TextBlock
             {
                 Text = order.OrderDate.ToString("dd/MM/yyyy HH:mm", CultureInfo.GetCultureInfo("vi-VN")) +
                        " · " + PaymentLabel(order.PaymentMethod) + " · " + order.ItemCount + " sản phẩm",
-                FontSize = 11,
+                FontSize = 12,
                 Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"]
             });
+
+            if (!string.IsNullOrWhiteSpace(order.Note))
+            {
+                details.Children.Add(new TextBlock
+                {
+                    Text = "Ghi chú: " + order.Note,
+                    FontSize = 11.5,
+                    Foreground = order.Status == OrderStatusHelper.Cancelled
+                        ? ProductCardFactory.BrushFromHex("#C92A2A")
+                        : (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"]
+                });
+            }
+
             Grid.SetColumn(details, 0);
             layout.Children.Add(details);
 
-            var right = new StackPanel { Spacing = 7, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-            right.Children.Add(new TextBlock
+            var actions = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+            actions.Children.Add(new TextBlock
             {
                 Text = Money.Format(order.TotalAmount),
-                FontSize = 15,
+                FontSize = 16,
                 FontWeight = Microsoft.UI.Text.FontWeights.Bold,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextPrimaryBrush"]
@@ -270,48 +370,51 @@ namespace catstume.Orders
             viewButton.Click += Details_Click;
             actionsRow.Children.Add(viewButton);
 
+            // Nút chuyển trạng thái kế tiếp theo tiến trình chuẩn (T6)
             string? nextStatus = OrderStatusHelper.GetNextForwardStatus(order.Status);
-            if (!string.IsNullOrEmpty(nextStatus))
+            string? nextLabel = OrderStatusHelper.GetNextActionLabel(order.Status);
+            if (nextStatus != null && nextLabel != null)
             {
                 var nextButton = new Button
                 {
-                    Content = OrderStatusHelper.GetNextActionLabel(order.Status),
-                    Tag = (order.OrderId, nextStatus, order.Status),
-                    Padding = new Thickness(10, 4, 10, 4),
-                    Style = (Style)Application.Current.Resources["PrimaryButtonStyle"]
+                    Content = nextLabel,
+                    Tag = (order.OrderId, nextStatus),
+                    Style = (Style)Application.Current.Resources["PrimaryButtonStyle"],
+                    Padding = new Thickness(12, 4, 12, 4)
                 };
                 nextButton.Click += NextStatus_Click;
                 actionsRow.Children.Add(nextButton);
             }
 
+            // Nút Hủy đơn cho các đơn chưa hoàn thành hoặc chưa hủy (T6)
             if (OrderStatusHelper.CanCancel(order.Status))
             {
                 var cancelButton = new Button
                 {
                     Content = "Hủy đơn",
                     Tag = order,
-                    Padding = new Thickness(10, 4, 10, 4),
-                    Foreground = ProductCardFactory.BrushFromHex("#C92A2A")
+                    Style = (Style)Application.Current.Resources["DangerOutlineButtonStyle"],
+                    Padding = new Thickness(10, 4, 10, 4)
                 };
                 cancelButton.Click += CancelOrder_Click;
                 actionsRow.Children.Add(cancelButton);
             }
 
-            right.Children.Add(actionsRow);
-            Grid.SetColumn(right, 1);
-            layout.Children.Add(right);
+            actions.Children.Add(actionsRow);
+            Grid.SetColumn(actions, 1);
+            layout.Children.Add(actions);
+
             card.Child = layout;
             return card;
         }
 
         private async void NextStatus_Click(object sender, RoutedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.Tag is not ValueTuple<int, string, string> tagInfo) return;
-            var (orderId, nextStatus, currentStatus) = tagInfo;
+            if ((sender as Button)?.Tag is not (int orderId, string nextStatus)) return;
 
             bool confirmed = await DialogHelper.ShowConfirmAsync(
-                $"Bạn có chắc chắn muốn chuyển đơn hàng #{orderId} từ '{OrderStatusHelper.ToVietnamese(currentStatus)}' sang '{OrderStatusHelper.ToVietnamese(nextStatus)}'?",
-                "Xác nhận chuyển trạng thái đơn hàng",
+                $"Bạn có chắc chắn muốn chuyển đơn hàng #{orderId} sang trạng thái '{OrderStatusHelper.ToVietnamese(nextStatus)}'?",
+                "Chuyển trạng thái đơn hàng",
                 confirmText: "Xác nhận",
                 cancelText: "Bỏ qua",
                 xamlRoot: XamlRoot);
@@ -367,63 +470,240 @@ namespace catstume.Orders
             }
         }
 
+        #region Xem Chi tiết Đơn hàng nâng cao (Task T7)
         private async void Details_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not OrderSummary order) return;
             try
             {
                 var lines = await Task.Run(() => _orders.GetOrderDetails(order.OrderId));
-                var content = new StackPanel { Spacing = 10 };
-                content.Children.Add(new TextBlock { Text = order.CustomerDisplay, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-                content.Children.Add(new TextBlock
-                {
-                    Text = order.OrderDate.ToString("dd/MM/yyyy HH:mm", CultureInfo.GetCultureInfo("vi-VN")) +
-                           " · " + StatusLabel(order.Status) + " · " + PaymentLabel(order.PaymentMethod),
-                    TextWrapping = TextWrapping.Wrap
-                });
-
-                foreach (OrderDetailLine line in lines)
-                {
-                    content.Children.Add(new TextBlock
-                    {
-                        Text = $"{line.ProductName} ({line.Size}, {line.Color})\n{line.Sku} · {line.Quantity} × {Money.Format(line.UnitPrice)} = {Money.Format(line.LineTotal)}",
-                        TextWrapping = TextWrapping.Wrap,
-                        Margin = new Thickness(0, 4, 0, 0)
-                    });
-                }
-                if (!string.IsNullOrWhiteSpace(order.CustomerPhone) || !string.IsNullOrWhiteSpace(order.CustomerName))
-                    content.Children.Add(new TextBlock { Text = "Khách hàng: " + order.CustomerDisplay, TextWrapping = TextWrapping.Wrap });
-                if (!string.IsNullOrWhiteSpace(order.Note))
-                    content.Children.Add(new TextBlock { Text = "Ghi chú: " + order.Note, TextWrapping = TextWrapping.Wrap, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"] });
-                content.Children.Add(new TextBlock
-                {
-                    Text = "Tổng cộng: " + Money.Format(order.TotalAmount),
-                    FontSize = 16,
-                    FontWeight = Microsoft.UI.Text.FontWeights.Bold,
-                    Margin = new Thickness(0, 8, 0, 0)
-                });
-
                 var dialog = new ContentDialog
                 {
-                    Title = "Chi tiết đơn hàng #" + order.OrderId,
-                    Content = new ScrollViewer { Content = content, MaxHeight = 480 },
+                    Title = $"Chi tiết Đơn hàng #{order.OrderId}",
+                    Content = new ScrollViewer
+                    {
+                        Content = BuildOrderDetailView(order, lines),
+                        MaxHeight = 520,
+                        VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+                    },
                     CloseButtonText = "Đóng",
+                    DefaultButton = ContentDialogButton.Close,
                     XamlRoot = XamlRoot
                 };
                 await dialog.ShowAsync();
             }
             catch (Exception ex)
             {
-                var dialog = new ContentDialog
-                {
-                    Title = "Không tải được chi tiết",
-                    Content = GetUserError(ex),
-                    CloseButtonText = "Đóng",
-                    XamlRoot = XamlRoot
-                };
-                await dialog.ShowAsync();
+                await DialogHelper.ShowErrorAsync(GetUserError(ex), "Không tải được chi tiết đơn", XamlRoot);
             }
         }
+
+        private UIElement BuildOrderDetailView(OrderSummary order, List<OrderDetailLine> lines)
+        {
+            var root = new StackPanel { Spacing = 12, Width = 520 };
+
+            // 1. Header Card: Thông tin cơ bản & Trạng thái
+            var headerCard = new Border
+            {
+                Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["GlassCardSoftBrush"],
+                BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["Glass3DBorderBrush"],
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(14, 10, 14, 10)
+            };
+            var headerGrid = new Grid();
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var metaStack = new StackPanel { Spacing = 3 };
+            metaStack.Children.Add(new TextBlock
+            {
+                Text = $"Mã đơn: #{order.OrderId}",
+                FontSize = 16,
+                FontWeight = Microsoft.UI.Text.FontWeights.Bold,
+                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextPrimaryBrush"]
+            });
+            metaStack.Children.Add(new TextBlock
+            {
+                Text = $"Thời gian: {order.OrderDate:dd/MM/yyyy HH:mm} · Phương thức: {PaymentLabel(order.PaymentMethod)}",
+                FontSize = 12,
+                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"]
+            });
+            Grid.SetColumn(metaStack, 0);
+            headerGrid.Children.Add(metaStack);
+
+            var statusBadge = new Border
+            {
+                Background = StatusBrush(order.Status),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(12, 4, 12, 4),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            statusBadge.Child = new TextBlock
+            {
+                Text = OrderStatusHelper.ToVietnamese(order.Status),
+                FontSize = 11.5,
+                FontWeight = Microsoft.UI.Text.FontWeights.Bold,
+                Foreground = StatusTextBrush(order.Status)
+            };
+            Grid.SetColumn(statusBadge, 1);
+            headerGrid.Children.Add(statusBadge);
+            headerCard.Child = headerGrid;
+            root.Children.Add(headerCard);
+
+            // 2. Customer Info Card
+            var customerCard = new Border
+            {
+                Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["GlassCardSoftBrush"],
+                BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["Glass3DBorderBrush"],
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(14, 10, 14, 10)
+            };
+            var customerStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
+            customerStack.Children.Add(new FontIcon { Glyph = "\uE77B", FontSize = 16, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["PrimaryDarkBrush"] });
+            var customerInfo = new StackPanel { Spacing = 2 };
+            customerInfo.Children.Add(new TextBlock
+            {
+                Text = string.IsNullOrWhiteSpace(order.CustomerName) ? "Khách vãng lai" : order.CustomerName,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                FontSize = 13.5
+            });
+            if (!string.IsNullOrWhiteSpace(order.CustomerPhone))
+            {
+                customerInfo.Children.Add(new TextBlock
+                {
+                    Text = "Số điện thoại: " + order.CustomerPhone,
+                    FontSize = 12,
+                    Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"]
+                });
+            }
+            customerStack.Children.Add(customerInfo);
+            customerCard.Child = customerStack;
+            root.Children.Add(customerCard);
+
+            // 3. Products Table
+            var itemsCard = new Border
+            {
+                Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["GlassCardBrush"],
+                BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["Glass3DBorderBrush"],
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(14, 12, 14, 12)
+            };
+            var itemsStack = new StackPanel { Spacing = 8 };
+
+            var tableHeader = new Grid();
+            tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(50) });
+            tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100) });
+            tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
+
+            var th1 = new TextBlock { Text = "SẢN PHẨM", FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"] };
+            var th2 = new TextBlock { Text = "SL", FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"] };
+            var th3 = new TextBlock { Text = "ĐƠN GIÁ", FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Right, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"] };
+            var th4 = new TextBlock { Text = "THÀNH TIỀN", FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Right, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"] };
+            Grid.SetColumn(th1, 0); tableHeader.Children.Add(th1);
+            Grid.SetColumn(th2, 1); tableHeader.Children.Add(th2);
+            Grid.SetColumn(th3, 2); tableHeader.Children.Add(th3);
+            Grid.SetColumn(th4, 3); tableHeader.Children.Add(th4);
+            itemsStack.Children.Add(tableHeader);
+
+            itemsStack.Children.Add(new Border { Height = 1, Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["Glass3DBorderBrush"] });
+
+            foreach (var line in lines)
+            {
+                var row = new Grid { Margin = new Thickness(0, 3, 0, 3) };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(50) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
+
+                var prodCol = new StackPanel { Spacing = 2 };
+                prodCol.Children.Add(new TextBlock { Text = line.ProductName, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = 13 });
+                prodCol.Children.Add(new TextBlock { Text = $"{line.Sku} · Size {line.Size}, Màu {line.Color}", FontSize = 11.5, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"] });
+                Grid.SetColumn(prodCol, 0); row.Children.Add(prodCol);
+
+                var qtyText = new TextBlock { Text = line.Quantity.ToString(), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontSize = 13 };
+                Grid.SetColumn(qtyText, 1); row.Children.Add(qtyText);
+
+                var priceText = new TextBlock { Text = Money.Format(line.UnitPrice), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, FontSize = 12.5, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"] };
+                Grid.SetColumn(priceText, 2); row.Children.Add(priceText);
+
+                var totalText = new TextBlock { Text = Money.Format(line.LineTotal), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = 13 };
+                Grid.SetColumn(totalText, 3); row.Children.Add(totalText);
+
+                itemsStack.Children.Add(row);
+            }
+
+            itemsCard.Child = itemsStack;
+            root.Children.Add(itemsCard);
+
+            // 4. Note / Lý do hủy
+            if (!string.IsNullOrWhiteSpace(order.Note))
+            {
+                var isCancelled = order.Status == OrderStatusHelper.Cancelled;
+                var noteCard = new Border
+                {
+                    Background = isCancelled ? ProductCardFactory.BrushFromHex("#FFF1F2") : (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["GlassCardSoftBrush"],
+                    BorderBrush = isCancelled ? ProductCardFactory.BrushFromHex("#FECDD3") : (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["Glass3DBorderBrush"],
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(10),
+                    Padding = new Thickness(12, 8, 12, 8)
+                };
+                var noteStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
+                noteStack.Children.Add(new FontIcon
+                {
+                    Glyph = "\uE70B",
+                    FontSize = 14,
+                    Foreground = isCancelled ? ProductCardFactory.BrushFromHex("#E11D48") : (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"]
+                });
+                noteStack.Children.Add(new TextBlock
+                {
+                    Text = "Ghi chú: " + order.Note,
+                    FontSize = 12.5,
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = isCancelled ? ProductCardFactory.BrushFromHex("#9F1239") : (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextPrimaryBrush"]
+                });
+                noteCard.Child = noteStack;
+                root.Children.Add(noteCard);
+            }
+
+            // 5. Total Footer Card
+            var footerCard = new Border
+            {
+                Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["GlassCardSoftBrush"],
+                BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["Glass3DBorderBrush"],
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(16, 12, 16, 12)
+            };
+            var footerGrid = new Grid();
+            footerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            footerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var summaryLeft = new StackPanel { Spacing = 2 };
+            summaryLeft.Children.Add(new TextBlock { Text = $"Tổng số lượng: {order.ItemCount} món hàng", FontSize = 12.5, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"] });
+            summaryLeft.Children.Add(new TextBlock { Text = "TỔNG THANH TOÁN", FontSize = 13, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextPrimaryBrush"] });
+            Grid.SetColumn(summaryLeft, 0);
+            footerGrid.Children.Add(summaryLeft);
+
+            var totalAmountText = new TextBlock
+            {
+                Text = Money.Format(order.TotalAmount),
+                FontSize = 20,
+                FontWeight = Microsoft.UI.Text.FontWeights.ExtraBold,
+                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["PrimaryDarkBrush"],
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            Grid.SetColumn(totalAmountText, 1);
+            footerGrid.Children.Add(totalAmountText);
+            footerCard.Child = footerGrid;
+            root.Children.Add(footerCard);
+
+            return root;
+        }
+        #endregion
 
         private void CreateOrder_Click(object sender, RoutedEventArgs e) => MainWindow.Current?.NavigateToTag("CreateOrder");
 

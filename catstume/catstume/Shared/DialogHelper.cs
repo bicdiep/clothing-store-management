@@ -89,6 +89,41 @@ namespace catstume.Shared
             }
         }
 
+        /// <summary>
+        /// Hiển thị hộp thoại với nội dung giao diện tùy biến (ví dụ: chi tiết đơn hàng).
+        /// </summary>
+        public static async Task ShowContentAsync(object content, string title, string closeText = "Đóng", XamlRoot? xamlRoot = null)
+        {
+            XamlRoot? root = xamlRoot ?? GetDefaultXamlRoot();
+            if (root == null)
+            {
+                return;
+            }
+
+            await _dialogSemaphore.WaitAsync();
+            try
+            {
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = root,
+                    Title = title,
+                    Content = content,
+                    CloseButtonText = closeText,
+                    DefaultButton = ContentDialogButton.Close
+                };
+
+                await dialog.ShowAsync();
+            }
+            catch
+            {
+                // Tránh throw exception nếu một dialog khác đang hiển thị đồng thời
+            }
+            finally
+            {
+                _dialogSemaphore.Release();
+            }
+        }
+
         private static async Task ShowMessageDialogAsync(string title, string message, string closeText, XamlRoot? xamlRoot)
         {
             XamlRoot? root = xamlRoot ?? GetDefaultXamlRoot();

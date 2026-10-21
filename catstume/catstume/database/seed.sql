@@ -237,8 +237,9 @@ FROM (VALUES
 JOIN products p ON p.name = v.product_name
 ON CONFLICT DO NOTHING;  -- bỏ qua dòng vi phạm bất kỳ unique nào (sku, hoặc product_id+size+color)
 
--- 4) SKU nào trong file CHƯA có trong DB (kỳ vọng: 0 dòng). Nếu có dòng = bị bỏ qua vì trùng product_id+size+color với dữ liệu cũ.
-SELECT s.sku AS sku_chua_vao_db
+-- 3b) Kiểm tra: mọi SKU khai báo ở trên phải vào được DB. Nếu thiếu thì báo lỗi và rollback toàn bộ.
+DO $$ BEGIN IF EXISTS (
+SELECT 1
 FROM (VALUES
   ('ATB-DEN-S'),
   ('ATB-DEN-M'),
@@ -417,10 +418,10 @@ FROM (VALUES
   ('PTC-DEN-FREESIZE')
 ) AS s(sku)
 LEFT JOIN product_variants pv ON pv.sku = s.sku
-WHERE pv.sku IS NULL;
+WHERE pv.sku IS NULL
+) THEN RAISE EXCEPTION 'Có SKU trong danh sách chưa vào được product_variants (trùng product_id+size+color?)'; END IF; END $$;
 
-
--- 4) Khách hàng demo (12 khách, thông tin giả lập)
+-- 4) Khách hàng demo (14 khách, thông tin giả lập; #13 chưa có đơn để demo xóa, #14 đang ngưng)
 INSERT INTO customers (full_name, phone, email, address, is_active) VALUES
 ('Nguyễn Minh Anh','0900000001','minhanh.demo@example.com','Quận 1, TP.HCM',true),
 ('Trần Quốc Bảo','0900000002','quocbao.demo@example.com','Quận 3, TP.HCM',true),
@@ -433,7 +434,9 @@ INSERT INTO customers (full_name, phone, email, address, is_active) VALUES
 ('Ngô Khánh Linh','0900000009','khanhlinh.demo@example.com','Quận Phú Nhuận, TP.HCM',true),
 ('Đỗ Văn Thịnh','0900000010','vanthinh.demo@example.com','Quận Gò Vấp, TP.HCM',true),
 ('Huỳnh Mỹ Duyên','0900000011','myduyen.demo@example.com','Quận 8, TP.HCM',true),
-('Lý Anh Khoa','0900000012','anhkhoa.demo@example.com','Quận 11, TP.HCM',true);
+('Lý Anh Khoa','0900000012','anhkhoa.demo@example.com','Quận 11, TP.HCM',true),
+('Trương Bảo Châu','0900000013','baochau.demo@example.com','Quận 6, TP.HCM',true),
+('Mai Quốc Việt','0900000014','quocviet.demo@example.com','Quận 12, TP.HCM',false);
 
 -- 5) Hai bảng tạm dùng để dựng 20 đơn và 40 dòng chi tiết; tự mất sau COMMIT.
 CREATE TEMP TABLE _seed_orders (
@@ -441,10 +444,10 @@ CREATE TEMP TABLE _seed_orders (
  status varchar(20) NOT NULL, payment_method varchar(20) NOT NULL
 ) ON COMMIT DROP;
 INSERT INTO _seed_orders VALUES
-('D001','0900000001','2026-10-01 09:15','Completed','Cash'),
-('D002','0900000002','2026-10-02 11:20','Completed','Transfer'),
-('D003','0900000003','2026-10-03 14:05','Completed','Card'),
-('D004','0900000004','2026-10-04 10:30','Completed','Cash'),
+('D001','0900000001','2026-09-05 09:15','Completed','Cash'),
+('D002','0900000002','2026-09-12 11:20','Completed','Transfer'),
+('D003','0900000003','2026-09-19 14:05','Completed','Card'),
+('D004','0900000004','2026-09-26 10:30','Completed','Cash'),
 ('D005','0900000005','2026-10-05 16:45','Completed','Transfer'),
 ('D006','0900000006','2026-10-06 13:00','Completed','Card'),
 ('D007','0900000007','2026-10-07 08:40','Shipping','Cash'),

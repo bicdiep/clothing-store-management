@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using catstume.Core;
+using catstume.Shared;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -91,7 +92,7 @@ namespace catstume.Products
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Không tải được dữ liệu", ex.Message);
+                await DialogHelper.ShowErrorAsync(ex.Message, "Không tải được dữ liệu", XamlRoot);
             }
         }
 
@@ -197,7 +198,7 @@ namespace catstume.Products
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Không lọc được sản phẩm", ex.Message);
+                await DialogHelper.ShowErrorAsync(ex.Message, "Không lọc được sản phẩm", XamlRoot);
             }
         }
 
@@ -215,7 +216,7 @@ namespace catstume.Products
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Không tải được sản phẩm", ex.Message);
+                await DialogHelper.ShowErrorAsync(ex.Message, "Không tải được sản phẩm", XamlRoot);
             }
         }
 
@@ -243,7 +244,7 @@ namespace catstume.Products
                 var errors = await Task.Run(() => _service.SaveProduct(product));
                 if (errors.Count > 0)
                 {
-                    await ShowMessageAsync("Kiểm tra lại thông tin", string.Join(Environment.NewLine, errors));
+                    await DialogHelper.ShowErrorAsync(string.Join(Environment.NewLine, errors), "Kiểm tra lại thông tin", XamlRoot);
                     return;
                 }
 
@@ -256,15 +257,15 @@ namespace catstume.Products
                 string message = ex.SqlState == PostgresErrorCodes.ForeignKeyViolation
                     ? "Danh mục không còn tồn tại. Hãy tải lại form và chọn danh mục khác."
                     : Database.ToUserMessage(ex);
-                await ShowMessageAsync("Không lưu được sản phẩm", message);
+                await DialogHelper.ShowErrorAsync(message, "Không lưu được sản phẩm", XamlRoot);
             }
             catch (NpgsqlException ex)
             {
-                await ShowMessageAsync("Lỗi cơ sở dữ liệu", Database.ToUserMessage(ex));
+                await DialogHelper.ShowErrorAsync(Database.ToUserMessage(ex), "Lỗi cơ sở dữ liệu", XamlRoot);
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Không lưu được sản phẩm", ex.Message);
+                await DialogHelper.ShowErrorAsync(ex.Message, "Không lưu được sản phẩm", XamlRoot);
             }
             finally
             {
@@ -295,7 +296,7 @@ namespace catstume.Products
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Không tải được danh mục", ex.Message);
+                await DialogHelper.ShowErrorAsync(ex.Message, "Không tải được danh mục", XamlRoot);
             }
         }
 
@@ -345,7 +346,7 @@ namespace catstume.Products
                 bool updated = await Task.Run(() => _service.SetProductActive(product.ProductId, nextStatus));
                 if (!updated)
                 {
-                    await ShowMessageAsync("Không tìm thấy sản phẩm", "Sản phẩm có thể đã bị xóa ở nơi khác.");
+                    await DialogHelper.ShowErrorAsync("Sản phẩm có thể đã bị xóa ở nơi khác.", "Không tìm thấy sản phẩm", XamlRoot);
                     return;
                 }
 
@@ -355,7 +356,7 @@ namespace catstume.Products
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Không cập nhật được trạng thái", ex.Message);
+                await DialogHelper.ShowErrorAsync(ex.Message, "Không cập nhật được trạng thái", XamlRoot);
             }
         }
 
@@ -368,7 +369,7 @@ namespace catstume.Products
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Không tải được danh mục", ex.Message);
+                await DialogHelper.ShowErrorAsync(ex.Message, "Không tải được danh mục", XamlRoot);
             }
         }
 
@@ -393,14 +394,7 @@ namespace catstume.Products
         /// <param name="message">Thông tin hoặc lỗi cần hiển thị.</param>
         private async Task ShowMessageAsync(string title, string message)
         {
-            var dialog = new ContentDialog
-            {
-                Title = title,
-                Content = message,
-                CloseButtonText = "Đóng",
-                XamlRoot = XamlRoot
-            };
-            await dialog.ShowAsync();
+            await DialogHelper.ShowInfoAsync(message, title, XamlRoot);
         }
 
         /// <summary>Yêu cầu xác nhận thao tác có ảnh hưởng đến trạng thái dữ liệu.</summary>

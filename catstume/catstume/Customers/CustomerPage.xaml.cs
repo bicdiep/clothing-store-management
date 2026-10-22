@@ -61,7 +61,7 @@ namespace catstume.Customers
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Lỗi", "Không tải được danh sách khách hàng:\n" + ex.Message);
+                await DialogHelper.ShowErrorAsync("Không tải được danh sách khách hàng:\n" + ex.Message, "Lỗi", XamlRoot);
             }
         }
 
@@ -160,7 +160,7 @@ namespace catstume.Customers
                 var errors = await Task.Run(() => _service.Save(c));
                 if (errors.Count > 0)
                 {
-                    await ShowMessageAsync("Dữ liệu chưa hợp lệ", string.Join("\n", errors));
+                    await DialogHelper.ShowErrorAsync(string.Join("\n", errors), "Dữ liệu chưa hợp lệ", XamlRoot);
                     return;
                 }
                 if (c.CustomerId != 0 && _editingId == 0) _newCustomerId = c.CustomerId;
@@ -170,7 +170,7 @@ namespace catstume.Customers
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Lỗi", "Lỗi khi lưu:\n" + ex.Message);
+                await DialogHelper.ShowErrorAsync("Lỗi khi lưu:\n" + ex.Message, "Lỗi", XamlRoot);
             }
         }
 
@@ -203,7 +203,7 @@ namespace catstume.Customers
             }
             catch (Exception ex)
             {
-                await ShowMessageAsync("Lỗi", "Lỗi khi xóa:\n" + ex.Message);
+                await DialogHelper.ShowErrorAsync("Lỗi khi xóa:\n" + ex.Message, "Lỗi", XamlRoot);
             }
         }
     }

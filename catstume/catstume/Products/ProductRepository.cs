@@ -432,8 +432,9 @@ namespace catstume.Products
         /// Thêm hoặc sửa biến thể. Khóa dòng sản phẩm cha để tuần tự hóa thao tác
         /// cùng sản phẩm, sau đó kiểm tra size/màu không phân biệt hoa thường.
         /// </summary>
-        public int SaveVariant(ProductVariant variant)
+        public int SaveVariant(ProductVariant variant, out string? validationError)
         {
+            validationError = null;
             using NpgsqlConnection connection = Database.CreateConnection();
             connection.Open();
             using NpgsqlTransaction transaction = connection.BeginTransaction();
@@ -465,7 +466,11 @@ namespace catstume.Products
                     duplicateCheck.Parameters.AddWithValue("color", variant.Color);
                     duplicateCheck.Parameters.AddWithValue("variantId", variant.VariantId);
                     if (Convert.ToBoolean(duplicateCheck.ExecuteScalar()))
-                        throw new InvalidOperationException("Sản phẩm đã có biến thể với size và màu này.");
+                    {
+                        validationError = "Sản phẩm đã có biến thể với size và màu này.";
+                        transaction.Rollback();
+                        return 0;
+                    }
                 }
 
                 using (var skuCheck = new NpgsqlCommand(@"
@@ -478,7 +483,11 @@ namespace catstume.Products
                     skuCheck.Parameters.AddWithValue("sku", variant.Sku);
                     skuCheck.Parameters.AddWithValue("variantId", variant.VariantId);
                     if (Convert.ToBoolean(skuCheck.ExecuteScalar()))
-                        throw new InvalidOperationException("SKU này đã được dùng cho một biến thể khác.");
+                    {
+                        validationError = "SKU này đã được dùng cho một biến thể khác.";
+                        transaction.Rollback();
+                        return 0;
+                    }
                 }
 
                 using var command = variant.VariantId == 0

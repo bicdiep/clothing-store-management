@@ -31,11 +31,12 @@ namespace catstume.Shared
         }
 
         /// <summary>
-        /// Hiển thị hộp thoại báo lỗi.
+        /// Hiển thị lỗi trên thanh thông báo dùng chung của cửa sổ chính.
         /// </summary>
-        public static async Task ShowErrorAsync(string message, string title = "Đã xảy ra lỗi", XamlRoot? xamlRoot = null)
+        public static Task ShowErrorAsync(string message, string title = "Đã xảy ra lỗi", XamlRoot? xamlRoot = null)
         {
-            await ShowMessageDialogAsync(title, message, "Đã hiểu", xamlRoot);
+            MainWindow.Current?.ShowErrorNotification(title, message);
+            return Task.CompletedTask;
         }
 
         /// <summary>

@@ -228,7 +228,7 @@ namespace catstume.Orders.UI
         // ------------------------------------------------ Hộp thoại dùng chung (DialogHelper)
         private async Task ShowMessage(string title, string message)
         {
-            await DialogHelper.ShowInfoAsync(message, title, XamlRoot);
+            await DialogHelper.ShowErrorAsync(message, title, XamlRoot);
         }
 
         private async Task<bool> Confirm(string title, string message)

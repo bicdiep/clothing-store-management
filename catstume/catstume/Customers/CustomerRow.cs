@@ -15,6 +15,7 @@ namespace catstume.Customers
         public Customer Customer { get; }
         public int Stt { get; }
         public bool IsNew { get; }
+        public string CodeText => "#" + Customer.CustomerId;
         public Visibility NewVisibility => IsNew ? Visibility.Visible : Visibility.Collapsed;
     }
 }

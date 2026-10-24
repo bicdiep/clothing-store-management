@@ -150,7 +150,7 @@
                             <TextBlock x:Name="SelectedVariantText" Text="Chọn Nhập hàng hoặc Điều chỉnh ở một biến thể."
                                        TextWrapping="Wrap" Foreground="{ThemeResource TextSecondaryBrush}" />
                             <NumberBox x:Name="QuantityBox" Header="Số lượng nhập / tồn thực tế"
-                                       Minimum="0" SpinButtonPlacementMode="Compact"
+                                       SpinButtonPlacementMode="Compact"
                                        Foreground="{ThemeResource TextPrimaryBrush}" />
                             <TextBox x:Name="NoteBox" Header="Ghi chú" MaxLength="300"
                                      PlaceholderText="Ví dụ: nhập hàng hóa đơn..., kiểm kê ngày..."

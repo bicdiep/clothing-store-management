@@ -98,7 +98,14 @@ namespace catstume.Products
             if (errors.Count > 0)
                 return errors;
 
-            variant.VariantId = _repository.SaveVariant(variant);
+            int variantId = _repository.SaveVariant(variant, out string? saveError);
+            if (saveError != null)
+            {
+                errors.Add(saveError);
+                return errors;
+            }
+
+            variant.VariantId = variantId;
             return errors;
         }
 

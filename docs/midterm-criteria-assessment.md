@@ -16,6 +16,18 @@
 | 7. Git Repository và quá trình phát triển | 0,25 | **0,25** | Đạt | `README.md`; `CONTRIBUTING.md:7-12,25-47`; `git log` 92 commits; `.env.example` trên repository GitHub | Repository có source, README, lịch sử commit thể hiện quá trình phát triển. Theo xác nhận của nhóm, không có secret được push. Bản `.env.example` có trên GitHub; file bị xóa ở working tree local khi bắt đầu phiên rà soát. |
 | **Tổng** | **3,50** | **3,43 / 3,50** | **Đạt** | Tổng điểm theo các điểm đề xuất ở trên | Mức tin cậy khá, dựa trên source, schema, seed, tài liệu test và xác nhận của nhóm về repository GitHub. |
 
+### A.1 Checklist các điểm còn thiếu theo độ ưu tiên
+
+Cập nhật checklist: **25/10/2026**. Checklist dưới đây chỉ chuyển các điểm còn thiếu/rủi ro đã nêu trong phần đánh giá thành đầu việc có thể theo dõi. Thứ tự ưu tiên dựa trên ảnh hưởng tới chức năng được chấm.
+
+| Ưu tiên | Hoàn tất | Tiêu chí | Việc còn thiếu cần xử lý | Điều kiện hoàn tất |
+|---|:---:|---|---|---|
+| **P1 – Cao** | [ ] | 3, 4, 5 | Sửa lỗi `42P08` khi thêm danh mục và kiểm tra tên trùng; chạy lại CAT-002, CAT-003 và các case cập nhật/kiểm tra tên liên quan CAT-005, CAT-006, CAT-014. | Các luồng liên quan hoàn tất theo kết quả mong đợi; kết quả mới được ghi trong file K9. |
+| **P2 – Trung bình** | [ ] | 1 | Điền các placeholder còn lại trong README về người dùng, công nghệ, cài đặt và môi trường; cân nhắc bổ sung use case ngoài luồng tạo đơn. | README có hướng dẫn người dùng/cài đặt/môi trường cần thiết; các nghiệp vụ chính có tài liệu phù hợp. |
+| **P2 – Trung bình** | [ ] | 2 | Xác nhận chính sách xóa liên quan lịch sử giao dịch và timezone timestamp trong schema/database. | Nhóm thống nhất chính sách và ghi rõ trong tài liệu database. |
+| **P2 – Trung bình** | [ ] | 2, 6 | Kiểm tra số lượng dữ liệu demo trên DB demo; seed hiện được đếm từ file và bắt đầu bằng lệnh `TRUNCATE`. | Dữ liệu tối thiểu được xác nhận trên môi trường demo phù hợp; không chạy seed trên DB có dữ liệu cần giữ. |
+| **P2 – Trung bình** | [ ] | 2, 4, 5 | Thống nhất định dạng SĐT giữa validator ứng dụng và constraint DB; cải thiện phản hồi lỗi KPI và lỗi đồng bộ storefront đã nêu trong đánh giá. | Quy tắc SĐT được thống nhất; lỗi dịch vụ được thông báo/ghi nhận phù hợp thay vì bị nuốt hoặc chỉ ghi Debug. |
+
 ## B. Phân tích từng tiêu chí
 
 ### 1. Phân tích nghiệp vụ và thiết kế hệ thống - 0,24/0,25

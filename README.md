@@ -76,11 +76,8 @@ clothing-store-management/
 │   │   ├── Customers/             # Quản lý Khách hàng và Lịch sử mua hàng (Uyên)
 │   │   ├── Orders/                # Quản lý Đơn hàng, Bán hàng, Trạng thái (Thư)
 │   │   ├── Reports/               # Thống kê doanh thu, Báo cáo và Dashboard (Diệp)
-│   │   └── database/              # Scripts CSDL (schema.sql, seed.sql)
+│   │   └── database/              # Scripts CSDL: schema.sql (7 bảng), seed.sql (24 SP, 10 DM, 14 KH, 20 đơn)
 │   └── catstume.sln               # Visual Studio Solution
-├── database/                      # Bản sao scripts CSDL dùng cho CI/CD và setup
-│   ├── schema.sql                 # Cấu trúc 7 bảng, quan hệ, chỉ mục và ràng buộc
-│   └── seed.sql                   # Dữ liệu demo chuẩn (24 SP, 10 DM, 14 KH, 20 Đơn)
 └── docs/                          # Tài liệu phân tích, đặc tả và test cases
     ├── system-analysis-and-design.md  # Tài liệu phân tích nghiệp vụ & thiết kế hệ thống (T9)
     ├── test-cases/                # Bảng kịch bản kiểm thử (Test cases) của cả 4 phân hệ
@@ -124,7 +121,7 @@ clothing-store-management/
      ```bash
      copy .env.example .env
      ```
-   * Mở file `.env` và điền thông số kết nối Database Server Supabase của bạn (xem hướng dẫn ở Mục 7).
+   * Mở file `.env` và điền thông số kết nối Database Server Supabase của bạn (xem hướng dẫn chi tiết ở Mục 7).
 
 3. **Mở dự án và Chạy chương trình:**
    * Mở file solution `catstume/catstume.sln` bằng Visual Studio 2022.
@@ -136,26 +133,102 @@ clothing-store-management/
 
 ## 7. Cấu hình Database
 
-### 1. Khởi tạo cấu trúc và dữ liệu demo trên Database Server:
-Ứng dụng kết nối tới CSDL PostgreSQL (Supabase). Để thiết lập CSDL mới:
-1. Tạo một dự án (Project) mới trên [Supabase](https://supabase.com) (hoặc máy chủ PostgreSQL cục bộ).
-2. Mở công cụ **SQL Editor** trên trang quản trị Supabase.
-3. Chạy toàn bộ nội dung file [`database/schema.sql`](database/schema.sql) để tạo 7 bảng quan hệ, ràng buộc và khóa ngoại.
-4. Chạy tiếp toàn bộ nội dung file [`database/seed.sql`](database/seed.sql) để nạp bộ dữ liệu mẫu thực tế.
+Ứng dụng kết nối trực tiếp tới một database PostgreSQL trên Supabase. Hai script cần dùng nằm ở [`catstume/catstume/database/`](catstume/catstume/database/):
 
-### 2. Bảng biến cấu hình (Tệp `.env`):
-Ứng dụng tự động đọc các biến cấu hình sau từ file `.env` đặt tại thư mục gốc:
+| File | Nội dung |
+|---|---|
+| [`schema.sql`](catstume/catstume/database/schema.sql) | Tạo 7 bảng, khóa chính/khóa ngoại, ràng buộc `CHECK`/`UNIQUE`, index và bật RLS |
+| [`seed.sql`](catstume/catstume/database/seed.sql) | Nạp dữ liệu demo: 10 danh mục, 24 sản phẩm kèm biến thể, 14 khách hàng, 20 đơn hàng, lịch sử kho |
 
-| Tên biến môi trường | Giá trị mẫu | Ý nghĩa |
-|---|---|---|
-| `DB_HOST` | `aws-0-ap-southeast-1.pooler.supabase.com` | Địa chỉ máy chủ CSDL (Host) |
-| `DB_PORT` | `6543` | Cổng kết nối (Port - thường là 5432 hoặc 6543) |
-| `DB_NAME` | `postgres` | Tên CSDL (Database Name) |
-| `DB_USER` | `postgres.<project-ref>` | Tên đăng nhập CSDL |
-| `DB_PASSWORD` | *(Mật khẩu an toàn của bạn)* | Mật khẩu tài khoản CSDL |
-| `DB_SSL_MODE` | `Require` | Chế độ bảo mật SSL (Bắt buộc với Supabase) |
+### 1. Tạo project Supabase
 
-> ⚠️ **CẢNH BÁO BẢO MẬT:** File `.env` chứa mật khẩu thật đã được cấu hình trong `.gitignore`. Tuyệt đối không xóa `.gitignore` hoặc commit file `.env` thật lên GitHub.
+1. Vào [supabase.com](https://supabase.com) và đăng nhập (có thể dùng tài khoản GitHub).
+2. Chọn **New project**, đặt tên (ví dụ `catstume`), chọn region gần Việt Nam (Singapore).
+3. Đặt **Database Password** và **lưu lại ngay** (Supabase không cho xem lại, chỉ cho đặt lại).
+4. Đợi project tạo xong (khoảng 1–2 phút). Không cần tạo database riêng vì Supabase đã có sẵn database `postgres`.
+
+> Nếu nhóm đã có sẵn project Supabase dùng chung, **bỏ qua bước này**: xin thông tin kết nối từ trưởng nhóm và đi thẳng tới bước 4. Không chạy lại `schema.sql` hay `seed.sql` trên database chung khi chưa báo cả nhóm (xem cảnh báo bên dưới).
+
+### 2. Tạo bảng (`schema.sql`)
+
+1. Trong Supabase mở **SQL Editor** → **New query**.
+2. Mở file `catstume/catstume/database/schema.sql`, sao chép toàn bộ nội dung, dán vào editor rồi bấm **Run**.
+3. Vào **Table Editor** và kiểm tra có đủ 7 bảng: `categories`, `products`, `product_variants`, `customers`, `orders`, `order_items`, `stock_movements`.
+
+### 3. Nạp dữ liệu demo (`seed.sql`)
+
+1. **New query** mới, dán toàn bộ nội dung `catstume/catstume/database/seed.sql`, bấm **Run**.
+2. Script chạy trong một transaction và tự kiểm tra dữ liệu ở cuối. Nếu có lỗi, toàn bộ bị rollback và không có dữ liệu nào được nạp dở.
+3. Kiểm tra nhanh bằng query sau, kết quả đúng là **10 – 24 – 14 – 20**:
+
+```sql
+SELECT (SELECT COUNT(*) FROM categories) AS danh_muc,
+       (SELECT COUNT(*) FROM products)   AS san_pham,
+       (SELECT COUNT(*) FROM customers)  AS khach_hang,
+       (SELECT COUNT(*) FROM orders)     AS don_hang;
+```
+
+> ⚠️ **Cảnh báo mất dữ liệu:**
+> - `schema.sql` **xóa toàn bộ bảng cũ rồi tạo lại**.
+> - `seed.sql` **xóa sạch dữ liệu** trong 7 bảng (`TRUNCATE`) rồi nạp lại.
+>
+> Chỉ chạy trên database demo/cá nhân. Thứ tự đúng khi cài mới: `schema.sql` trước, `seed.sql` sau (không cần chạy lại `schema.sql` khi chỉ muốn nạp lại dữ liệu mẫu).
+
+### 4. Lấy thông tin kết nối
+
+1. Bấm nút **Connect** ở đầu trang project Supabase.
+2. Chọn kiểu **Session pooler** (host dạng `aws-0-...pooler.supabase.com`, port `5432`). **Không dùng "Direct connection"** vì mặc định dùng IPv6, nhiều mạng không kết nối được.
+3. Ghi lại: host, port, database (`postgres`), user (dạng `postgres.<project-ref>`) và password.
+
+### 5. Cấu hình ứng dụng (file `.env`)
+
+1. Ở thư mục gốc của repo, sao chép `.env.example` thành `.env`:
+   ```bash
+   copy .env.example .env
+   ```
+2. Mở `.env` và điền thông tin thật vừa lấy ở bước 4:
+
+| Biến | Giá trị mẫu | Bắt buộc | Ý nghĩa |
+|---|---|:---:|---|
+| `DB_HOST` | `aws-0-xxx.pooler.supabase.com` | Có | Địa chỉ máy chủ CSDL |
+| `DB_PORT` | `5432` | Không | Cổng kết nối (mặc định `5432` nếu bỏ trống) |
+| `DB_NAME` | `postgres` | Có | Tên database |
+| `DB_USER` | `postgres.xxxxxxxxxxxx` | Có | Tên đăng nhập (phải có phần `postgres.<project-ref>` khi dùng pooler) |
+| `DB_PASSWORD` | *(mật khẩu của bạn)* | Có | Mật khẩu database |
+| `DB_TIMEOUT` | `5` | Không | Thời gian chờ kết nối, tính bằng giây (mặc định `5`) |
+
+Lưu ý:
+- Ứng dụng luôn bật SSL (`SslMode=Require`) nên không cần cấu hình biến SSL.
+- Ứng dụng tìm `.env` bằng cách đi từ thư mục chạy (`binDebug...`) lên các thư mục cha, nên đặt `.env` ở thư mục gốc repo là đủ. Biến môi trường của Windows (nếu có) được ưu tiên hơn `.env`.
+- Sau khi sửa `.env`, tắt và chạy lại ứng dụng.
+
+> ⚠️ **BẢO MẬT:** `.env` chứa mật khẩu thật và đã nằm trong `.gitignore`. Tuyệt đối không commit file này lên GitHub. Mật khẩu của nhóm nhận từ trưởng nhóm qua kênh riêng, không đăng vào issue, chat chung hay commit.
+
+### 6. Kiểm tra ứng dụng đã kết nối được
+
+Chạy ứng dụng (`F5`), vào mục **Khách hàng** hoặc **Sản phẩm**: nếu hiện danh sách dữ liệu mẫu (ví dụ 14 khách hàng) là kết nối thành công. Nếu hiện hộp thoại lỗi, xem bảng bên dưới.
+
+### 7. Lỗi thường gặp
+
+| Lỗi | Cách xử lý |
+|---|---|
+| `Thiếu cấu hình 'DB_...'` | Chưa có file `.env` hoặc thiếu biến bắt buộc. Kiểm tra `.env` nằm ở thư mục gốc repo và đã điền đủ |
+| Không kết nối được / hết thời gian chờ | Dùng **Session pooler** thay vì Direct connection; kiểm tra mạng; thử tăng `DB_TIMEOUT` |
+| `password authentication failed` | Sai mật khẩu, hoặc `DB_USER` thiếu phần `postgres.<project-ref>` |
+| Project báo **Paused** | Gói free tự tạm dừng sau 7 ngày không dùng: vào dashboard Supabase và bấm **Restore** |
+| `relation "..." does not exist` | Chưa chạy `schema.sql` (hoặc chạy sai database) |
+| Danh sách trống sau khi cài | Chưa chạy `seed.sql` hoặc chạy bị lỗi và đã rollback: chạy lại và đọc thông báo lỗi |
+| Lỗi trùng khóa khi tự thêm dòng sau khi seed | Không tự ghi cột id; để database tự sinh (`IDENTITY`) |
+
+### 8. Quy ước làm việc với database
+
+- Mọi thay đổi cấu trúc bảng phải sửa `schema.sql` qua Pull Request và được duyệt, không sửa trực tiếp trên giao diện Supabase.
+- Giá trị hợp lệ của các cột trạng thái:
+  - Trạng thái đơn: `Pending`, `Confirmed`, `Shipping`, `Completed`, `Cancelled`.
+  - Trạng thái sản phẩm: `Active`, `Inactive`.
+  - Lý do biến động tồn kho: `Import`, `Sale`, `CancelOrder`, `Adjustment`.
+  - Phương thức thanh toán: `Cash`, `Transfer`, `Card`.
+- Khách hàng demo số 13 chưa có đơn hàng (dùng để thử xóa hẳn), số 14 đang ở trạng thái ngưng.
 
 ---
 

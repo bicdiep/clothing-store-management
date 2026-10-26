@@ -1,0 +1,216 @@
+=====================================================================
+CATSTUME - HUONG DAN BIEN DICH, CAI DATABASE VA CHAY UNG DUNG
+Ung dung quan ly va ban hang thoi trang (WinUI 3 + PostgreSQL/Supabase)
+=====================================================================
+
+Tai lieu nay huong dan di tu ma nguon den ung dung chay duoc:
+  1. Yeu cau moi truong
+  2. Lay ma nguon
+  3. Cai dat database (schema.sql, seed.sql)
+  4. Cau hinh ket noi (file .env)
+  5. Bien dich va chay
+  6. Dong goi thanh tap tin thuc thi (.exe)
+  7. Loi thuong gap
+
+---------------------------------------------------------------------
+1. YEU CAU MOI TRUONG
+---------------------------------------------------------------------
+He dieu hanh : Windows 10 (ban 1809 tro len) hoac Windows 11.
+               Ung dung chi chay tren Windows (WinUI 3).
+
+Cong cu bien dich (chon MOT trong hai cach):
+  Cach A - Visual Studio 2022 (khuyen nghi 17.10 tro len)
+           Workload ".NET Desktop Development"
+           (them goi tuy chon "Windows App SDK C# Templates").
+  Cach B - Dong lenh
+           .NET SDK 8.0 tro len (da thu voi .NET SDK 9.0.306;
+           ung dung nham toi net8.0-windows10.0.19041.0).
+           Kiem tra:  dotnet --list-sdks
+
+Thu vien NuGet (tu dong tai ve khi build, can Internet lan dau):
+  Microsoft.WindowsAppSDK, Npgsql, Microsoft.Data.SqlClient,
+  Microsoft.Windows.SDK.BuildTools
+
+Database:
+  PostgreSQL (khuyen nghi dung Supabase Cloud, goi mien phi la du).
+  Can ket noi Internet de toi database tren Supabase.
+
+Luu y: project cau hinh WindowsPackageType=None (khong dong goi MSIX),
+nen chay duoc truc tiep, khong can cai chung chi hay goi ung dung.
+
+---------------------------------------------------------------------
+2. LAY MA NGUON
+---------------------------------------------------------------------
+  git clone https://github.com/lehuynhanhhthu/clothing-store-management.git
+  cd clothing-store-management
+
+Cau truc chinh:
+  catstume/catstume.sln              Solution Visual Studio
+  catstume/catstume/catstume.csproj  Project ung dung
+  catstume/catstume/database/        schema.sql, seed.sql
+  .env.example                       File mau cau hinh ket noi
+  README.md                          Gioi thieu chung
+
+---------------------------------------------------------------------
+3. CAI DAT DATABASE
+---------------------------------------------------------------------
+Hai script nam o catstume/catstume/database/ :
+  schema.sql  Tao 7 bang (categories, products, product_variants,
+              customers, orders, order_items, stock_movements),
+              khoa chinh/ngoai, rang buoc CHECK/UNIQUE, index, bat RLS.
+  seed.sql    Nap du lieu demo: 10 danh muc, 24 san pham kem bien the,
+              14 khach hang, 20 don hang, lich su kho.
+
+Neu da co san project Supabase dung chung: BO QUA buoc 3.1 - 3.3,
+xin thong tin ket noi tu truong nhom va di thang toi muc 4.
+
+3.1 Tao project Supabase
+  - Vao https://supabase.com, dang nhap (co the dung tai khoan GitHub).
+  - New project -> dat ten (vi du: catstume), chon region gan Viet Nam
+    (Singapore).
+  - Dat Database Password va LUU LAI NGAY (khong xem lai duoc).
+  - Doi project tao xong (khoang 1-2 phut).
+  - Khong can tao database rieng: Supabase co san database "postgres".
+
+3.2 Tao bang
+  - Supabase -> SQL Editor -> New query.
+  - Mo file catstume/catstume/database/schema.sql, sao chep TOAN BO noi
+    dung, dan vao editor, bam Run.
+  - Vao Table Editor, kiem tra du 7 bang nhu tren.
+
+3.3 Nap du lieu demo
+  - New query moi, dan TOAN BO noi dung seed.sql, bam Run.
+  - Script chay trong 1 transaction va tu kiem tra du lieu o cuoi; neu
+    loi thi tu rollback, khong nap do dang.
+  - Kiem tra bang cau lenh sau, ket qua dung la 10 - 24 - 14 - 20:
+
+      SELECT (SELECT COUNT(*) FROM categories) AS danh_muc,
+             (SELECT COUNT(*) FROM products)   AS san_pham,
+             (SELECT COUNT(*) FROM customers)  AS khach_hang,
+             (SELECT COUNT(*) FROM orders)     AS don_hang;
+
+  !!! CANH BAO MAT DU LIEU !!!
+    - schema.sql XOA TOAN BO bang cu roi tao lai.
+    - seed.sql  XOA SACH du lieu trong 7 bang (TRUNCATE) roi nap lai.
+    Chi chay tren database demo/ca nhan. Thu tu khi cai moi:
+    schema.sql truoc, seed.sql sau.
+
+3.4 Lay thong tin ket noi
+  - Bam nut "Connect" o dau trang project Supabase.
+  - Chon "Session pooler" (host dang aws-0-...pooler.supabase.com,
+    port 5432). KHONG dung "Direct connection" vi mac dinh dung IPv6,
+    nhieu mang khong ket noi duoc.
+  - Ghi lai: host, port, database (postgres), user (dang
+    postgres.<project-ref>), password.
+
+---------------------------------------------------------------------
+4. CAU HINH KET NOI (FILE .env)
+---------------------------------------------------------------------
+Ung dung doc cau hinh tu file ".env" - KHONG ghi mat khau trong code.
+
+4.1 Tao file .env (o THU MUC GOC cua repo, ngang hang README.md):
+      copy .env.example .env
+
+4.2 Mo .env va dien thong tin that (khong de dau ngoac kep thua):
+
+      DB_HOST=aws-0-xxx.pooler.supabase.com
+      DB_PORT=5432
+      DB_NAME=postgres
+      DB_USER=postgres.xxxxxxxxxxxx
+      DB_PASSWORD=mat_khau_cua_ban
+      DB_TIMEOUT=5
+
+  Bien        Bat buoc  Y nghia
+  DB_HOST     Co        Dia chi may chu database
+  DB_PORT     Khong     Cong ket noi (mac dinh 5432)
+  DB_NAME     Co        Ten database (postgres)
+  DB_USER     Co        Ten dang nhap; voi pooler phai co phan
+                        "postgres.<project-ref>"
+  DB_PASSWORD Co        Mat khau database
+  DB_TIMEOUT  Khong     Thoi gian cho ket noi, giay (mac dinh 5)
+
+Quy tac doc cau hinh:
+  - Bien moi truong cua Windows (neu da dat) duoc UU TIEN hon .env.
+  - Ung dung tim .env bat dau tu thu muc chay (bin\...\) roi di len cac
+    thu muc cha cho den khi gap. Dat .env o thu muc goc repo la du.
+  - Luon bat SSL (SslMode=Require), khong can cau hinh them.
+  - Sua .env xong phai TAT va CHAY LAI ung dung.
+
+!!! BAO MAT: .env chua mat khau that va da nam trong .gitignore.
+    TUYET DOI khong commit file nay len GitHub. Mat khau cua nhom nhan
+    tu truong nhom qua kenh rieng.
+
+---------------------------------------------------------------------
+5. BIEN DICH VA CHAY
+---------------------------------------------------------------------
+Cach A - Visual Studio 2022
+  1. Mo catstume/catstume.sln.
+  2. Doi Visual Studio tu khoi phuc cac goi NuGet.
+  3. Chon project khoi dong "catstume", cau hinh Debug (hoac Release),
+     nen tang x64.
+  4. Nhan F5 (Start Debugging) de bien dich va chay.
+
+Cach B - Dong lenh (PowerShell hoac CMD, tai thu muc goc repo)
+  Bien dich:
+      dotnet build catstume\catstume.csproj -p:Platform=x64
+
+  Chay:
+      dotnet run --project catstume\catstume.csproj -p:Platform=x64
+  hoac chay truc tiep file da build:
+      catstume\catstume\bin\x64\Debug\net8.0-windows10.0.19041.0\catstume.exe
+
+Kiem tra ket noi: mo muc "Khach hang" hoac "San pham"; neu hien danh
+sach du lieu mau (vi du 14 khach hang) la ket noi thanh cong.
+
+---------------------------------------------------------------------
+6. DONG GOI THANH TAP TIN THUC THI (.exe)
+---------------------------------------------------------------------
+Tao ban chay doc lap (da kem moi thu vien, may dich khong can cai .NET
+hay Windows App SDK):
+
+      dotnet publish catstume\catstume.csproj -c Release ^
+          -p:Platform=x64 -r win-x64 --self-contained true -o publish
+
+  - Ket qua nam trong thu muc "publish\", file chay: publish\catstume.exe
+    (dung luong khoang 80 MB). Ban Release co bat trim/ReadyToRun nen
+    thoi gian build lau hon va co the in canh bao IL2xxx (khong anh
+    huong viec tao file).
+  - Khi chay ban publish, phai co file .env o CUNG thu muc voi
+    catstume.exe hoac o mot thu muc cha cua no, neu khong ung dung se
+    bao "Thieu cau hinh 'DB_HOST'".
+  - Muon ban x86 hoac ARM64: doi Platform va -r tuong ung
+    (x86/win-x86, ARM64/win-arm64).
+
+---------------------------------------------------------------------
+7. LOI THUONG GAP
+---------------------------------------------------------------------
+Thieu cau hinh 'DB_...'
+    Chua co file .env, hoac thieu bien bat buoc. Kiem tra .env nam o
+    thu muc goc repo va da dien du.
+
+Khong ket noi duoc / het thoi gian cho
+    Dung Session pooler thay vi Direct connection; kiem tra mang; thu
+    tang DB_TIMEOUT.
+
+password authentication failed
+    Sai mat khau, hoac DB_USER thieu phan "postgres.<project-ref>".
+
+Project Supabase bao "Paused"
+    Goi free tu tam dung sau 7 ngay khong dung: vao dashboard Supabase,
+    bam Restore.
+
+relation "..." does not exist
+    Chua chay schema.sql (hoac chay nham database).
+
+Danh sach trong sau khi cai
+    Chua chay seed.sql, hoac chay bi loi va da rollback: chay lai va
+    doc thong bao loi.
+
+Loi build: file catstume.exe dang bi khoa ("being used by another process")
+    Ung dung dang chay. Tat ung dung roi build lai.
+
+Loi build lien quan Windows App SDK / NuGet
+    Kiem tra Internet, chay lai "dotnet restore catstume\catstume.sln"
+    hoac trong Visual Studio chon Restore NuGet Packages.
+
+=====================================================================

@@ -708,6 +708,16 @@
                     <Frame x:Name="ContentFrame" Grid.Row="1"/>
                 </Grid>
 
+                <InfoBar x:Name="GlobalNotificationBar"
+                         IsOpen="False"
+                         IsClosable="False"
+                         Severity="Error"
+                         Title="Thao tác chưa hoàn tất"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Top"
+                         Margin="14"
+                         Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
+
                 <!-- Slide-Over Shopping Cart Drawer (Frosted iOS Glass) -->
                 <Grid x:Name="CartDrawerOverlay"
                       Visibility="Collapsed"

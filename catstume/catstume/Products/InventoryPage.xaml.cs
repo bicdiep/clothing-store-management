@@ -185,7 +185,9 @@ namespace catstume.Products
             double value = QuantityBox.Value;
             if (!double.IsFinite(value) || value < 0 || value > int.MaxValue || Math.Truncate(value) != value)
             {
-                SetStatus("Số lượng phải là số nguyên không âm.");
+                SetStatus(_isReceiving
+                    ? "Số lượng nhập phải là số nguyên dương."
+                    : "Tồn kho thực tế phải là số nguyên không âm.");
                 return;
             }
             if (_isReceiving && value == 0)

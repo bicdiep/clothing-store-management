@@ -420,6 +420,12 @@
     </Style>
 
     <!-- Glass Pill Filter Button (Inactive — 40~50% Opacity) -->
+    <!-- Danger / Warning Outline Pill Button (Cancel Order, Delete) -->
+    <Style x:Key="DangerOutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource OutlineButtonStyle}">
+        <Setter Property="Foreground"                  Value="#C92A2A"/>
+        <Setter Property="BorderBrush"                 Value="#FFA8A8"/>
+    </Style>
+
     <Style x:Key="FilterPillButtonStyle" TargetType="Button">
         <Setter Property="Background"                  Value="{ThemeResource GlassButtonBrush}"/>
         <Setter Property="Foreground"                  Value="{ThemeResource TextSecondaryBrush}"/>

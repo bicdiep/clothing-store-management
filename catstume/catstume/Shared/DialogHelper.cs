@@ -31,11 +31,12 @@ namespace catstume.Shared
         }
 
         /// <summary>
-        /// Hiển thị hộp thoại báo lỗi.
+        /// Hiển thị lỗi trên thanh thông báo dùng chung của cửa sổ chính.
         /// </summary>
-        public static async Task ShowErrorAsync(string message, string title = "Đã xảy ra lỗi", XamlRoot? xamlRoot = null)
+        public static Task ShowErrorAsync(string message, string title = "Đã xảy ra lỗi", XamlRoot? xamlRoot = null)
         {
-            await ShowMessageDialogAsync(title, message, "Đã hiểu", xamlRoot);
+            MainWindow.Current?.ShowErrorNotification(title, message);
+            return Task.CompletedTask;
         }
 
         /// <summary>
@@ -82,6 +83,41 @@ namespace catstume.Shared
             catch
             {
                 return false;
+            }
+            finally
+            {
+                _dialogSemaphore.Release();
+            }
+        }
+
+        /// <summary>
+        /// Hiển thị hộp thoại với nội dung giao diện tùy biến (ví dụ: chi tiết đơn hàng).
+        /// </summary>
+        public static async Task ShowContentAsync(object content, string title, string closeText = "Đóng", XamlRoot? xamlRoot = null)
+        {
+            XamlRoot? root = xamlRoot ?? GetDefaultXamlRoot();
+            if (root == null)
+            {
+                return;
+            }
+
+            await _dialogSemaphore.WaitAsync();
+            try
+            {
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = root,
+                    Title = title,
+                    Content = content,
+                    CloseButtonText = closeText,
+                    DefaultButton = ContentDialogButton.Close
+                };
+
+                await dialog.ShowAsync();
+            }
+            catch
+            {
+                // Tránh throw exception nếu một dialog khác đang hiển thị đồng thời
             }
             finally
             {

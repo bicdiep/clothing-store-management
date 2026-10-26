@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
+using Microsoft.UI.Dispatching;
 using Windows.Graphics;
 using Windows.Graphics.Imaging;
 using Microsoft.UI;
@@ -31,14 +32,39 @@ namespace catstume
     {
         public static new MainWindow? Current { get; private set; }
 
+        /// <summary>Hiển thị thông báo lỗi dạng thanh trên vùng nội dung dùng chung.</summary>
+        public void ShowErrorNotification(string title, string message)
+        {
+            void Show()
+            {
+                _errorNotificationTimer.Stop();
+                GlobalNotificationBar.Title = string.IsNullOrWhiteSpace(title)
+                    ? "Thao tác chưa hoàn tất"
+                    : title;
+                GlobalNotificationBar.Message = message;
+                GlobalNotificationBar.IsOpen = true;
+                _errorNotificationTimer.Start();
+            }
+
+            if (DispatcherQueue.HasThreadAccess)
+                Show();
+            else
+                DispatcherQueue.TryEnqueue(Show);
+        }
+
         private Button? _activeNavButton;
         private readonly List<Button> _navButtons = new();
+        private readonly DispatcherQueueTimer _errorNotificationTimer;
         private bool _suppressSearchEvent;
 
         public MainWindow()
         {
             Current = this;
             InitializeComponent();
+            _errorNotificationTimer = DispatcherQueue.CreateTimer();
+            _errorNotificationTimer.Interval = TimeSpan.FromSeconds(3);
+            _errorNotificationTimer.IsRepeating = false;
+            _errorNotificationTimer.Tick += (_, _) => GlobalNotificationBar.IsOpen = false;
             try
             {
                 StoreCatalogService.EnsureInitialized();

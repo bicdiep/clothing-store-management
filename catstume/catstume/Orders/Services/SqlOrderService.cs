@@ -17,8 +17,8 @@ namespace catstume.Orders.Services
         private readonly ProductService _productService = new ProductService();
         private readonly OrderRepository _orderRepository = new OrderRepository();
 
-        public System.Collections.Generic.List<OrderSummary> SearchOrders(string keyword, string status) =>
-            _orderRepository.Search(keyword, status);
+        public System.Collections.Generic.List<OrderSummary> SearchOrders(string keyword, string status, DateTime? fromDate = null, DateTime? toDate = null) =>
+            _orderRepository.Search(keyword, status, fromDate, toDate);
 
         public System.Collections.Generic.List<OrderDetailLine> GetOrderDetails(int orderId)
         {

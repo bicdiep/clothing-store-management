@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using catstume.Core;
+using catstume.Shared;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Npgsql;
@@ -96,7 +97,7 @@ namespace catstume.Products
                 var errors = await Task.Run(() => _service.SaveVariant(variant));
                 if (errors.Count > 0)
                 {
-                    SetStatus(string.Join(Environment.NewLine, errors));
+                    await DialogHelper.ShowErrorAsync(string.Join(Environment.NewLine, errors), "Kiểm tra lại thông tin", XamlRoot);
                     return;
                 }
 
@@ -108,9 +109,10 @@ namespace catstume.Products
             }
             catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
             {
-                SetStatus(ex.ConstraintName?.Contains("sku", StringComparison.OrdinalIgnoreCase) == true
+                string message = ex.ConstraintName?.Contains("sku", StringComparison.OrdinalIgnoreCase) == true
                     ? "SKU này đã được dùng cho một biến thể khác."
-                    : "Sản phẩm đã có biến thể với size và màu này.");
+                    : "Sản phẩm đã có biến thể với size và màu này.";
+                await DialogHelper.ShowErrorAsync(message, "Kiểm tra lại thông tin", XamlRoot);
             }
             catch (PostgresException ex)
             {
@@ -254,5 +256,6 @@ namespace catstume.Products
 
         /// <summary>Ẩn InfoBar đang hiển thị.</summary>
         private void ClearStatus() => StatusBar.IsOpen = false;
+
     }
 }

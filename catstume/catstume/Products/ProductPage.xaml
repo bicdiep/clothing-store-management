@@ -113,7 +113,7 @@
                                   DisplayMemberPath="DisplayName"
                                   SelectedValuePath="CategoryId" />
                         <NumberBox x:Name="PriceBox" Header="Giá bán (VND) *"
-                                   Minimum="1" SpinButtonPlacementMode="Compact"
+                                   SpinButtonPlacementMode="Compact"
                                    Background="{ThemeResource GlassInputBrush}"
                                    Foreground="{ThemeResource TextPrimaryBrush}"
                                    SmallChange="1000" LargeChange="10000" />

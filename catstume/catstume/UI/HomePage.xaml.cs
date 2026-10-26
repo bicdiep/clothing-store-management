@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using catstume.Core;
 using catstume.Products;
+using catstume.Reports;
 using catstume.Shared;
 
 namespace catstume.UI

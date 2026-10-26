@@ -77,10 +77,10 @@ namespace catstume
             try
             {
                 _navButtons.AddRange(new[] {
-                    NavCategories, NavProducts, NavCustomers, NavOrders, NavInventory, NavReports,
+                    NavDashboard, NavCategories, NavProducts, NavCustomers, NavOrders, NavInventory, NavReports,
                     NavHome, NavCategory, NavDiscount
                 });
-                _activeNavButton = NavCategories;
+                _activeNavButton = NavDashboard;
 
                 // Attach iOS Clean Glass elevation shadows (Moderate Depth)
                 ProductCardFactory.AttachGlassElevation(HeaderGlassBorder, 8f);
@@ -94,6 +94,8 @@ namespace catstume
                 ProductCardFactory.AttachTactilePress(HeaderCartButton, 2.2, 6f);
                 ProductCardFactory.AttachTactilePress(HeaderNotifBtn, 1.8, 6f);
                 ProductCardFactory.AttachTactilePress(HeaderProfileBtn, 2.0, 6f);
+                ProductCardFactory.AttachTactilePress(AdminPreviewStoreBtn, 1.8, 6f);
+                ProductCardFactory.AttachTactilePress(AdminProfileBtn, 2.0, 6f);
                 ProductCardFactory.AttachTactilePress(TagHoodieBtn, 1.8, 4f);
                 ProductCardFactory.AttachTactilePress(TagBabydollBtn, 1.8, 4f);
                 ProductCardFactory.AttachTactilePress(CheckoutCartBtn, 2.4, 8f);
@@ -101,7 +103,7 @@ namespace catstume
 
                 RefreshHeaderAndCartDrawer();
 
-                string initialPage = Environment.GetEnvironmentVariable("CATSTUME_PAGE") ?? "Home";
+                string initialPage = Environment.GetEnvironmentVariable("CATSTUME_PAGE") ?? "Dashboard";
                 NavigateToTag(initialPage);
 
                 string? screenshotPath = Environment.GetEnvironmentVariable("CATSTUME_SCREENSHOT");
@@ -369,8 +371,14 @@ namespace catstume
                 StoreCatalogService.CurrentCategoryCode = categoryCode;
             }
 
+            UpdateHeaderMode(tag);
+
             switch (tag)
             {
+                case "Dashboard":
+                    SetActiveNavButton(NavDashboard);
+                    ContentFrame.Navigate(typeof(DashboardPage));
+                    break;
                 case "Categories":
                     SetActiveNavButton(NavCategories);
                     ContentFrame.Navigate(typeof(CategoriesPage));
@@ -418,10 +426,57 @@ namespace catstume
                     ContentFrame.Navigate(typeof(FavoritePage));
                     break;
                 default:
-                    SetActiveNavButton(NavCategories);
-                    ContentFrame.Navigate(typeof(CategoriesPage));
+                    SetActiveNavButton(NavDashboard);
+                    ContentFrame.Navigate(typeof(DashboardPage));
                     break;
             }
+        }
+
+        private void UpdateHeaderMode(string tag)
+        {
+            bool isStorefront = tag == "Home" || tag == "Category" || tag == "Discount" || tag == "Favorite";
+
+            if (isStorefront)
+            {
+                // Giao diện người mua hàng (Storefront preview)
+                AdminDbStatusBadge.Visibility = Visibility.Collapsed;
+                AdminPreviewStoreBtn.Visibility = Visibility.Collapsed;
+                AdminProfileBtn.Visibility = Visibility.Collapsed;
+
+                HeaderVoucherBtn.Visibility = Visibility.Visible;
+                HeaderCartButton.Visibility = Visibility.Visible;
+                HeaderProfileBtn.Visibility = Visibility.Visible;
+                HeaderTrendTagsPanel.Visibility = Visibility.Visible;
+
+                StorefrontPreviewNoticeBar.Visibility = Visibility.Visible;
+                HeaderSearchBox.PlaceholderText = "Tìm áo, váy, phụ kiện...";
+            }
+            else
+            {
+                // Giao diện quản trị viên (Admin workspace)
+                AdminDbStatusBadge.Visibility = Visibility.Visible;
+                AdminPreviewStoreBtn.Visibility = Visibility.Visible;
+                AdminProfileBtn.Visibility = Visibility.Visible;
+
+                HeaderVoucherBtn.Visibility = Visibility.Collapsed;
+                HeaderFavBtn.Visibility = Visibility.Collapsed;
+                HeaderCartButton.Visibility = Visibility.Collapsed;
+                HeaderProfileBtn.Visibility = Visibility.Collapsed;
+                HeaderTrendTagsPanel.Visibility = Visibility.Collapsed;
+
+                StorefrontPreviewNoticeBar.Visibility = Visibility.Collapsed;
+                HeaderSearchBox.PlaceholderText = "Tìm kiếm đơn hàng, khách hàng, mã SKU...";
+            }
+        }
+
+        private void AdminPreviewStoreBtn_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToTag("Home");
+        }
+
+        private void BackToDashboardBtn_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToTag("Dashboard");
         }
 
         private void NavButton_Click(object sender, RoutedEventArgs e)

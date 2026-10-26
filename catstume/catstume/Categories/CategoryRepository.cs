@@ -101,16 +101,29 @@ namespace catstume.Categories
             using var conn = CreateConnection();
             conn.Open();
 
-            string sql = @"
-                SELECT COUNT(*) 
-                FROM categories 
-                WHERE LOWER(TRIM(name)) = LOWER(TRIM(@name))
-                  AND (@excludeId IS NULL OR category_id <> @excludeId)";
-
-            using var cmd = new NpgsqlCommand(sql, conn);
+            string sql;
+            using var cmd = new NpgsqlCommand();
+            cmd.Connection = conn;
             cmd.Parameters.AddWithValue("name", name.Trim());
-            cmd.Parameters.AddWithValue("excludeId", excludeId.HasValue ? excludeId.Value : (object)DBNull.Value);
 
+            if (excludeId.HasValue)
+            {
+                sql = @"
+                    SELECT COUNT(*) 
+                    FROM categories 
+                    WHERE LOWER(TRIM(name)) = LOWER(TRIM(@name))
+                      AND category_id <> @excludeId";
+                cmd.Parameters.AddWithValue("excludeId", excludeId.Value);
+            }
+            else
+            {
+                sql = @"
+                    SELECT COUNT(*) 
+                    FROM categories 
+                    WHERE LOWER(TRIM(name)) = LOWER(TRIM(@name))";
+            }
+
+            cmd.CommandText = sql;
             long count = Convert.ToInt64(cmd.ExecuteScalar() ?? 0);
             return count > 0;
         }
@@ -130,7 +143,10 @@ namespace catstume.Categories
 
             using var cmd = new NpgsqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("name", name.Trim());
-            cmd.Parameters.AddWithValue("desc", string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description.Trim());
+            cmd.Parameters.Add(new NpgsqlParameter("desc", NpgsqlTypes.NpgsqlDbType.Text)
+            {
+                Value = string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description.Trim()
+            });
 
             return Convert.ToInt32(cmd.ExecuteScalar());
         }
@@ -153,7 +169,10 @@ namespace catstume.Categories
             using var cmd = new NpgsqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("id", categoryId);
             cmd.Parameters.AddWithValue("name", name.Trim());
-            cmd.Parameters.AddWithValue("desc", string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description.Trim());
+            cmd.Parameters.Add(new NpgsqlParameter("desc", NpgsqlTypes.NpgsqlDbType.Text)
+            {
+                Value = string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description.Trim()
+            });
             cmd.Parameters.AddWithValue("isActive", isActive);
 
             cmd.ExecuteNonQuery();

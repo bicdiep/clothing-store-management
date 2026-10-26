@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 
 namespace catstume.Core
 {
@@ -202,7 +202,7 @@ namespace catstume.Core
             _initialized = true;
 
             SeedCatalogData();
-            _ = TrySyncFromDatabaseAsync();
+            _ = SyncFromDatabaseAsync();
         }
 
         public static void NotifyStateChanged()
@@ -308,19 +308,193 @@ namespace catstume.Core
             return newOrder;
         }
 
-        private static async Task TrySyncFromDatabaseAsync()
+        public static async Task<bool> SyncFromDatabaseAsync()
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(AppConfig.Get("DB_HOST"))) return;
+                if (string.IsNullOrWhiteSpace(AppConfig.Get("DB_HOST"))) return false;
                 using var conn = Database.CreateConnection();
                 await conn.OpenAsync();
-                // If PostgreSQL database is configured and reachable, we can enrich stock/prices seamlessly
+
+                // 1. Đồng bộ danh mục từ bảng categories trong Supabase
+                var dbCategories = new List<CategoryItem>();
+                string catSql = @"
+                    SELECT c.category_id, c.name, COALESCE(c.description, '') AS description, COUNT(p.product_id) AS product_count
+                    FROM categories c
+                    LEFT JOIN products p ON c.category_id = p.category_id AND (p.status = 'Active' OR p.status IS NULL)
+                    WHERE c.is_active = true
+                    GROUP BY c.category_id, c.name, c.description
+                    ORDER BY c.category_id ASC";
+
+                using (var cmd = new NpgsqlCommand(catSql, conn))
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        int id = reader.GetInt32(0);
+                        string name = reader.GetString(1);
+                        string desc = reader.GetString(2);
+                        int count = Convert.ToInt32(reader.GetInt64(3));
+
+                        dbCategories.Add(new CategoryItem
+                        {
+                            Id = id,
+                            Code = id.ToString(),
+                            Name = name,
+                            Subtitle = string.IsNullOrWhiteSpace(desc) ? $"{count} sản phẩm" : desc,
+                            IconSvg = ResolveCategoryIcon(name),
+                            ProductCount = count
+                        });
+                    }
+                }
+
+                if (dbCategories.Count == 0) return false;
+
+                // 2. Đồng bộ sản phẩm từ bảng products trong Supabase
+                string prodSql = @"
+                    SELECT p.product_id, p.category_id, c.name AS category_name, p.name,
+                           COALESCE(p.brand, 'Catstume') AS brand,
+                           COALESCE(p.description, '') AS description,
+                           p.price, p.image_url, p.status,
+                           COALESCE(SUM(pv.stock_qty), 0) AS total_stock
+                    FROM products p
+                    JOIN categories c ON c.category_id = p.category_id
+                    LEFT JOIN product_variants pv ON pv.product_id = p.product_id
+                    WHERE (p.status = 'Active' OR p.status IS NULL) AND c.is_active = true
+                    GROUP BY p.product_id, p.category_id, c.name, p.name, p.brand, p.description, p.price, p.image_url, p.status
+                    ORDER BY p.product_id ASC";
+
+                var dbProducts = new List<ProductItem>();
+                using (var cmd = new NpgsqlCommand(prodSql, conn))
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        int pId = reader.GetInt32(0);
+                        int cId = reader.GetInt32(1);
+                        string cName = reader.GetString(2);
+                        string pName = reader.GetString(3);
+                        string brand = reader.GetString(4);
+                        string desc = reader.GetString(5);
+                        decimal price = reader.GetDecimal(6);
+                        string? img = reader.IsDBNull(7) ? null : reader.GetString(7);
+                        int stock = Convert.ToInt32(reader.GetInt64(9));
+
+                        dbProducts.Add(new ProductItem
+                        {
+                            Id = pId,
+                            CategoryId = cId,
+                            CategoryCode = cId.ToString(),
+                            CategoryName = cName,
+                            Name = pName,
+                            Brand = brand,
+                            Description = desc,
+                            Price = price,
+                            ImageUrl = img,
+                            StockQty = stock,
+                            IllustrationType = ResolveIllustrationType(cName, pName),
+                            BadgeText = stock <= 5 && stock > 0 ? "Sắp hết" : null,
+                            BadgeKind = stock <= 5 && stock > 0 ? "Sale" : "None"
+                        });
+                    }
+                }
+
+                // 3. Lấy biến thể size & màu từ bảng product_variants
+                try
+                {
+                    string varSql = "SELECT pv.product_id, pv.size, pv.color FROM product_variants pv ORDER BY pv.variant_id ASC";
+                    using var cmdVar = new NpgsqlCommand(varSql, conn);
+                    using var readerVar = await cmdVar.ExecuteReaderAsync();
+                    var prodDict = dbProducts.ToDictionary(p => p.Id);
+                    while (await readerVar.ReadAsync())
+                    {
+                        int pId = readerVar.GetInt32(0);
+                        string size = readerVar.GetString(1);
+                        string color = readerVar.GetString(2);
+                        if (prodDict.TryGetValue(pId, out var prod))
+                        {
+                            if (!prod.Sizes.Contains(size)) prod.Sizes.Add(size);
+                            if (!prod.Colors.Any(col => col.Name == color))
+                            {
+                                prod.Colors.Add(new ProductColorOption
+                                {
+                                    Name = color,
+                                    Hex = ResolveColorHex(color)
+                                });
+                            }
+                        }
+                    }
+                }
+                catch
+                {
+                    // Giữ kích thước mặc định nếu bảng variants chưa query được
+                }
+
+                int totalProdCount = dbProducts.Count;
+                var allCat = new CategoryItem
+                {
+                    Id = 0,
+                    Code = "all",
+                    Name = "Tất cả",
+                    Subtitle = $"{totalProdCount} thiết kế",
+                    IconSvg = "ms-appx:///Assets/Icons/category.svg",
+                    ProductCount = totalProdCount
+                };
+
+                _categories.Clear();
+                _categories.Add(allCat);
+                _categories.AddRange(dbCategories);
+
+                _products.Clear();
+                _products.AddRange(dbProducts);
+
+                NotifyStateChanged();
+                return true;
             }
-            catch
+            catch (Exception ex)
             {
-                // Fallback to canonical seed catalog gracefully without throwing UI exceptions
+                System.Diagnostics.Debug.WriteLine($"[StoreCatalogService] Supabase sync fallback: {ex.Message}");
+                return false;
             }
+        }
+
+        public static string ResolveCategoryIcon(string name)
+        {
+            string lower = name.ToLowerInvariant();
+            if (lower.Contains("thun") || lower.Contains("polo") || lower.Contains("tee")) return "ms-appx:///Assets/Icons/tshirt.svg";
+            if (lower.Contains("sơ mi") || lower.Contains("so mi") || lower.Contains("shirt")) return "ms-appx:///Assets/Icons/shirt.svg";
+            if (lower.Contains("khoác") || lower.Contains("khoac") || lower.Contains("jacket") || lower.Contains("bomber") || lower.Contains("len") || lower.Contains("hoodie")) return "ms-appx:///Assets/Icons/jacket.svg";
+            if (lower.Contains("váy") || lower.Contains("vay") || lower.Contains("đầm") || lower.Contains("dam") || lower.Contains("dress")) return "ms-appx:///Assets/Icons/dress.svg";
+            if (lower.Contains("quần") || lower.Contains("quan") || lower.Contains("jean") || lower.Contains("short") || lower.Contains("tây")) return "ms-appx:///Assets/Icons/pants.svg";
+            if (lower.Contains("phụ kiện") || lower.Contains("phu kien") || lower.Contains("mũ") || lower.Contains("nón") || lower.Contains("túi") || lower.Contains("accessory")) return "ms-appx:///Assets/Icons/accessory.svg";
+            return "ms-appx:///Assets/Icons/category.svg";
+        }
+
+        public static string ResolveIllustrationType(string categoryName, string productName)
+        {
+            string lower = (categoryName + " " + productName).ToLowerInvariant();
+            if (lower.Contains("hoodie")) return "Hoodie";
+            if (lower.Contains("bomber") || lower.Contains("khoác")) return "Bomber";
+            if (lower.Contains("sơ mi") || lower.Contains("so mi") || lower.Contains("linen") || lower.Contains("oxford")) return "LinenShirt";
+            if (lower.Contains("babydoll") || lower.Contains("đầm") || lower.Contains("dam")) return "BabydollDress";
+            if (lower.Contains("chân váy") || lower.Contains("váy")) return "Skirt";
+            if (lower.Contains("jeans") || lower.Contains("jean") || lower.Contains("cargo") || lower.Contains("quần")) return "CargoPants";
+            if (lower.Contains("túi") || lower.Contains("mũ") || lower.Contains("phụ kiện")) return "BowAccessory";
+            if (lower.Contains("thun") || lower.Contains("tee") || lower.Contains("polo")) return "LuckyCatTee";
+            return "Hoodie";
+        }
+
+        public static string ResolveColorHex(string colorName)
+        {
+            string lower = colorName.ToLowerInvariant();
+            if (lower.Contains("đen") || lower.Contains("black")) return "#1E293B";
+            if (lower.Contains("trắng") || lower.Contains("white")) return "#F8FAFC";
+            if (lower.Contains("xám") || lower.Contains("grey") || lower.Contains("gray")) return "#94A3B8";
+            if (lower.Contains("hồng") || lower.Contains("pink")) return "#F43F6E";
+            if (lower.Contains("xanh dương") || lower.Contains("blue")) return "#38BDF8";
+            if (lower.Contains("xanh navy") || lower.Contains("navy")) return "#1E3A8A";
+            if (lower.Contains("be") || lower.Contains("kem") || lower.Contains("beige")) return "#E6CCB2";
+            return "#F43F6E";
         }
 
         private static void SeedCatalogData()

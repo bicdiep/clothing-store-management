@@ -119,20 +119,21 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- ── A. Official Brand Logo (Exact Aspect Ratio) ── -->
-                <Button x:Name="LogoHomeBtn"
-                        Grid.Column="0"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Padding="2,0"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Click="LogoButton_Click">
-                    <Image Source="ms-appx:///Assets/Elements/logoasset.png"
-                           Height="44"
-                           Stretch="Uniform"
-                           VerticalAlignment="Center"/>
-                </Button>
+                <!-- ── A. Official Brand Logo ── -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <Button x:Name="LogoHomeBtn"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="2,0"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Click="LogoButton_Click">
+                        <Image Source="ms-appx:///Assets/Elements/logoasset.png"
+                               Height="44"
+                               Stretch="Uniform"
+                               VerticalAlignment="Center"/>
+                    </Button>
+                </StackPanel>
 
                 <!-- ── B. Clean Pill Search Bar with Trend Shortcuts (Aligned with Hero Left) ── -->
                 <Border x:Name="SearchGlassBorder"
@@ -176,28 +177,33 @@
                                     Orientation="Horizontal"
                                     Spacing="6"
                                     VerticalAlignment="Center">
-                            <Button x:Name="TagHoodieBtn"
-                                    Background="{ThemeResource SecondarySoftBrush}"
-                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                    BorderThickness="1,1,1,1.8"
-                                    CornerRadius="14"
-                                    Height="28"
-                                    Padding="10,0"
-                                    Tag="Hoodie"
-                                    Click="QuickSearchTag_Click">
-                                <TextBlock Text="#Hoodie" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
-                            </Button>
-                            <Button x:Name="TagBabydollBtn"
-                                    Background="{ThemeResource SecondarySoftBrush}"
-                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                    BorderThickness="1,1,1,1.8"
-                                    CornerRadius="14"
-                                    Height="28"
-                                    Padding="10,0"
-                                    Tag="Babydoll"
-                                    Click="QuickSearchTag_Click">
-                                <TextBlock Text="#Babydoll" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
-                            </Button>
+                            <StackPanel x:Name="HeaderTrendTagsPanel"
+                                        Orientation="Horizontal"
+                                        Spacing="6"
+                                        VerticalAlignment="Center">
+                                <Button x:Name="TagHoodieBtn"
+                                        Background="{ThemeResource SecondarySoftBrush}"
+                                        BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                        BorderThickness="1,1,1,1.8"
+                                        CornerRadius="14"
+                                        Height="28"
+                                        Padding="10,0"
+                                        Tag="Hoodie"
+                                        Click="QuickSearchTag_Click">
+                                    <TextBlock Text="#Hoodie" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
+                                </Button>
+                                <Button x:Name="TagBabydollBtn"
+                                        Background="{ThemeResource SecondarySoftBrush}"
+                                        BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                        BorderThickness="1,1,1,1.8"
+                                        CornerRadius="14"
+                                        Height="28"
+                                        Padding="10,0"
+                                        Tag="Babydoll"
+                                        Click="QuickSearchTag_Click">
+                                    <TextBlock Text="#Babydoll" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
+                                </Button>
+                            </StackPanel>
                             <Button x:Name="ClearSearchBtn"
                                     Visibility="Collapsed"
                                     Background="{ThemeResource PrimaryPaleBrush}"
@@ -315,8 +321,8 @@
                     </Button>
 
                     <!-- Hidden Fav Badge holder for code-behind sync -->
-                    <Button x:Name="HeaderFavBtn" Visibility="Collapsed" Click="FavoriteQuick_Click">
-                        <StackPanel>
+                    <Button x:Name="HeaderFavBtn" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0" Width="0" Height="0" Padding="0" Click="FavoriteQuick_Click">
+                        <StackPanel Visibility="Collapsed">
                             <TextBlock x:Name="HeaderFavBadgeText" Text="3"/>
                             <TextBlock x:Name="NavFavCountText" Text="3"/>
                             <TextBlock x:Name="NavCartCountText" Text="3"/>
@@ -367,6 +373,74 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
+
+                    <!-- ── Admin Mode Tools (Shown in Admin Workspace) ── -->
+                    <!-- 6. Admin DB Connection Badge -->
+                    <Border x:Name="AdminDbStatusBadge"
+                            Background="#F0FDF4"
+                            BorderBrush="#BBF7D0"
+                            BorderThickness="1"
+                            CornerRadius="18"
+                            Height="38"
+                            Padding="12,0"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="#16A34A"/>
+                            <TextBlock Text="Supabase Online" FontSize="11" FontWeight="Bold" Foreground="#15803D" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 7. Admin Quick Preview Store Button -->
+                    <Button x:Name="AdminPreviewStoreBtn"
+                            Background="{ThemeResource SecondarySoftBrush}"
+                            BorderBrush="{ThemeResource BorderSubtleBrush}"
+                            BorderThickness="1,1,1,1.8"
+                            CornerRadius="19"
+                            Height="40"
+                            Padding="13,0"
+                            Click="AdminPreviewStoreBtn_Click"
+                            ToolTipService.ToolTip="Xem trước giao diện khách hàng nhìn thấy">
+                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE7B3;" FontSize="13" Foreground="{ThemeResource SecondaryDarkBrush}"/>
+                            <TextBlock Text="Xem Cửa hàng ↗" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- 8. Admin Profile Pill (Quản trị viên) -->
+                    <Button x:Name="AdminProfileBtn"
+                            Background="{StaticResource SoftGlassPillBtnBrush}"
+                            BorderBrush="{StaticResource SoftGlassBorderBrush}"
+                            BorderThickness="1.2"
+                            CornerRadius="21"
+                            Height="42"
+                            Padding="5,0,14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                            <Border Width="32" Height="32"
+                                    CornerRadius="16"
+                                    Background="{StaticResource PrimaryGradientBrush}">
+                                <TextBlock Text="AD"
+                                           FontSize="11.5"
+                                           FontWeight="ExtraBold"
+                                           Foreground="White"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Quản trị viên" FontSize="12.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Quản trị hệ thống" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Width="220" Spacing="8">
+                                    <TextBlock Text="Tài khoản Quản trị" FontSize="13.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Vai trò: Quản trị hệ thống Catstume" FontSize="11.5" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                    <Border Height="1" Background="{ThemeResource SoftDividerBrush}"/>
+                                    <TextBlock Text="Đồ án: Quản lý cửa hàng thời trang" FontSize="11" Foreground="{ThemeResource TextMutedBrush}"/>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -403,9 +477,24 @@
                             <!-- Nhãn phân hệ Quản trị (Admin) -->
                             <TextBlock Text="QUẢN TRỊ VIÊN" FontSize="10.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextMutedBrush}" Margin="8,2,0,4"/>
 
+                            <!-- 0. Dashboard Tổng quan (Diệp phụ trách) -->
+                            <Button x:Name="NavDashboard"
+                                    Style="{StaticResource NavButtonActiveStyle}"
+                                    Click="NavButton_Click"
+                                    Tag="Dashboard">
+                                <Grid HorizontalAlignment="Stretch">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
+                                            <FontIcon Glyph="&#xE9D2;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                                        </Border>
+                                        <TextBlock Text="Dashboard" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+
                             <!-- 1. Danh mục (Diệp phụ trách) -->
                             <Button x:Name="NavCategories"
-                                    Style="{StaticResource NavButtonActiveStyle}"
+                                    Style="{StaticResource NavButtonStyle}"
                                     Click="NavButton_Click"
                                     Tag="Categories">
                                 <Grid HorizontalAlignment="Stretch">
@@ -509,7 +598,7 @@
                                         <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
                                             <Image Source="ms-appx:///Assets/Icons/home_pink.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="Cửa hàng" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Cửa hàng (Xem trước)" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Button>
@@ -581,7 +670,43 @@
             <!-- MAIN CONTENT WORKSPACE + SLIDE-OVER GLASS CART DRAWER        -->
             <!-- ════════════════════════════════════════════════════════════ -->
             <Grid Grid.Column="1">
-                <Frame x:Name="ContentFrame"/>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Storefront Preview Mode Notification Bar -->
+                    <Border x:Name="StorefrontPreviewNoticeBar"
+                            Grid.Row="0"
+                            Visibility="Collapsed"
+                            Background="#F0F9FF"
+                            BorderBrush="#BAE6FD"
+                            BorderThickness="0,0,0,1"
+                            Padding="22,8">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                <Border Width="22" Height="22" CornerRadius="11" Background="#0284C7">
+                                    <FontIcon Glyph="&#xE7B3;" FontSize="11" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="CHẾ ĐỘ XEM TRƯỚC: Đây là giao diện người mua hàng nhìn thấy khi ghé thăm Catstume Store"
+                                           FontSize="12" FontWeight="Bold" Foreground="#0369A1" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button x:Name="BackToDashboardBtn"
+                                    HorizontalAlignment="Right"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="8,2"
+                                    Click="BackToDashboardBtn_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <TextBlock Text="← Quay lại Dashboard Quản trị" FontSize="11.5" FontWeight="Bold" Foreground="#0284C7"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Frame x:Name="ContentFrame" Grid.Row="1"/>
+                </Grid>
 
                 <InfoBar x:Name="GlobalNotificationBar"
                          IsOpen="False"

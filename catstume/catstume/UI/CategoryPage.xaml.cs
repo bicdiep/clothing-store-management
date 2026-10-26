@@ -24,7 +24,7 @@ namespace catstume.UI
             Unloaded += CategoryPage_Unloaded;
         }
 
-        private void CategoryPage_Loaded(object sender, RoutedEventArgs e)
+        private async void CategoryPage_Loaded(object sender, RoutedEventArgs e)
         {
             _activeCatCode = StoreCatalogService.CurrentCategoryCode ?? "all";
             StoreCatalogService.StateChanged += OnStateChanged;
@@ -37,6 +37,14 @@ namespace catstume.UI
 
             RenderCategoryPills();
             RenderFilteredProducts();
+
+            // Tự động đồng bộ danh mục và sản phẩm mới nhất từ Supabase
+            bool synced = await StoreCatalogService.SyncFromDatabaseAsync();
+            if (synced)
+            {
+                RenderCategoryPills();
+                RenderFilteredProducts();
+            }
         }
 
         private void CategoryPage_Unloaded(object sender, RoutedEventArgs e)
@@ -46,7 +54,11 @@ namespace catstume.UI
 
         private void OnStateChanged()
         {
-            DispatcherQueue.TryEnqueue(RenderFilteredProducts);
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                RenderCategoryPills();
+                RenderFilteredProducts();
+            });
         }
 
         private void RenderCategoryPills()
@@ -121,7 +133,8 @@ namespace catstume.UI
 
             if (_activeCatCode != "all")
             {
-                q = q.Where(p => string.Equals(p.CategoryCode, _activeCatCode, StringComparison.OrdinalIgnoreCase));
+                q = q.Where(p => string.Equals(p.CategoryCode, _activeCatCode, StringComparison.OrdinalIgnoreCase) ||
+                                 p.CategoryId.ToString() == _activeCatCode);
             }
 
             q = _priceFilter switch
@@ -141,13 +154,56 @@ namespace catstume.UI
             }
 
             var list = q.ToList();
-            var catObj = StoreCatalogService.Categories.FirstOrDefault(c => c.Code == _activeCatCode);
+            var catObj = StoreCatalogService.Categories.FirstOrDefault(c =>
+                string.Equals(c.Code, _activeCatCode, StringComparison.OrdinalIgnoreCase) ||
+                c.Id.ToString() == _activeCatCode);
             SelectedCategoryTitle.Text = catObj == null || catObj.Code == "all" ? "Danh mục thời trang" : catObj.Name;
             ResultCountText.Text = $"{list.Count} SP";
 
-            foreach (var p in list)
+            if (list.Count == 0)
             {
-                CategoryProductsWrapPanel.Children.Add(ProductCardFactory.CreateProductCard(p));
+                var emptyCard = new Border
+                {
+                    Background = (Brush)Application.Current.Resources["GlassCardBrush"],
+                    BorderBrush = (Brush)Application.Current.Resources["Glass3DBorderBrush"],
+                    BorderThickness = new Thickness(1.2, 1.2, 1.2, 3),
+                    CornerRadius = new CornerRadius(16),
+                    Padding = new Thickness(36, 28, 36, 28),
+                    Margin = new Thickness(0, 16, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Child = new StackPanel
+                    {
+                        Spacing = 8,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        Children =
+                        {
+                            ProductCardFactory.CreateSvgIcon("category.svg", 32),
+                            new TextBlock
+                            {
+                                Text = "Chưa có sản phẩm trong danh mục này",
+                                FontSize = 14,
+                                FontWeight = FontWeights.Bold,
+                                Foreground = ProductCardFactory.BrushFromHex("#1A2138"),
+                                HorizontalAlignment = HorizontalAlignment.Center
+                            },
+                            new TextBlock
+                            {
+                                Text = "Vui lòng chọn danh mục khác hoặc quay lại sau.",
+                                FontSize = 12,
+                                Foreground = ProductCardFactory.BrushFromHex("#64748B"),
+                                HorizontalAlignment = HorizontalAlignment.Center
+                            }
+                        }
+                    }
+                };
+                CategoryProductsWrapPanel.Children.Add(emptyCard);
+            }
+            else
+            {
+                foreach (var p in list)
+                {
+                    CategoryProductsWrapPanel.Children.Add(ProductCardFactory.CreateProductCard(p));
+                }
             }
         }
 

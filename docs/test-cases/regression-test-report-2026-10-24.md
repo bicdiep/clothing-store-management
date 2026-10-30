@@ -8,15 +8,18 @@
 
 ## Tổng hợp
 
-| Tổng test case | PASS | FAIL | Bị chặn | Tỷ lệ đạt |
-|---:|---:|---:|---:|---:|
-| 110 | 108 | 2 | 0 | 98.18% |
+| Lần chạy | Tổng test case | PASS | FAIL | Bị chặn | Tỷ lệ đạt |
+|---|---:|---:|---:|---:|---:|
+| Ban đầu (24/10/2026) | 110 | 108 | 2 | 0 | 98.18% |
+| Chạy lại sau sửa lỗi | 110 | 110 | 0 | 0 | 100% |
+
+Sau khi CAT-002 và CAT-003 được sửa, người kiểm thử đã chạy lại toàn bộ 110 test case hồi quy và tất cả đều đạt. Bảng kết quả theo từng ca bên dưới lưu kết quả của lần chạy ban đầu; tổng hợp lần chạy lại được ghi riêng ở trên và cuối báo cáo.
 
 ## Danh sách test case theo nhóm
 
 ### BẢNG TEST CASE MODULE SẢN PHẨM VÀ TỒN KHO (PRODUCT & INVENTORY MODULE) [Task K8]
 
-| Mã test case | Tên test case | Kết quả hồi quy |
+| Mã test case | Tên test case | Kết quả lần chạy ban đầu |
 |---|---|:---:|
 | **SP-001** | [Happy Path] Thêm sản phẩm hợp lệ | **PASS** |
 | **SP-002** | [Validation] Tên sản phẩm rỗng | **PASS** |
@@ -144,10 +147,14 @@
 | **UI-006** | [Loading] Trạng thái tải khi làm mới báo cáo | **PASS** |
 | **UI-007** | [KPI Navigation] Mở module tương ứng từ thẻ KPI | **PASS** |
 
-## Kết luận
+## Kết luận lần chạy ban đầu
 
-Tổng cộng **108/110 test case PASS (98.18%)**, **2 FAIL**, **0 bị chặn**.
+Lần chạy ban đầu ghi nhận **108/110 test case PASS (98.18%)**, **2 FAIL**, **0 bị chặn**.
 
-Hai test case không đạt là **CAT-002 – Thêm danh mục hợp lệ** và **CAT-003 – Chặn tên danh mục trùng**. Cả hai phát sinh `Npgsql.PostgresException`, SQLSTATE `42P08`: `could not determine data type of parameter $2` (POSITION: 153).
+Hai ca chưa đạt là **CAT-002 – Thêm danh mục hợp lệ** và **CAT-003 – Chặn tên danh mục trùng**. Cả hai phát sinh `Npgsql.PostgresException`, SQLSTATE `42P08`: `could not determine data type of parameter $2` (POSITION: 153).
 
 Các bước thực hiện, dữ liệu kiểm thử, kết quả mong đợi và thực tế được trình bày trong từng file test case tương ứng tại `docs/test-cases`.
+
+## Cập nhật sau khi sửa lỗi
+
+Sau khi Diệp sửa hai lỗi trên, người kiểm thử đã chạy lại **toàn bộ 110/110 test case hồi quy**; tất cả đều **PASS** (**0 FAIL, 0 bị chặn; tỷ lệ đạt 100%**), bao gồm CAT-002 và CAT-003. Kết quả **108/110** trong phần kết luận ban đầu và các trạng thái ở bảng chi tiết được giữ lại để phản ánh lần chạy ngày 24/10/2026; kết quả chạy lại là kết quả mới nhất.

@@ -23,13 +23,17 @@ Dựa trên phiếu giao việc **Task K9** và các tính năng **D1-D5** của
 4. **Kiểm tra giao diện dùng chung và điều hướng (D1-D2)**: Điều hướng đúng trang, thông báo và xác nhận rõ ràng, trạng thái tải/không có dữ liệu dễ hiểu, giao diện không bị cắt hoặc chồng lấn.
 5. **Kiểm thử hồi quy**: Sau khi sửa lỗi, chạy lại test case lỗi và các luồng liên quan; ghi Issue cho lỗi tìm thấy và báo Thư các tiêu chí còn thiếu.
 
-## 2. Tổng hợp kết quả kiểm thử (Test Summary Dashboard)
+## 2. Tổng hợp kết quả kiểm thử ban đầu (Test Summary Dashboard)
 
 | Tổng số Test Cases | Pass | Fail | Blocked | Tỷ lệ Đạt (Pass Rate) | Đánh giá |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **35** | **33** | **2** | **0** | **94.29%** | **CÒN 2 LỖI CẦN SỬA** |
+| **35** | **33** | **2** | **0** | **94.29%** | **KẾT QUẢ LẦN CHẠY BAN ĐẦU** |
+
+Kết quả trên là của lần chạy ban đầu. Sau khi sửa hai lỗi, toàn bộ 35 test case của bộ này đã được chạy lại và đều PASS; xem mục 5.
 
 ## 3. Danh mục Test Cases chi tiết
+
+Trạng thái và kết quả thực tế trong các bảng dưới đây phản ánh lần chạy ban đầu; kết quả kiểm thử lại hai ca lỗi được ghi riêng ở mục 5.
 
 ### Nhóm 1: Quản lý Danh mục (Category Management - D3)
 
@@ -89,7 +93,18 @@ Dựa trên phiếu giao việc **Task K9** và các tính năng **D1-D5** của
    - Đối chiếu doanh thu ngày/tháng, top sản phẩm, trạng thái đơn và KPI với dữ liệu thực tế trong DB; kiểm tra cả trạng thái rỗng và lỗi kết nối.
 3. **Về giao diện và điều hướng (D1-D2)**:
    - Kiểm tra menu, trạng thái tải, thông báo, hộp thoại xác nhận và bố cục các trang thuộc phạm vi Diệp.
-4. **Kết quả thực thi**:
-   - Có **35 Test Cases** sau khi bỏ REP-014. Kết quả: **33 PASS, 2 FAIL, 0 NOT RUN**.
-   - CAT-002 và CAT-003 cùng gặp `Npgsql.PostgresException 42P08`: không xác định được kiểu dữ liệu parameter `$2` (POSITION 153); cần sửa lỗi rồi kiểm thử lại hai case này.
-   - Khi phát hiện lỗi, tạo Issue riêng có bước tái hiện, gán cho Diệp; sau khi sửa cần chạy lại test lỗi và các test hồi quy liên quan, rồi gửi danh sách mục còn thiếu cho Thư.
+4. **Kết quả thực thi ban đầu**:
+   - Có **35 Test Cases** sau khi bỏ REP-014. Lần chạy đầu ghi nhận **33 PASS, 2 FAIL, 0 NOT RUN**.
+   - CAT-002 và CAT-003 ban đầu gặp `Npgsql.PostgresException 42P08` khi thêm danh mục hợp lệ và kiểm tra tên danh mục trùng.
+   - Sau khi thành viên phụ trách Danh mục sửa lỗi, toàn bộ 35 ca đã được chạy lại và đều đạt; chi tiết được ghi ở mục 5.
+
+## 5. Cập nhật kiểm thử sau khi sửa lỗi
+
+Sau khi Diệp sửa hai lỗi ở chức năng Danh mục, người kiểm thử đã chạy lại toàn bộ **35/35 test case** trong bộ Danh mục, Thống kê và Giao diện; tất cả đều **PASS**.
+
+| ID | Kiểm thử lại | Kết quả | Trạng thái sau sửa |
+|---|---|---|---|
+| **CAT-002** | Thêm danh mục hợp lệ; xác nhận danh mục được lưu và xuất hiện trong danh sách. | Thao tác hoàn tất theo kết quả mong đợi. | **PASS** |
+| **CAT-003** | Thêm tên danh mục đã tồn tại; xác nhận hệ thống từ chối và không tạo bản ghi trùng. | Hệ thống từ chối tên trùng theo kết quả mong đợi. | **PASS** |
+
+Hai dòng trên nêu chi tiết kết quả của các ca từng lỗi. Trong lần chạy lại toàn bộ, **35/35 ca đạt (100%)**, **0 FAIL**, **0 NOT RUN**. Bảng chi tiết ở mục 3 và số liệu **33 PASS, 2 FAIL** ở mục 2 được giữ làm lịch sử của lần chạy ban đầu.

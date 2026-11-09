@@ -1,0 +1,6 @@
+@catstume.Api_HostAddress = http://localhost:5008
+
+GET {{catstume.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -15,6 +15,9 @@ namespace catstume.Core
         private static readonly Dictionary<string, string> _fileValues = new();
         private static bool _loaded;
 
+        /// <summary>Địa chỉ gốc của Web API (mặc định: http://localhost:5000/api).</summary>
+        public static string ApiBaseUrl => Get("API_BASE_URL") ?? "http://localhost:5000/api";
+
         /// <summary>Lấy giá trị cấu hình, trả về null nếu không có.</summary>
         public static string? Get(string name)
         {

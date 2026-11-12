@@ -1,5 +1,8 @@
 using catstume.Api.Configuration;
+using catstume.Api.Data;
 using catstume.Api.Middlewares;
+using catstume.Api.Repositories;
+using catstume.Api.Services;
 using Microsoft.OpenApi.Models;
 
 // 1. Nạp file cấu hình .env trước khi khởi tạo WebApplication
@@ -11,6 +14,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
+
+// Đăng ký dịch vụ CSDL và Repositories (Task K12 - Sản phẩm, Biến thể, Tồn kho)
+builder.Services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IVariantRepository, VariantRepository>();
+builder.Services.AddScoped<InventoryRepository>();
+builder.Services.AddScoped<IInventoryRepository>(sp => sp.GetRequiredService<InventoryRepository>());
+builder.Services.AddScoped<IInventoryTransactionService>(sp => sp.GetRequiredService<InventoryRepository>());
 
 // 3. Cấu hình Swagger kèm nút "Authorize" hỗ trợ JWT Bearer Token
 builder.Services.AddSwaggerGen(options =>

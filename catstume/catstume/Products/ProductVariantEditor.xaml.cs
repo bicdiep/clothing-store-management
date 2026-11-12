@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using catstume.Core;
+using catstume.Services;
 using catstume.Shared;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -107,6 +108,10 @@ namespace catstume.Products
                     ? "Đã thêm biến thể. Tồn kho ban đầu là 0."
                     : "Đã cập nhật thông tin biến thể; tồn kho được giữ nguyên.", InfoBarSeverity.Success);
             }
+            catch (ApiException ex)
+            {
+                await DialogHelper.ShowErrorAsync(!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message, "Lỗi từ máy chủ", XamlRoot);
+            }
             catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
             {
                 string message = ex.ConstraintName?.Contains("sku", StringComparison.OrdinalIgnoreCase) == true
@@ -206,6 +211,10 @@ namespace catstume.Products
                 if (_editingVariantId == variantId)
                     ResetForm();
                 SetStatus("Đã xóa biến thể.", InfoBarSeverity.Success);
+            }
+            catch (ApiException ex)
+            {
+                SetStatus(!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message);
             }
             catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
             {

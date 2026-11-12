@@ -1,206 +1,537 @@
+using System;
 using System.Collections.Generic;
-using Npgsql;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using catstume.Core.DTOs.Inventory;
+using catstume.Core.DTOs.Products;
 using catstume.Orders.Models;
 using catstume.Orders.Services;
+using catstume.Services;
+using Npgsql;
 
 namespace catstume.Products
 {
     /// <summary>
-    /// Service sản phẩm thật cho các module khác gọi.
-    /// Search/Get dùng connection do repository quản lý; các thao tác tồn kho
-    /// nhận connection/transaction của luồng tạo hoặc hủy đơn.
+    /// Service sản phẩm và tồn kho cho WinUI 3 (Kiến trúc 3 tầng - Task K12).
+    /// Giao tiếp hoàn toàn qua Web API thông qua ApiClient.Instance.
+    /// Giữ constructor và fallback cho DeductStock/RestoreStock nhằm tương thích ngược với luồng đơn hàng giữa kỳ.
     /// </summary>
     public sealed class ProductService : IProductService
     {
-        /// <summary>Repository thực hiện truy cập PostgreSQL cho module sản phẩm.</summary>
-        private readonly ProductRepository _repository;
+        private readonly ProductRepository? _fallbackRepository;
 
-        /// <summary>Tạo service sử dụng repository sản phẩm PostgreSQL mặc định.</summary>
         public ProductService() : this(new ProductRepository()) { }
 
-        /// <summary>Tạo service với repository được cung cấp, thuận tiện cho thay thế hoặc kiểm thử phụ thuộc.</summary>
-        /// <param name="repository">Repository chịu trách nhiệm truy vấn và cập nhật dữ liệu sản phẩm.</param>
-        public ProductService(ProductRepository repository)
+        public ProductService(ProductRepository? repository)
         {
-            _repository = repository;
+            _fallbackRepository = repository;
         }
 
-        /// <summary>Lấy toàn bộ sản phẩm theo thứ tự mới nhất trước.</summary>
-        public List<Product> GetAllProducts() => _repository.GetAllProducts();
+        #region Sản phẩm (Products)
 
-        /// <summary>Kiểm tra điều kiện lọc hợp lệ rồi tìm sản phẩm khớp các tiêu chí.</summary>
-        /// <param name="filter">Từ khóa, danh mục, khoảng giá và trạng thái cần áp dụng.</param>
-        /// <returns>Danh sách sản phẩm thỏa tất cả điều kiện lọc.</returns>
-        public List<Product> SearchProducts(ProductFilter filter)
+        /// <summary>Lấy toàn bộ sản phẩm theo thứ tự mới nhất trước qua API.</summary>
+        public List<Product> GetAllProducts() =>
+            GetAllProductsAsync().GetAwaiter().GetResult();
+
+        public async Task<List<Product>> GetAllProductsAsync()
         {
-            System.ArgumentNullException.ThrowIfNull(filter);
+            var dtos = await ApiClient.Instance.GetAsync<List<ProductDto>>("products");
+            return dtos?.Select(MapToProduct).ToList() ?? new List<Product>();
+        }
+
+        /// <summary>Kiểm tra điều kiện lọc hợp lệ rồi tìm sản phẩm khớp các tiêu chí qua API.</summary>
+        public List<Product> SearchProducts(ProductFilter filter) =>
+            SearchProductsAsync(filter).GetAwaiter().GetResult();
+
+        public async Task<List<Product>> SearchProductsAsync(ProductFilter filter)
+        {
+            ArgumentNullException.ThrowIfNull(filter);
             if (filter.CategoryId is <= 0)
-                throw new System.ArgumentOutOfRangeException(nameof(filter.CategoryId));
+                throw new ArgumentOutOfRangeException(nameof(filter.CategoryId));
             if (filter.MinimumPrice is < 0)
-                throw new System.ArgumentOutOfRangeException(nameof(filter.MinimumPrice), "Giá tối thiểu không được âm.");
+                throw new ArgumentOutOfRangeException(nameof(filter.MinimumPrice), "Giá tối thiểu không được âm.");
             if (filter.MaximumPrice is < 0)
-                throw new System.ArgumentOutOfRangeException(nameof(filter.MaximumPrice), "Giá tối đa không được âm.");
+                throw new ArgumentOutOfRangeException(nameof(filter.MaximumPrice), "Giá tối đa không được âm.");
             if (filter.MinimumPrice.HasValue && filter.MaximumPrice.HasValue &&
                 filter.MinimumPrice.Value > filter.MaximumPrice.Value)
-                throw new System.ArgumentException("Giá tối thiểu không được lớn hơn giá tối đa.", nameof(filter));
-            return _repository.SearchProducts(filter);
+                throw new ArgumentException("Giá tối thiểu không được lớn hơn giá tối đa.", nameof(filter));
+
+            var query = new StringBuilder("products?");
+            if (!string.IsNullOrWhiteSpace(filter.Keyword))
+                query.Append($"keyword={Uri.EscapeDataString(filter.Keyword.Trim())}&");
+            if (filter.CategoryId.HasValue)
+                query.Append($"categoryId={filter.CategoryId.Value}&");
+            if (filter.MinimumPrice.HasValue)
+                query.Append($"minPrice={filter.MinimumPrice.Value}&");
+            if (filter.MaximumPrice.HasValue)
+                query.Append($"maxPrice={filter.MaximumPrice.Value}&");
+            if (filter.IsActive.HasValue)
+                query.Append($"isActive={filter.IsActive.Value}&");
+
+            string endpoint = query.ToString().TrimEnd('&', '?');
+            var dtos = await ApiClient.Instance.GetAsync<List<ProductDto>>(endpoint);
+            return dtos?.Select(MapToProduct).ToList() ?? new List<Product>();
         }
 
-        /// <summary>Lấy danh mục đang hoạt động để điền vào biểu mẫu sản phẩm.</summary>
-        /// <param name="includeCategoryId">Danh mục cần giữ trong danh sách khi sửa sản phẩm dù đã ngưng hoạt động.</param>
-        /// <returns>Danh sách lựa chọn danh mục theo tên.</returns>
+        /// <summary>Lấy danh mục đang hoạt động để điền vào biểu mẫu sản phẩm qua API.</summary>
         public List<CategoryOption> GetCategories(int? includeCategoryId = null) =>
-            _repository.GetCategories(includeCategoryId);
+            GetCategoriesAsync(includeCategoryId).GetAwaiter().GetResult();
 
-        /// <summary>Chuẩn hóa, kiểm tra và lưu sản phẩm; danh sách rỗng nghĩa là thành công.</summary>
-        /// <summary>Chuẩn hóa, kiểm tra dữ liệu và tạo mới hoặc cập nhật sản phẩm.</summary>
-        /// <param name="product">Thông tin sản phẩm cần lưu; ProductId bằng 0 được hiểu là tạo mới.</param>
-        /// <returns>Các lỗi kiểm tra; danh sách rỗng nghĩa là lưu thành công.</returns>
-        public List<string> SaveProduct(Product product)
+        public async Task<List<CategoryOption>> GetCategoriesAsync(int? includeCategoryId = null)
+        {
+            string endpoint = includeCategoryId.HasValue
+                ? $"products/categories?includeCategoryId={includeCategoryId.Value}"
+                : "products/categories";
+
+            try
+            {
+                var dtos = await ApiClient.Instance.GetAsync<List<CategoryOptionDto>>(endpoint);
+                if (dtos != null && dtos.Count > 0)
+                {
+                    return dtos.Select(d => new CategoryOption
+                    {
+                        CategoryId = d.CategoryId,
+                        Name = d.Name,
+                        IsActive = d.IsActive
+                    }).ToList();
+                }
+            }
+            catch
+            {
+                // Fallback nếu API categories tạm thời chưa nạp
+                if (_fallbackRepository != null)
+                {
+                    return _fallbackRepository.GetCategories(includeCategoryId);
+                }
+            }
+
+            return new List<CategoryOption>();
+        }
+
+        /// <summary>Chuẩn hóa, kiểm tra và lưu sản phẩm qua API; danh sách rỗng nghĩa là thành công.</summary>
+        public List<string> SaveProduct(Product product) =>
+            SaveProductAsync(product).GetAwaiter().GetResult();
+
+        public async Task<List<string>> SaveProductAsync(Product product)
         {
             ProductValidator.Normalize(product);
             List<string> errors = ProductValidator.Validate(product);
             if (errors.Count > 0)
                 return errors;
 
-            product.ProductId = _repository.SaveProduct(product);
-            return errors;
+            try
+            {
+                if (product.ProductId == 0)
+                {
+                    var req = new CreateProductRequest
+                    {
+                        CategoryId = product.CategoryId,
+                        Name = product.Name,
+                        Brand = product.Brand,
+                        Description = product.Description,
+                        Price = product.Price,
+                        ImageUrl = product.ImageUrl,
+                        IsActive = product.IsActive
+                    };
+
+                    var created = await ApiClient.Instance.PostAsync<CreateProductRequest, ProductDto>("products", req);
+                    if (created != null)
+                    {
+                        product.ProductId = created.ProductId;
+                    }
+                }
+                else
+                {
+                    var req = new UpdateProductRequest
+                    {
+                        CategoryId = product.CategoryId,
+                        Name = product.Name,
+                        Brand = product.Brand,
+                        Description = product.Description,
+                        Price = product.Price,
+                        ImageUrl = product.ImageUrl,
+                        IsActive = product.IsActive
+                    };
+
+                    await ApiClient.Instance.PutAsync<UpdateProductRequest, ProductDto>($"products/{product.ProductId}", req);
+                }
+                return errors;
+            }
+            catch (ApiException ex)
+            {
+                errors.Add(!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message);
+                return errors;
+            }
+            catch (Exception ex)
+            {
+                errors.Add(ex.Message);
+                return errors;
+            }
         }
 
-        /// <summary>Chuyển trạng thái đang bán/ngưng bán mà không xóa dữ liệu sản phẩm.</summary>
-        /// <param name="productId">Mã sản phẩm cần đổi trạng thái.</param>
-        /// <param name="isActive">True để mở bán, false để ngưng bán.</param>
-        /// <returns>True nếu có sản phẩm được cập nhật.</returns>
-        public bool SetProductActive(int productId, bool isActive)
+        /// <summary>Chuyển trạng thái đang bán/ngưng bán qua API mà không xóa dữ liệu sản phẩm.</summary>
+        public bool SetProductActive(int productId, bool isActive) =>
+            SetProductActiveAsync(productId, isActive).GetAwaiter().GetResult();
+
+        public async Task<bool> SetProductActiveAsync(int productId, bool isActive)
         {
             if (productId <= 0)
-                throw new System.ArgumentOutOfRangeException(nameof(productId));
-            return _repository.SetProductActive(productId, isActive);
+                throw new ArgumentOutOfRangeException(nameof(productId));
+
+            try
+            {
+                if (!isActive)
+                {
+                    await ApiClient.Instance.DeleteAsync($"products/{productId}");
+                }
+                else
+                {
+                    await ApiClient.Instance.PutAsync($"products/{productId}/status", new SetStatusRequest { IsActive = true });
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
-        /// <summary>Lấy các biến thể thuộc một sản phẩm cùng thông tin và tồn hiện tại.</summary>
-        /// <param name="productId">Mã sản phẩm cần tra cứu.</param>
-        /// <returns>Danh sách biến thể của sản phẩm.</returns>
-        public List<ProductVariant> GetVariants(int productId) =>
-            _repository.GetVariants(productId);
+        #endregion
 
-        /// <summary>
-        /// Thêm/cập nhật SKU, size và màu. Tồn hiện tại được giữ nguyên khi sửa;
-        /// biến thể mới bắt đầu từ 0 để mọi thay đổi kho đi qua K6.
-        /// </summary>
-        /// <summary>Chuẩn hóa và kiểm tra SKU, size, màu trước khi lưu biến thể.</summary>
-        /// <param name="variant">Biến thể cần tạo hoặc cập nhật.</param>
-        /// <returns>Các lỗi kiểm tra; danh sách rỗng nghĩa là biến thể đã được lưu.</returns>
-        public List<string> SaveVariant(ProductVariant variant)
+        #region Biến thể (Variants)
+
+        /// <summary>Lấy các biến thể thuộc một sản phẩm qua API.</summary>
+        public List<ProductVariant> GetVariants(int productId) =>
+            GetVariantsAsync(productId).GetAwaiter().GetResult();
+
+        public async Task<List<ProductVariant>> GetVariantsAsync(int productId)
+        {
+            var dtos = await ApiClient.Instance.GetAsync<List<ProductVariantDto>>($"products/{productId}/variants");
+            return dtos?.Select(MapToProductVariant).ToList() ?? new List<ProductVariant>();
+        }
+
+        /// <summary>Chuẩn hóa và kiểm tra SKU, size, màu trước khi lưu biến thể qua API.</summary>
+        public List<string> SaveVariant(ProductVariant variant) =>
+            SaveVariantAsync(variant).GetAwaiter().GetResult();
+
+        public async Task<List<string>> SaveVariantAsync(ProductVariant variant)
         {
             ProductVariantValidator.Normalize(variant);
             List<string> errors = ProductVariantValidator.Validate(variant);
             if (errors.Count > 0)
                 return errors;
 
-            int variantId = _repository.SaveVariant(variant, out string? saveError);
-            if (saveError != null)
+            try
             {
-                errors.Add(saveError);
+                if (variant.VariantId == 0)
+                {
+                    var req = new CreateVariantRequest
+                    {
+                        Sku = variant.Sku,
+                        Size = variant.Size,
+                        Color = variant.Color
+                    };
+                    var created = await ApiClient.Instance.PostAsync<CreateVariantRequest, ProductVariantDto>($"products/{variant.ProductId}/variants", req);
+                    if (created != null)
+                    {
+                        variant.VariantId = created.VariantId;
+                    }
+                }
+                else
+                {
+                    var req = new UpdateVariantRequest
+                    {
+                        Sku = variant.Sku,
+                        Size = variant.Size,
+                        Color = variant.Color
+                    };
+                    await ApiClient.Instance.PutAsync<UpdateVariantRequest, ProductVariantDto>($"products/{variant.ProductId}/variants/{variant.VariantId}", req);
+                }
                 return errors;
             }
-
-            variant.VariantId = variantId;
-            return errors;
+            catch (ApiException ex)
+            {
+                errors.Add(!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message);
+                return errors;
+            }
+            catch (Exception ex)
+            {
+                errors.Add(ex.Message);
+                return errors;
+            }
         }
 
-        /// <summary>Xóa biến thể nếu chưa được đơn hàng hoặc lịch sử kho tham chiếu.</summary>
-        /// <param name="productId">Mã sản phẩm sở hữu biến thể.</param>
-        /// <param name="variantId">Mã biến thể cần xóa.</param>
-        /// <returns>Kết quả cho biết đã xóa, không tìm thấy hoặc không thể xóa vì đang được dùng.</returns>
-        public VariantDeleteResult DeleteVariant(int productId, int variantId)
+        /// <summary>Xóa biến thể qua API (chặn nếu đã phát sinh giao dịch hoặc lịch sử kho).</summary>
+        public VariantDeleteResult DeleteVariant(int productId, int variantId) =>
+            DeleteVariantAsync(productId, variantId).GetAwaiter().GetResult();
+
+        public async Task<VariantDeleteResult> DeleteVariantAsync(int productId, int variantId)
         {
             if (productId <= 0)
-                throw new System.ArgumentOutOfRangeException(nameof(productId));
+                throw new ArgumentOutOfRangeException(nameof(productId));
             if (variantId <= 0)
-                throw new System.ArgumentOutOfRangeException(nameof(variantId));
-            return _repository.DeleteVariant(productId, variantId);
+                throw new ArgumentOutOfRangeException(nameof(variantId));
+
+            try
+            {
+                await ApiClient.Instance.DeleteAsync($"products/{productId}/variants/{variantId}");
+                return VariantDeleteResult.Deleted;
+            }
+            catch (ApiException ex)
+            {
+                if (ex.StatusCode == 404) return VariantDeleteResult.NotFound;
+                if (ex.StatusCode == 400) return VariantDeleteResult.InUse;
+                return VariantDeleteResult.InUse;
+            }
+            catch
+            {
+                return VariantDeleteResult.InUse;
+            }
         }
 
-        /// <summary>Tìm biến thể theo tên sản phẩm, SKU, size hoặc màu để phục vụ quản lý tồn.</summary>
-        /// <param name="keyword">Từ khóa tìm kiếm; chuỗi rỗng trả về mọi biến thể.</param>
-        /// <returns>Các dòng tồn kho khớp từ khóa.</returns>
-        public List<InventoryItem> GetInventoryItems(string keyword = "") =>
-            _repository.GetInventoryItems(keyword);
+        #endregion
 
-        /// <summary>Lấy các biến thể đang bán có tồn thấp hơn ngưỡng cảnh báo.</summary>
-        /// <param name="threshold">Mức tồn tối thiểu; chỉ các biến thể có tồn nhỏ hơn mức này được trả về.</param>
-        /// <returns>Danh sách biến thể đang bán cần chú ý vì tồn thấp.</returns>
-        public List<InventoryItem> GetLowStockItems(int threshold)
+        #region Tồn kho (Inventory)
+
+        /// <summary>Tìm biến thể phục vụ quản lý tồn qua API.</summary>
+        public List<InventoryItem> GetInventoryItems(string keyword = "") =>
+            GetInventoryItemsAsync(keyword).GetAwaiter().GetResult();
+
+        public async Task<List<InventoryItem>> GetInventoryItemsAsync(string keyword = "")
+        {
+            string endpoint = string.IsNullOrWhiteSpace(keyword)
+                ? "inventory"
+                : $"inventory?keyword={Uri.EscapeDataString(keyword.Trim())}";
+
+            var dtos = await ApiClient.Instance.GetAsync<List<InventoryItemDto>>(endpoint);
+            return dtos?.Select(MapToInventoryItem).ToList() ?? new List<InventoryItem>();
+        }
+
+        /// <summary>Lấy các biến thể đang bán có tồn thấp hơn ngưỡng cảnh báo qua API.</summary>
+        public List<InventoryItem> GetLowStockItems(int threshold) =>
+            GetLowStockItemsAsync(threshold).GetAwaiter().GetResult();
+
+        public async Task<List<InventoryItem>> GetLowStockItemsAsync(int threshold)
         {
             if (threshold < 0)
-                throw new System.ArgumentOutOfRangeException(nameof(threshold), "Ngưỡng tồn không được âm.");
-            return _repository.GetLowStockItems(threshold);
+                throw new ArgumentOutOfRangeException(nameof(threshold), "Ngưỡng tồn không được âm.");
+
+            var dtos = await ApiClient.Instance.GetAsync<List<InventoryItemDto>>($"products/low-stock?threshold={threshold}");
+            return dtos?.Select(MapToInventoryItem).ToList() ?? new List<InventoryItem>();
         }
 
-        /// <summary>Lấy lịch sử biến động kho mới nhất, tùy chọn giới hạn theo biến thể.</summary>
-        /// <param name="variantId">Mã biến thể cần lọc; null trả về lịch sử của mọi biến thể.</param>
-        /// <param name="limit">Số bản ghi tối đa cần đọc, trong khoảng từ 1 đến 500.</param>
-        /// <returns>Các biến động kho mới nhất trước.</returns>
+        /// <summary>Lấy lịch sử biến động kho mới nhất qua API.</summary>
         public List<StockMovement> GetStockMovements(int? variantId = null, int limit = 100) =>
-            _repository.GetStockMovements(variantId, limit);
+            GetStockMovementsAsync(variantId, limit).GetAwaiter().GetResult();
 
-        /// <summary>Cộng số lượng nhập vào tồn kho và ghi một bản lịch sử nhập hàng.</summary>
-        /// <param name="variantId">Mã biến thể được nhập.</param>
-        /// <param name="quantity">Số lượng nguyên dương cần nhập.</param>
-        /// <param name="note">Ghi chú tùy chọn cho lần nhập.</param>
-        /// <returns>Tồn kho mới sau khi nhập.</returns>
+        public async Task<List<StockMovement>> GetStockMovementsAsync(int? variantId = null, int limit = 100)
+        {
+            string endpoint = variantId.HasValue
+                ? $"inventory/movements?variantId={variantId.Value}&limit={limit}"
+                : $"inventory/movements?limit={limit}";
+
+            var dtos = await ApiClient.Instance.GetAsync<List<StockMovementDto>>(endpoint);
+            return dtos?.Select(MapToStockMovement).ToList() ?? new List<StockMovement>();
+        }
+
+        /// <summary>Cộng số lượng nhập vào tồn kho qua API.</summary>
         public int ReceiveStock(int variantId, int quantity, string? note) =>
-            _repository.ReceiveStock(variantId, quantity, note);
+            ReceiveStockAsync(variantId, quantity, note).GetAwaiter().GetResult();
 
-        /// <summary>Đặt tồn kho theo số đếm thực tế và ghi phần chênh lệch vào lịch sử.</summary>
-        /// <param name="variantId">Mã biến thể cần kiểm kê.</param>
-        /// <param name="targetStock">Số lượng thực tế sau kiểm kê, không âm.</param>
-        /// <param name="note">Ghi chú tùy chọn giải thích việc điều chỉnh.</param>
-        /// <returns>Tồn kho sau khi điều chỉnh.</returns>
+        public async Task<int> ReceiveStockAsync(int variantId, int quantity, string? note)
+        {
+            var req = new ReceiveStockRequest
+            {
+                VariantId = variantId,
+                Quantity = quantity,
+                Note = note
+            };
+            var res = await ApiClient.Instance.PostAsync<ReceiveStockRequest, StockOperationResultDto>("inventory/receive", req);
+            return res?.NewStockQuantity ?? 0;
+        }
+
+        /// <summary>Đặt tồn kho theo số đếm thực tế qua API.</summary>
         public int AdjustStock(int variantId, int targetStock, string? note) =>
-            _repository.AdjustStock(variantId, targetStock, note);
+            AdjustStockAsync(variantId, targetStock, note).GetAwaiter().GetResult();
+
+        public async Task<int> AdjustStockAsync(int variantId, int targetStock, string? note)
+        {
+            var req = new AdjustStockRequest
+            {
+                VariantId = variantId,
+                TargetStock = targetStock,
+                Note = note
+            };
+            var res = await ApiClient.Instance.PostAsync<AdjustStockRequest, StockOperationResultDto>("inventory/adjust", req);
+            return res?.NewStockQuantity ?? targetStock;
+        }
+
+        #endregion
+
+        #region Tương thích ngược với IProductService (Đơn hàng giữa kỳ & Fallback)
 
         /// <summary>Tìm biến thể phục vụ chọn hàng khi tạo đơn.</summary>
-        /// <param name="keyword">Từ khóa tìm theo tên sản phẩm, SKU, size hoặc màu.</param>
-        /// <returns>Các biến thể phù hợp, bao gồm trạng thái bán hiện tại.</returns>
         public List<VariantInfo> SearchVariants(string keyword) =>
-            _repository.SearchVariants(keyword);
+            SearchVariantsAsync(keyword).GetAwaiter().GetResult();
+
+        public async Task<List<VariantInfo>> SearchVariantsAsync(string keyword)
+        {
+            string endpoint = string.IsNullOrWhiteSpace(keyword)
+                ? "inventory"
+                : $"inventory?keyword={Uri.EscapeDataString(keyword.Trim())}";
+            var items = await ApiClient.Instance.GetAsync<List<InventoryItemDto>>(endpoint);
+            return items?.Select(i => new VariantInfo
+            {
+                Id = i.VariantId,
+                ProductName = i.ProductName,
+                Size = i.Size,
+                Color = i.Color,
+                Price = i.Price,
+                Stock = i.StockQuantity,
+                IsActive = i.IsActive,
+                ImageUrl = i.ImageUrl
+            }).ToList() ?? new List<VariantInfo>();
+        }
 
         /// <summary>Lấy thông tin hiện tại của một biến thể theo mã.</summary>
-        /// <param name="variantId">Mã biến thể cần tra cứu.</param>
-        /// <returns>Thông tin biến thể hoặc null nếu mã không tồn tại.</returns>
         public VariantInfo? GetVariant(int variantId) =>
-            _repository.GetVariant(variantId);
+            GetVariantAsync(variantId).GetAwaiter().GetResult();
 
-        /// <summary>Trừ tồn và ghi lịch sử bán trong connection/transaction do luồng tạo đơn sở hữu.</summary>
-        /// <param name="connection">Connection đang mở của transaction tạo đơn.</param>
-        /// <param name="transaction">Transaction cần bao gồm cả thay đổi tồn và dữ liệu đơn hàng.</param>
-        /// <param name="variantId">Mã biến thể cần xuất kho.</param>
-        /// <param name="quantity">Số lượng nguyên dương cần trừ.</param>
-        /// <param name="orderId">Mã đơn hàng liên quan.</param>
-        /// <returns>Số lượng còn lại sau khi trừ.</returns>
+        public async Task<VariantInfo?> GetVariantAsync(int variantId)
+        {
+            try
+            {
+                var dto = await ApiClient.Instance.GetAsync<ProductVariantDto>($"variants/{variantId}");
+                if (dto != null)
+                {
+                    return new VariantInfo
+                    {
+                        Id = dto.VariantId,
+                        ProductName = dto.ProductName ?? string.Empty,
+                        Size = dto.Size,
+                        Color = dto.Color,
+                        Price = dto.Price ?? 0,
+                        Stock = dto.StockQuantity,
+                        IsActive = true,
+                        ImageUrl = null
+                    };
+                }
+            }
+            catch
+            {
+                // Fallback nếu có repository
+                if (_fallbackRepository != null)
+                {
+                    return _fallbackRepository.GetVariant(variantId);
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Trừ tồn trong transaction tạo đơn hàng.
+        /// Chú ý: Ở cuối kỳ (T16), luồng này chạy hoàn toàn trên server API qua IInventoryTransactionService.
+        /// Hàm này giữ lại để tương thích ngược với luồng client cũ nếu có.
+        /// </summary>
         public int DeductStock(
             NpgsqlConnection connection,
             NpgsqlTransaction transaction,
             int variantId,
             int quantity,
-            int orderId) =>
-            _repository.DeductStock(connection, transaction, variantId, quantity, orderId);
+            int orderId)
+        {
+            if (_fallbackRepository != null)
+            {
+                return _fallbackRepository.DeductStock(connection, transaction, variantId, quantity, orderId);
+            }
+            throw new NotSupportedException("Thao tác trừ tồn kho trong transaction đã được chuyển lên server qua IInventoryTransactionService (Task T16).");
+        }
 
-        /// <summary>Hoàn tồn và ghi lịch sử hủy đơn trong transaction do luồng hủy đơn sở hữu.</summary>
-        /// <param name="connection">Connection đang mở của transaction hủy đơn.</param>
-        /// <param name="transaction">Transaction cần bao gồm cả thay đổi tồn và cập nhật đơn hàng.</param>
-        /// <param name="variantId">Mã biến thể cần hoàn kho.</param>
-        /// <param name="quantity">Số lượng nguyên dương cần hoàn.</param>
-        /// <param name="orderId">Mã đơn hàng được hoàn tồn.</param>
-        /// <returns>Số lượng còn lại sau khi hoàn.</returns>
+        /// <summary>
+        /// Hoàn tồn trong transaction hủy đơn hàng.
+        /// Chú ý: Ở cuối kỳ (T17), luồng này chạy hoàn toàn trên server API qua IInventoryTransactionService.
+        /// Hàm này giữ lại để tương thích ngược với luồng client cũ nếu có.
+        /// </summary>
         public int RestoreStock(
             NpgsqlConnection connection,
             NpgsqlTransaction transaction,
             int variantId,
             int quantity,
-            int orderId) =>
-            _repository.RestoreStock(connection, transaction, variantId, quantity, orderId);
+            int orderId)
+        {
+            if (_fallbackRepository != null)
+            {
+                return _fallbackRepository.RestoreStock(connection, transaction, variantId, quantity, orderId);
+            }
+            throw new NotSupportedException("Thao tác hoàn tồn kho trong transaction đã được chuyển lên server qua IInventoryTransactionService (Task T17).");
+        }
+
+        #endregion
+
+        #region Helpers Mapping
+
+        private static Product MapToProduct(ProductDto dto)
+        {
+            return new Product
+            {
+                ProductId = dto.ProductId,
+                CategoryId = dto.CategoryId,
+                CategoryName = dto.CategoryName,
+                Name = dto.Name,
+                Brand = dto.Brand,
+                Description = dto.Description,
+                Price = dto.Price,
+                ImageUrl = dto.ImageUrl,
+                IsActive = dto.IsActive
+            };
+        }
+
+        private static ProductVariant MapToProductVariant(ProductVariantDto dto)
+        {
+            return new ProductVariant
+            {
+                VariantId = dto.VariantId,
+                ProductId = dto.ProductId,
+                Sku = dto.Sku,
+                Size = dto.Size,
+                Color = dto.Color,
+                StockQuantity = dto.StockQuantity
+            };
+        }
+
+        private static InventoryItem MapToInventoryItem(InventoryItemDto dto)
+        {
+            return new InventoryItem
+            {
+                VariantId = dto.VariantId,
+                ProductId = dto.ProductId,
+                ProductName = dto.ProductName,
+                Sku = dto.Sku,
+                Size = dto.Size,
+                Color = dto.Color,
+                StockQuantity = dto.StockQuantity
+            };
+        }
+
+        private static StockMovement MapToStockMovement(StockMovementDto dto)
+        {
+            return new StockMovement
+            {
+                MovementId = dto.MovementId,
+                VariantId = dto.VariantId,
+                ProductName = dto.ProductName,
+                Sku = dto.Sku,
+                Size = dto.Size,
+                Color = dto.Color,
+                ChangeQuantity = dto.ChangeQuantity,
+                Reason = dto.Reason,
+                Note = dto.Note,
+                CreatedAt = dto.CreatedAt
+            };
+        }
+
+        #endregion
     }
 }

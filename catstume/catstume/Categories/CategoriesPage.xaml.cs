@@ -6,6 +6,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using catstume.Core;
+using catstume.Core.DTOs.Categories;
+using catstume.Services;
 using catstume.Shared;
 using catstume.UI;
 
@@ -13,7 +15,7 @@ namespace catstume.Categories
 {
     public sealed partial class CategoriesPage : Page
     {
-        private readonly CategoryRepository _categoryRepo = new();
+        private readonly CategoryApiService _categoryApi = new();
 
         public CategoriesPage()
         {
@@ -31,13 +33,21 @@ namespace catstume.Categories
             LoadCategories(CategorySearchBox.Text);
         }
 
-        private void LoadCategories(string query)
+        private async void LoadCategories(string query)
         {
             CategoriesListContainer.Children.Clear();
 
             try
             {
-                var categories = _categoryRepo.GetAll(query);
+                var dtos = await _categoryApi.GetAllAsync(query);
+                var categories = dtos.Select(d => new Category
+                {
+                    CategoryId = d.CategoryId,
+                    Name = d.Name,
+                    Description = d.Description,
+                    IsActive = d.IsActive,
+                    ProductCount = d.ProductCount
+                }).ToList();
 
                 CategoryCountStatus.Text = string.IsNullOrWhiteSpace(query)
                     ? $"Tổng cộng: {categories.Count} danh mục"
@@ -293,46 +303,53 @@ namespace catstume.Categories
                 DefaultButton = ContentDialogButton.Primary
             };
 
-            dialog.PrimaryButtonClick += (s, args) =>
+            dialog.PrimaryButtonClick += async (s, args) =>
             {
-                string name = txtName.Text.Trim();
-                string desc = txtDesc.Text.Trim();
-
-                var valName = ValidationHelper.CheckRequired(name, "Tên danh mục");
-                if (!valName.IsValid)
-                {
-                    lblError.Text = valName.ErrorMessage;
-                    lblError.Visibility = Visibility.Visible;
-                    args.Cancel = true;
-                    return;
-                }
-
-                var valLen = ValidationHelper.CheckLength(name, "Tên danh mục", 2, 100);
-                if (!valLen.IsValid)
-                {
-                    lblError.Text = valLen.ErrorMessage;
-                    lblError.Visibility = Visibility.Visible;
-                    args.Cancel = true;
-                    return;
-                }
-
-                if (_categoryRepo.ExistsByName(name))
-                {
-                    lblError.Text = $"Danh mục \"{name}\" đã tồn tại trong hệ thống. Vui lòng chọn tên khác.";
-                    lblError.Visibility = Visibility.Visible;
-                    args.Cancel = true;
-                    return;
-                }
-
+                var deferral = args.GetDeferral();
                 try
                 {
-                    _categoryRepo.Insert(name, desc);
+                    string name = txtName.Text.Trim();
+                    string? desc = string.IsNullOrWhiteSpace(txtDesc.Text) ? null : txtDesc.Text.Trim();
+
+                    var valName = ValidationHelper.CheckRequired(name, "Tên danh mục");
+                    if (!valName.IsValid)
+                    {
+                        lblError.Text = valName.ErrorMessage;
+                        lblError.Visibility = Visibility.Visible;
+                        args.Cancel = true;
+                        return;
+                    }
+
+                    var valLen = ValidationHelper.CheckLength(name, "Tên danh mục", 2, 100);
+                    if (!valLen.IsValid)
+                    {
+                        lblError.Text = valLen.ErrorMessage;
+                        lblError.Visibility = Visibility.Visible;
+                        args.Cancel = true;
+                        return;
+                    }
+
+                    await _categoryApi.CreateAsync(new CreateCategoryRequest
+                    {
+                        Name = name,
+                        Description = desc
+                    });
+                }
+                catch (ApiException apiEx)
+                {
+                    lblError.Text = apiEx.Message;
+                    lblError.Visibility = Visibility.Visible;
+                    args.Cancel = true;
                 }
                 catch (Exception ex)
                 {
-                    lblError.Text = "Lỗi lưu CSDL: " + ex.Message;
+                    lblError.Text = "Lỗi lưu qua API: " + ex.Message;
                     lblError.Visibility = Visibility.Visible;
                     args.Cancel = true;
+                }
+                finally
+                {
+                    deferral.Complete();
                 }
             };
 
@@ -395,47 +412,55 @@ namespace catstume.Categories
                 DefaultButton = ContentDialogButton.Primary
             };
 
-            dialog.PrimaryButtonClick += (s, args) =>
+            dialog.PrimaryButtonClick += async (s, args) =>
             {
-                string name = txtName.Text.Trim();
-                string desc = txtDesc.Text.Trim();
-                bool isActive = swActive.IsOn;
-
-                var valName = ValidationHelper.CheckRequired(name, "Tên danh mục");
-                if (!valName.IsValid)
-                {
-                    lblError.Text = valName.ErrorMessage;
-                    lblError.Visibility = Visibility.Visible;
-                    args.Cancel = true;
-                    return;
-                }
-
-                var valLen = ValidationHelper.CheckLength(name, "Tên danh mục", 2, 100);
-                if (!valLen.IsValid)
-                {
-                    lblError.Text = valLen.ErrorMessage;
-                    lblError.Visibility = Visibility.Visible;
-                    args.Cancel = true;
-                    return;
-                }
-
-                if (_categoryRepo.ExistsByName(name, cat.CategoryId))
-                {
-                    lblError.Text = $"Tên danh mục \"{name}\" đã được dùng bởi danh mục khác.";
-                    lblError.Visibility = Visibility.Visible;
-                    args.Cancel = true;
-                    return;
-                }
-
+                var deferral = args.GetDeferral();
                 try
                 {
-                    _categoryRepo.Update(cat.CategoryId, name, desc, isActive);
+                    string name = txtName.Text.Trim();
+                    string? desc = string.IsNullOrWhiteSpace(txtDesc.Text) ? null : txtDesc.Text.Trim();
+                    bool isActive = swActive.IsOn;
+
+                    var valName = ValidationHelper.CheckRequired(name, "Tên danh mục");
+                    if (!valName.IsValid)
+                    {
+                        lblError.Text = valName.ErrorMessage;
+                        lblError.Visibility = Visibility.Visible;
+                        args.Cancel = true;
+                        return;
+                    }
+
+                    var valLen = ValidationHelper.CheckLength(name, "Tên danh mục", 2, 100);
+                    if (!valLen.IsValid)
+                    {
+                        lblError.Text = valLen.ErrorMessage;
+                        lblError.Visibility = Visibility.Visible;
+                        args.Cancel = true;
+                        return;
+                    }
+
+                    await _categoryApi.UpdateAsync(cat.CategoryId, new UpdateCategoryRequest
+                    {
+                        Name = name,
+                        Description = desc,
+                        IsActive = isActive
+                    });
+                }
+                catch (ApiException apiEx)
+                {
+                    lblError.Text = apiEx.Message;
+                    lblError.Visibility = Visibility.Visible;
+                    args.Cancel = true;
                 }
                 catch (Exception ex)
                 {
-                    lblError.Text = "Lỗi cập nhật CSDL: " + ex.Message;
+                    lblError.Text = "Lỗi cập nhật qua API: " + ex.Message;
                     lblError.Visibility = Visibility.Visible;
                     args.Cancel = true;
+                }
+                finally
+                {
+                    deferral.Complete();
                 }
             };
 
@@ -450,11 +475,10 @@ namespace catstume.Categories
         private async Task HandleDeleteCategoryAsync(Category cat)
         {
             // Kiểm tra quy tắc nghiệp vụ D3: Chặn xóa khi có sản phẩm liên kết
-            int productCount = _categoryRepo.CountProducts(cat.CategoryId);
-            if (productCount > 0)
+            if (cat.ProductCount > 0)
             {
                 await DialogHelper.ShowErrorAsync(
-                    $"Không thể xóa danh mục \"{cat.Name}\" vì hiện đang có {productCount} sản phẩm liên kết!\n\n" +
+                    $"Không thể xóa danh mục \"{cat.Name}\" vì hiện đang có {cat.ProductCount} sản phẩm liên kết!\n\n" +
                     "Theo quy tắc nghiệp vụ (Mã D3): Bạn cần xóa hoặc chuyển các sản phẩm thuộc danh mục này sang danh mục khác trước.",
                     "Chặn thao tác xóa");
                 return;
@@ -470,9 +494,13 @@ namespace catstume.Categories
             {
                 try
                 {
-                    _categoryRepo.Delete(cat.CategoryId);
+                    await _categoryApi.DeleteAsync(cat.CategoryId);
                     await DialogHelper.ShowSuccessAsync($"Đã xóa danh mục \"{cat.Name}\" thành công!");
                     LoadCategories(CategorySearchBox.Text);
+                }
+                catch (ApiException apiEx)
+                {
+                    await DialogHelper.ShowErrorAsync("Không thể xóa danh mục: " + apiEx.Message);
                 }
                 catch (Exception ex)
                 {

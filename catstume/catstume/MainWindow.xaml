@@ -418,7 +418,8 @@
                             <Border Width="32" Height="32"
                                     CornerRadius="16"
                                     Background="{StaticResource PrimaryGradientBrush}">
-                                <TextBlock Text="AD"
+                                <TextBlock x:Name="AdminAvatarInitials"
+                                           Text="AD"
                                            FontSize="11.5"
                                            FontWeight="ExtraBold"
                                            Foreground="White"
@@ -426,17 +427,36 @@
                                            VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Quản trị viên" FontSize="12.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Quản trị hệ thống" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="AdminProfileName" Text="Quản trị viên" FontSize="12.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                <TextBlock x:Name="AdminProfileRole" Text="Quản trị hệ thống" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}"/>
                             </StackPanel>
                         </StackPanel>
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
-                                <StackPanel Width="220" Spacing="8">
-                                    <TextBlock Text="Tài khoản Quản trị" FontSize="13.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                                    <TextBlock Text="Vai trò: Quản trị hệ thống Catstume" FontSize="11.5" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                <StackPanel Width="230" Spacing="10">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock x:Name="FlyoutFullName" Text="Quản trị viên" FontSize="13.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                        <TextBlock x:Name="FlyoutUsername" Text="@admin" FontSize="11.5" Foreground="{ThemeResource TextMutedBrush}"/>
+                                        <TextBlock x:Name="FlyoutRole" Text="Vai trò: Admin" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                                    </StackPanel>
                                     <Border Height="1" Background="{ThemeResource SoftDividerBrush}"/>
-                                    <TextBlock Text="Đồ án: Quản lý cửa hàng thời trang" FontSize="11" Foreground="{ThemeResource TextMutedBrush}"/>
+                                    <Button x:Name="FlyoutChangePassBtn"
+                                            Content="Đổi mật khẩu"
+                                            HorizontalAlignment="Stretch"
+                                            CornerRadius="8"
+                                            Click="OnFlyoutChangePassClick"/>
+                                    <Button x:Name="FlyoutLogoutBtn"
+                                            Content="Đăng xuất"
+                                            HorizontalAlignment="Stretch"
+                                            CornerRadius="8"
+                                            Foreground="#DC2626"
+                                            Click="OnFlyoutLogoutClick"/>
+                                    <Button x:Name="FlyoutLoginBtn"
+                                            Content="Đăng nhập"
+                                            Visibility="Collapsed"
+                                            HorizontalAlignment="Stretch"
+                                            CornerRadius="8"
+                                            Click="OnFlyoutLoginClick"/>
                                 </StackPanel>
                             </Flyout>
                         </Button.Flyout>

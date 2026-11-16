@@ -18,7 +18,7 @@ namespace catstume.Api.Data
             var user = Environment.GetEnvironmentVariable("DB_USER") ?? "postgres";
             var pass = Environment.GetEnvironmentVariable("DB_PASSWORD") ?? "";
             var timeoutStr = Environment.GetEnvironmentVariable("DB_TIMEOUT");
-            int timeout = int.TryParse(timeoutStr, out int t) ? t : 5;
+            int timeout = int.TryParse(timeoutStr, out int t) ? Math.Max(t, 20) : 20;
 
             var builder = new NpgsqlConnectionStringBuilder
             {
@@ -28,6 +28,7 @@ namespace catstume.Api.Data
                 Username = user,
                 Password = pass,
                 Timeout = timeout,
+                CommandTimeout = Math.Max(timeout, 30),
                 SslMode = SslMode.Require
             };
 

@@ -9,13 +9,14 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using catstume.Products;
 using catstume.Reports;
+using catstume.Core.DTOs.Reports;
 using catstume.Shared;
 
 namespace catstume.UI
 {
     public sealed partial class DashboardPage : Page
     {
-        private readonly ReportRepository _reportRepo = new();
+        private readonly ReportApiService _reportRepo = new();
         private readonly ProductService _productService = new();
 
         public DashboardPage()
@@ -107,14 +108,17 @@ namespace catstume.UI
             try
             {
                 var kpi = await _reportRepo.GetSummaryKpiAsync();
-                KpiRevenueText.Text = kpi.CompletedRevenueFormatted;
-                KpiRevenueSubText.Text = $"Tạm tính: {kpi.TotalRevenueFormatted}";
+                if (kpi != null)
+                {
+                    KpiRevenueText.Text = kpi.CompletedRevenueFormatted;
+                    KpiRevenueSubText.Text = $"Tạm tính: {kpi.TotalRevenueFormatted}";
 
-                KpiOrdersText.Text = $"{kpi.TotalOrders:N0} đơn";
-                KpiOrdersSubText.Text = $"{kpi.CompletedOrders:N0} hoàn thành • {kpi.ProcessingOrders:N0} xử lý";
+                    KpiOrdersText.Text = $"{kpi.TotalOrders:N0} đơn";
+                    KpiOrdersSubText.Text = $"{kpi.CompletedOrders:N0} hoàn thành • {kpi.ProcessingOrders:N0} xử lý";
 
-                KpiCustomersText.Text = $"{kpi.TotalCustomers:N0} khách";
-                KpiLowStockText.Text = $"{kpi.LowStockCount:N0} biến thể";
+                    KpiCustomersText.Text = $"{kpi.TotalCustomers:N0} khách";
+                    KpiLowStockText.Text = $"{kpi.LowStockCount:N0} biến thể";
+                }
             }
             catch (Exception ex)
             {

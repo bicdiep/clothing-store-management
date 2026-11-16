@@ -1,4 +1,5 @@
 using System.Text;
+using catstume.Api.Authorization;
 using catstume.Api.Configuration;
 using catstume.Api.Data;
 using catstume.Api.Middlewares;
@@ -68,7 +69,7 @@ builder.Services.AddAuthentication(options =>
                 Instance = context.Request.Path
             };
 
-            await context.Response.WriteAsJsonAsync(problem);
+            await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json");
         },
         OnForbidden = async context =>
         {
@@ -84,12 +85,13 @@ builder.Services.AddAuthentication(options =>
                 Instance = context.Request.Path
             };
 
-            await context.Response.WriteAsJsonAsync(problem);
+            await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json");
         }
     };
 });
 
-builder.Services.AddAuthorization();
+// Đăng ký 5 policy theo vai trò + FallbackPolicy "mặc định phải đăng nhập" (xem Authorization/AuthPolicies.cs)
+builder.Services.AddAuthorization(options => options.AddCatstumePolicies());
 
 // 5. Cấu hình Swagger kèm nút "Authorize" hỗ trợ JWT Bearer Token
 builder.Services.AddSwaggerGen(options =>

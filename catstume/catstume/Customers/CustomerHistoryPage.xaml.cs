@@ -50,17 +50,24 @@ namespace catstume.Customers
             {
                 int id = _customerId;
                 var customer = await _customerService.GetByIdAsync(id);
-                var orders = await _historyService.GetOrdersAsync(id);
-                var spending = await _historyService.GetSpendingAsync(id);
-
-                if (customer != null)
+                if (customer == null)
                 {
-                    txtCustomerName.Text = customer.FullName;
-                    txtCustomerCode.Text = "Mã KH #" + customer.CustomerId;
-                    txtCustomerContact.Text = string.IsNullOrWhiteSpace(customer.Email)
-                        ? customer.Phone
-                        : customer.Phone + "  •  " + customer.Email;
+                    await DialogHelper.ShowInfoAsync($"Không tìm thấy khách hàng với mã #{id} (có thể đã bị xóa).", "Thông báo", XamlRoot);
+                    return;
                 }
+
+                txtCustomerName.Text = customer.FullName;
+                txtCustomerCode.Text = "Mã KH #" + customer.CustomerId;
+                txtCustomerContact.Text = string.IsNullOrWhiteSpace(customer.Email)
+                    ? customer.Phone
+                    : customer.Phone + "  •  " + customer.Email;
+
+                // Hai request độc lập: chạy song song để giảm thời gian tải
+                var ordersTask = _historyService.GetOrdersAsync(id);
+                var spendingTask = _historyService.GetSpendingAsync(id);
+                await Task.WhenAll(ordersTask, spendingTask);
+                var orders = ordersTask.Result;
+                var spending = spendingTask.Result;
 
                 txtTotalSpent.Text = Money.Format(spending.TotalSpent);
                 txtValidCount.Text = spending.ValidOrderCount.ToString();
@@ -70,6 +77,10 @@ namespace catstume.Customers
                 // STT 1..n theo thứ tự hiển thị (đơn mới nhất trước)
                 lvOrders.ItemsSource = orders.Select((o, i) => new CustomerOrderRow(o, i + 1)).ToList();
                 emptyState.Visibility = orders.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            catch (catstume.Services.ApiException ex) when (ex.StatusCode == 401)
+            {
+                // MainWindow đã báo "Phiên làm việc hết hạn" và đưa về trang đăng nhập
             }
             catch (Exception ex)
             {

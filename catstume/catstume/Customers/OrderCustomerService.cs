@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using catstume.Orders.Models;
 using catstume.Orders.Services;
 
@@ -7,7 +8,9 @@ namespace catstume.Customers
 {
     /// <summary>
     /// Bản thật của ICustomerService cho module Đơn hàng. Lấy dữ liệu qua Web API (CustomerService),
-    /// không còn đọc DB trực tiếp. Giao diện Đơn hàng luôn gọi trong Task.Run nên chờ đồng bộ ở đây không chặn UI.
+    /// không còn đọc DB trực tiếp. Interface ICustomerService là đồng bộ nên phải chờ API; mỗi lời gọi được
+    /// đẩy sang thread pool bằng Task.Run để không deadlock nếu lỡ bị gọi trực tiếp từ UI thread
+    /// (vẫn nên gọi trong Task.Run ở giao diện để không làm đơ UI trong lúc chờ mạng).
     /// </summary>
     public class OrderCustomerService : ICustomerService
     {
@@ -19,14 +22,14 @@ namespace catstume.Customers
         /// <summary>Chỉ trả về khách đang hoạt động (is_active = TRUE), theo use case UC01.</summary>
         public List<CustomerInfo> SearchCustomers(string keyword)
         {
-            return _service.SearchAsync(keyword, isActive: true, limit: MaxSuggestions)
-                           .GetAwaiter().GetResult().Select(ToInfo).ToList();
+            return Task.Run(() => _service.SearchAsync(keyword, isActive: true, limit: MaxSuggestions))
+                       .GetAwaiter().GetResult().Select(ToInfo).ToList();
         }
 
         /// <summary>Trả về cả khách đã ngưng (để xem lại đơn cũ); không có thì trả null.</summary>
         public CustomerInfo? GetCustomerById(int id)
         {
-            Customer? c = _service.GetByIdAsync(id).GetAwaiter().GetResult();
+            Customer? c = Task.Run(() => _service.GetByIdAsync(id)).GetAwaiter().GetResult();
             return c == null ? null : ToInfo(c);
         }
 

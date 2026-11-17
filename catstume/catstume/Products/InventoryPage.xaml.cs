@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using catstume.Core;
+using catstume.Core.Enums;
 using catstume.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -28,19 +29,35 @@ namespace catstume.Products
         /// <summary>Ngăn tải dữ liệu lặp lại khi trang được hiển thị nhiều lần.</summary>
         private bool _loaded;
 
+        /// <summary>Admin, Manager và Warehouse được nhập kho, điều chỉnh tồn và xem cảnh báo tồn thấp.</summary>
+        private static bool CanManageInventory =>
+            string.Equals(AuthService.Instance.CurrentRole, RoleNames.Admin, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(AuthService.Instance.CurrentRole, RoleNames.Manager, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(AuthService.Instance.CurrentRole, RoleNames.Warehouse, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Khởi tạo trang kho và liên kết các collection với danh sách giao diện.</summary>
         public InventoryPage()
         {
             InitializeComponent();
+            ApplyRolePermissions();
             InventoryList.ItemsSource = _inventory;
             LowStockList.ItemsSource = _lowStockItems;
             MovementsList.ItemsSource = _movements;
             Loaded += InventoryPage_Loaded;
         }
 
+        /// <summary>Ẩn form thao tác kho và cảnh báo tồn thấp đối với vai trò chỉ xem (Sales).</summary>
+        private void ApplyRolePermissions()
+        {
+            Visibility manageVisibility = CanManageInventory ? Visibility.Visible : Visibility.Collapsed;
+            StockOperationBorder.Visibility = manageVisibility;
+            LowStockSectionBorder.Visibility = manageVisibility;
+        }
+
         /// <summary>Tải dữ liệu kho lần đầu khi trang được đưa lên giao diện.</summary>
         private async void InventoryPage_Loaded(object sender, RoutedEventArgs e)
         {
+            ApplyRolePermissions();
             if (_loaded) return;
             _loaded = true;
             await ReloadDataAsync();
@@ -54,9 +71,13 @@ namespace catstume.Products
                 string keyword = SearchBox.Text;
                 int? selectedId = _selectedVariant?.VariantId;
                 var items = await Task.Run(() => _service.GetInventoryItems(keyword));
+                Visibility manageVisibility = CanManageInventory ? Visibility.Visible : Visibility.Collapsed;
                 _inventory.Clear();
                 foreach (InventoryItem item in items)
+                {
+                    item.ManageActionsVisibility = manageVisibility;
                     _inventory.Add(item);
+                }
                 InventoryCountText.Text = $"({_inventory.Count})";
 
                 if (selectedId.HasValue)
@@ -167,6 +188,10 @@ namespace catstume.Products
                 LowStockCountText.Text = $"({items.Count})";
                 LowStockInfoBar.IsOpen = items.Count == 0;
                 ClearStatus();
+            }
+            catch (ApiException ex)
+            {
+                SetStatus(ex.IsNetworkError ? "Không thể kết nối đến máy chủ API." : (!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message));
             }
             catch (Exception ex)
             {

@@ -69,10 +69,13 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="8">
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="8"
+                                Visibility="{x:Bind ActionsVisibility}">
                         <Button Tag="{x:Bind Product}" Style="{StaticResource OutlineButtonStyle}"
+                                Visibility="{x:Bind EditVisibility}"
                                 Click="EditProduct_Click"><TextBlock Text="Sửa" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                         <Button Tag="{x:Bind Product}" Style="{StaticResource OutlineButtonStyle}"
+                                Visibility="{x:Bind ToggleStatusVisibility}"
                                 Click="ToggleStatus_Click"><TextBlock Text="{x:Bind StatusActionText}" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                     </StackPanel>
                 </Grid>
@@ -89,8 +92,12 @@
 
         <TabView Grid.Row="1" IsAddTabButtonVisible="False">
             <TabViewItem Header="Sản phẩm" IsClosable="False">
-                <Grid Padding="4" ColumnDefinitions="340,*" ColumnSpacing="18">
-            <Border Padding="18"
+                <Grid Padding="4" ColumnSpacing="18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="ProductFormColumn" Width="340" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+            <Border x:Name="ProductFormBorder" Padding="18"
                     Background="{ThemeResource GlassCardBrush}"
                     BorderThickness="1"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"

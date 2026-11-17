@@ -9,15 +9,20 @@ namespace catstume.Products
     /// <summary>Adapter hiển thị sản phẩm trong danh sách WinUI.</summary>
     public sealed class ProductListItem
     {
-        /// <summary>Tạo dữ liệu trình bày từ sản phẩm, gồm nhãn, trạng thái và ảnh hợp lệ nếu có.</summary>
+        /// <summary>Tạo dữ liệu trình bày từ sản phẩm, gồm nhãn, trạng thái, ảnh hợp lệ và quyền hiển thị thao tác.</summary>
         /// <param name="product">Sản phẩm nguồn lấy từ service.</param>
-        public ProductListItem(Product product)
+        /// <param name="canEdit">Cho phép hiện nút Sửa sản phẩm (Admin, Manager).</param>
+        /// <param name="canToggleStatus">Cho phép hiện nút Đổi tình trạng mở/ngưng bán (Admin, Manager, Warehouse).</param>
+        public ProductListItem(Product product, bool canEdit = true, bool canToggleStatus = true)
         {
             Product = product;
             ProductName = $"{product.Name} · #{product.ProductId}";
             PriceText = Money.Format(product.Price);
             StatusText = product.IsActive ? "Đang bán" : "Ngưng bán";
             StatusActionText = product.IsActive ? "Ngưng bán" : "Mở bán lại";
+            EditVisibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+            ToggleStatusVisibility = canToggleStatus ? Visibility.Visible : Visibility.Collapsed;
+            ActionsVisibility = (canEdit || canToggleStatus) ? Visibility.Visible : Visibility.Collapsed;
 
             if (Uri.TryCreate(product.ImageUrl, UriKind.Absolute, out Uri? imageUri) &&
                 (imageUri.Scheme == Uri.UriSchemeHttp || imageUri.Scheme == Uri.UriSchemeHttps))
@@ -42,5 +47,11 @@ namespace catstume.Products
         public Visibility ImageVisibility => ImageSource == null ? Visibility.Collapsed : Visibility.Visible;
         /// <summary>Hiện giao diện thay thế khi không có ảnh.</summary>
         public Visibility ImageFallbackVisibility => ImageSource == null ? Visibility.Visible : Visibility.Collapsed;
+        /// <summary>Hiển thị nút Sửa theo vai trò hiện tại.</summary>
+        public Visibility EditVisibility { get; }
+        /// <summary>Hiển thị nút Mở/Ngưng bán theo vai trò hiện tại.</summary>
+        public Visibility ToggleStatusVisibility { get; }
+        /// <summary>Hiển thị cụm nút hành động khi có ít nhất một quyền thao tác.</summary>
+        public Visibility ActionsVisibility { get; }
     }
 }

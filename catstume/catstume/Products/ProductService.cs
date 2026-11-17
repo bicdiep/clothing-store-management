@@ -97,6 +97,10 @@ namespace catstume.Products
                     }).ToList();
                 }
             }
+            catch (ApiException ex) when (ex.StatusCode is 401 or 403)
+            {
+                throw;
+            }
             catch
             {
                 // Fallback nếu API categories tạm thời chưa nạp
@@ -181,17 +185,11 @@ namespace catstume.Products
 
             try
             {
-                if (!isActive)
-                {
-                    await ApiClient.Instance.DeleteAsync($"products/{productId}");
-                }
-                else
-                {
-                    await ApiClient.Instance.PutAsync($"products/{productId}/status", new SetStatusRequest { IsActive = true });
-                }
+                // Đổi tình trạng sản phẩm luôn đi qua PUT /api/products/{id}/status (InventoryStaff: Admin, Manager, Warehouse)
+                await ApiClient.Instance.PutAsync($"products/{productId}/status", new SetStatusRequest { IsActive = isActive });
                 return true;
             }
-            catch
+            catch (ApiException ex) when (ex.StatusCode == 404)
             {
                 return false;
             }
@@ -280,9 +278,10 @@ namespace catstume.Products
             }
             catch (ApiException ex)
             {
+                if (ex.StatusCode is 401 or 403) throw;
                 if (ex.StatusCode == 404) return VariantDeleteResult.NotFound;
                 if (ex.StatusCode == 400) return VariantDeleteResult.InUse;
-                return VariantDeleteResult.InUse;
+                throw;
             }
             catch
             {
@@ -417,6 +416,10 @@ namespace catstume.Products
                         ImageUrl = null
                     };
                 }
+            }
+            catch (ApiException ex) when (ex.StatusCode is 401 or 403)
+            {
+                throw;
             }
             catch
             {

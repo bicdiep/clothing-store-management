@@ -1,3 +1,5 @@
+using Microsoft.UI.Xaml;
+
 namespace catstume.Products
 {
     /// <summary>Kết quả xóa biến thể, dùng để phân biệt xóa được, không tồn tại hoặc đang được tham chiếu.</summary>
@@ -28,5 +30,7 @@ namespace catstume.Products
         public string Color { get; set; } = string.Empty;
         /// <summary>Tồn hiện tại; form thông tin biến thể không được dùng để thay đổi giá trị này.</summary>
         public int StockQuantity { get; set; }
+        /// <summary>Hiển thị nút Sửa/Xóa biến thể theo vai trò hiện tại (Admin, Manager).</summary>
+        public Visibility ManageActionsVisibility { get; set; } = Visibility.Visible;
     }
 }

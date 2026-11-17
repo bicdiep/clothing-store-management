@@ -1,8 +1,12 @@
+using System.Text;
 using catstume.Api.Configuration;
 using catstume.Api.Data;
 using catstume.Api.Middlewares;
 using catstume.Api.Repositories;
 using catstume.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 // 1. Nạp file cấu hình .env trước khi khởi tạo WebApplication
@@ -15,7 +19,14 @@ builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 
-// Đăng ký dịch vụ CSDL và Repositories (Task K12 - Sản phẩm, Biến thể, Tồn kho)
+// 3. Đăng ký Database & Service Dependencies (DI)
+// Đăng ký Database & Service Auth (PR #40)
+builder.Services.AddSingleton<IDatabaseConnectionFactory, DatabaseConnectionFactory>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+// Đăng ký CSDL & Repositories K12 (Sản phẩm, Biến thể, Tồn kho)
 builder.Services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IVariantRepository, VariantRepository>();
@@ -23,7 +34,74 @@ builder.Services.AddScoped<InventoryRepository>();
 builder.Services.AddScoped<IInventoryRepository>(sp => sp.GetRequiredService<InventoryRepository>());
 builder.Services.AddScoped<IInventoryTransactionService>(sp => sp.GetRequiredService<InventoryRepository>());
 
-// 3. Cấu hình Swagger kèm nút "Authorize" hỗ trợ JWT Bearer Token
+// 4. Cấu hình JWT Bearer Authentication & Authorization
+string jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? TokenService.DefaultSecretKey;
+string jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? TokenService.DefaultIssuer;
+string jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? TokenService.DefaultAudience;
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.RequireHttpsMetadata = false; // Phục vụ phát triển cục bộ và test mạng nội bộ
+    options.SaveToken = true;
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey)),
+        ValidateIssuer = true,
+        ValidIssuer = jwtIssuer,
+        ValidateAudience = true,
+        ValidAudience = jwtAudience,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.FromMinutes(1)
+    };
+
+    // Chuẩn hóa phản hồi 401 Unauthorized và 403 Forbidden theo chuẩn RFC 7807 ProblemDetails
+    options.Events = new JwtBearerEvents
+    {
+        OnChallenge = async context =>
+        {
+            context.HandleResponse();
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.ContentType = "application/problem+json";
+
+            var problem = new ProblemDetails
+            {
+                Type = "https://httpstatuses.com/401",
+                Title = "Chưa xác thực",
+                Status = StatusCodes.Status401Unauthorized,
+                Detail = "Bạn cần gửi kèm JWT Bearer Token hợp lệ để truy cập tài nguyên này.",
+                Instance = context.Request.Path
+            };
+
+            await context.Response.WriteAsJsonAsync(problem);
+        },
+        OnForbidden = async context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/problem+json";
+
+            var problem = new ProblemDetails
+            {
+                Type = "https://httpstatuses.com/403",
+                Title = "Bị từ chối quyền truy cập",
+                Status = StatusCodes.Status403Forbidden,
+                Detail = "Bạn không có quyền hạn cần thiết để thực hiện thao tác này.",
+                Instance = context.Request.Path
+            };
+
+            await context.Response.WriteAsJsonAsync(problem);
+        }
+    };
+});
+
+builder.Services.AddAuthorization();
+
+// 5. Cấu hình Swagger kèm nút "Authorize" hỗ trợ JWT Bearer Token
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -33,7 +111,6 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Hệ thống Web API quản lý bán hàng quần áo Catstume (Kiến trúc 3 tầng - ASP.NET Core 8)"
     });
 
-    // Định nghĩa cơ chế xác thực JWT Bearer trong Swagger UI
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -60,7 +137,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// 4. Cấu hình CORS (cho phép gọi từ WinUI hoặc công cụ bên ngoài)
+// 6. Cấu hình CORS (cho phép gọi từ WinUI hoặc công cụ bên ngoài)
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -73,10 +150,10 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// 5. Kích hoạt Middleware xử lý lỗi tập trung theo chuẩn RFC 7807 ProblemDetails
+// 7. Kích hoạt Middleware xử lý lỗi tập trung theo chuẩn RFC 7807 ProblemDetails
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-// 6. Kích hoạt Swagger UI (cho môi trường Development và kiểm thử cục bộ)
+// 8. Kích hoạt Swagger UI (cho môi trường Development và kiểm thử cục bộ)
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
@@ -86,7 +163,7 @@ app.UseSwaggerUI(c =>
 
 app.UseCors();
 
-// Sẵn sàng cho tầng Authentication & Authorization (sẽ hoàn thiện ở T14, T15)
+// 9. Kích hoạt Authentication & Authorization
 app.UseAuthentication();
 app.UseAuthorization();
 

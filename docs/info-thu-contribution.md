@@ -33,6 +33,18 @@
 * Thực hiện kiểm thử chéo độc lập module Khách hàng & Database của Uyên với **28/28 Test Cases Pass** (`docs/test-cases/cross-test-customer-db-report.md`).
 * Duyệt và quản lý tích hợp Pull Request của cả nhóm hằng ngày (TR), điều phối tiến độ không để tồn đọng PR quá 2 ngày.
 
+### d. Kiến trúc 3 tầng & Xác thực Đăng nhập Cuối kỳ (Task T12, T13, T14):
+* **Khung ASP.NET Core Web API & Quy ước (T12):** Thiết lập kiến trúc 3 tầng, thư viện `catstume.Core` chứa DTO/Enum dùng chung, tích hợp Swagger UI với JWT Bearer, middleware RFC 7807 ProblemDetails và thống nhất ma trận 4 vai trò.
+* **ApiClient dùng chung (T13):** Xây dựng `ApiClient.Instance` kết nối RESTful API, tự động gắn Token, xử lý bóc tách lỗi RFC 7807 và sự kiện 401 Unauthorized / 403 Forbidden.
+* **Xác thực & Quản lý phiên Đăng nhập Full-Stack (T14):**
+  - Hiện thực API `/api/auth/login`, `/api/auth/change-password`, `/api/auth/me`.
+  - Kiểm tra & băm mật khẩu BCrypt chuẩn (`$2a$11$`, workFactor = 11, tương thích tuyệt đối dữ liệu migration `002_final.sql`).
+  - Tra cứu PostgreSQL `WHERE LOWER(username) = LOWER(@u)`, chặn tài khoản bị khóa (`is_active = false`), tự động cập nhật `last_login_at` theo giờ Việt Nam.
+  - Cấp phát JWT token có hạn 8 tiếng kèm các Claims chuẩn (`NameIdentifier`, `Name`, `Role`, `Email`, `full_name`).
+  - Xây dựng màn hình đăng nhập `LoginPage.xaml` phong cách Boutique Glass, có 4 nút điền nhanh tài khoản demo 1-click.
+  - Cơ chế ghi nhớ đăng nhập an toàn bằng Windows DPAPI (`CredentialStorage.cs` sử dụng `ProtectedData.Protect` theo người dùng Windows hiện tại).
+  - Hộp thoại đổi mật khẩu `ChangePasswordDialog.xaml` và tích hợp hiển thị Avatar Initials, Profile Flyout kèm chức năng Đổi mật khẩu & Đăng xuất tại thanh Header của `MainWindow`.
+
 ---
 
 ## 3. Các tính năng chưa làm được

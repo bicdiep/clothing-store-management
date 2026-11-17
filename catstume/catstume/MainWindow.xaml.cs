@@ -23,8 +23,10 @@ using catstume.Orders;
 using catstume.Orders.UI;
 using catstume.Products;
 using catstume.Reports;
+using catstume.Services;
 using catstume.Shared;
 using catstume.UI;
+using catstume.Core.DTOs;
 
 namespace catstume
 {
@@ -129,8 +131,42 @@ namespace catstume
 
                 RefreshHeaderAndCartDrawer();
 
-                string initialPage = Environment.GetEnvironmentVariable("CATSTUME_PAGE") ?? "Dashboard";
-                NavigateToTag(initialPage);
+                // Lắng nghe thay đổi trạng thái xác thực và phiên làm việc
+                AuthService.Instance.CurrentUserChanged += user =>
+                {
+                    DispatcherQueue.TryEnqueue(() => UpdateUserProfileUI(user));
+                };
+
+                ApiClient.Instance.UnauthorizedOccurred += () =>
+                {
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        ShowErrorNotification("Phiên làm việc hết hạn", "Mã xác thực không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.");
+                        UpdateUserProfileUI(null);
+                        NavigateToTag("Login");
+                    });
+                };
+
+                string? explicitPage = Environment.GetEnvironmentVariable("CATSTUME_PAGE");
+                if (!string.IsNullOrWhiteSpace(explicitPage))
+                {
+                    NavigateToTag(explicitPage);
+                }
+                else
+                {
+                    // Thử tự động đăng nhập từ bộ nhớ an toàn DPAPI
+                    bool autoLoggedIn = await AuthService.Instance.TryAutoLoginAsync();
+                    if (autoLoggedIn && AuthService.Instance.CurrentUser != null)
+                    {
+                        UpdateUserProfileUI(AuthService.Instance.CurrentUser);
+                        NavigateToTag("Dashboard");
+                    }
+                    else
+                    {
+                        UpdateUserProfileUI(null);
+                        NavigateToTag("Login");
+                    }
+                }
 
                 string? screenshotPath = Environment.GetEnvironmentVariable("CATSTUME_SCREENSHOT");
                 if (!string.IsNullOrWhiteSpace(screenshotPath))
@@ -451,6 +487,10 @@ namespace catstume
                 case "Favorite":
                     ContentFrame.Navigate(typeof(FavoritePage));
                     break;
+                case "Login":
+                    SetActiveNavButton(null);
+                    ContentFrame.Navigate(typeof(LoginPage));
+                    break;
                 default:
                     SetActiveNavButton(NavDashboard);
                     ContentFrame.Navigate(typeof(DashboardPage));
@@ -460,6 +500,21 @@ namespace catstume
 
         private void UpdateHeaderMode(string tag)
         {
+            if (tag == "Login")
+            {
+                AdminDbStatusBadge.Visibility = Visibility.Collapsed;
+                AdminPreviewStoreBtn.Visibility = Visibility.Collapsed;
+                AdminProfileBtn.Visibility = Visibility.Collapsed;
+                HeaderVoucherBtn.Visibility = Visibility.Collapsed;
+                HeaderFavBtn.Visibility = Visibility.Collapsed;
+                HeaderCartButton.Visibility = Visibility.Collapsed;
+                HeaderProfileBtn.Visibility = Visibility.Collapsed;
+                HeaderTrendTagsPanel.Visibility = Visibility.Collapsed;
+                StorefrontPreviewNoticeBar.Visibility = Visibility.Collapsed;
+                HeaderSearchBox.PlaceholderText = "Đăng nhập để tiếp tục...";
+                return;
+            }
+
             bool isStorefront = tag == "Home" || tag == "Category" || tag == "Discount" || tag == "Favorite";
 
             if (isStorefront)
@@ -642,11 +697,11 @@ namespace catstume
             await dlg.ShowAsync();
         }
 
-        private void SetActiveNavButton(Button activeButton)
+        private void SetActiveNavButton(Button? activeButton)
         {
             foreach (var btn in _navButtons)
             {
-                if (btn == activeButton)
+                if (activeButton != null && btn == activeButton)
                 {
                     btn.Style = (Style)Application.Current.Resources["CatstumeNavButtonActive"];
                     _activeNavButton = btn;
@@ -656,6 +711,112 @@ namespace catstume
                     btn.Style = (Style)Application.Current.Resources["CatstumeNavButton"];
                 }
             }
+
+            if (activeButton == null)
+            {
+                _activeNavButton = null;
+            }
+        }
+
+        public void OnLoginSuccess(UserDto user)
+        {
+            UpdateUserProfileUI(user);
+            ShowErrorNotification("Đăng nhập thành công", $"Xin chào {user.FullName} ({user.Role})!");
+            NavigateToTag("Dashboard");
+        }
+
+        public void UpdateUserProfileUI(UserDto? user)
+        {
+            if (user != null)
+            {
+                string initials = GetInitials(user.FullName, user.Username);
+                AdminAvatarInitials.Text = initials;
+                AdminProfileName.Text = user.FullName;
+                AdminProfileRole.Text = GetRoleDisplayName(user.Role);
+
+                FlyoutFullName.Text = user.FullName;
+                FlyoutUsername.Text = "@" + user.Username;
+                FlyoutRole.Text = $"Vai trò: {user.Role}";
+                FlyoutChangePassBtn.Visibility = Visibility.Visible;
+                FlyoutLogoutBtn.Visibility = Visibility.Visible;
+                FlyoutLoginBtn.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                AdminAvatarInitials.Text = "?";
+                AdminProfileName.Text = "Chưa đăng nhập";
+                AdminProfileRole.Text = "Khách vãng lai";
+
+                FlyoutFullName.Text = "Chưa đăng nhập";
+                FlyoutUsername.Text = "Nhấn để đăng nhập";
+                FlyoutRole.Text = "";
+                FlyoutChangePassBtn.Visibility = Visibility.Collapsed;
+                FlyoutLogoutBtn.Visibility = Visibility.Collapsed;
+                FlyoutLoginBtn.Visibility = Visibility.Visible;
+            }
+        }
+
+        private static string GetInitials(string fullName, string username)
+        {
+            if (!string.IsNullOrWhiteSpace(fullName))
+            {
+                var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 2)
+                {
+                    return $"{char.ToUpper(parts[0][0])}{char.ToUpper(parts[^1][0])}";
+                }
+                else if (parts.Length == 1 && parts[0].Length > 0)
+                {
+                    return parts[0].Length >= 2
+                        ? parts[0].Substring(0, 2).ToUpper()
+                        : parts[0].ToUpper();
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(username))
+            {
+                return username.Length >= 2
+                    ? username.Substring(0, 2).ToUpper()
+                    : username.ToUpper();
+            }
+
+            return "CT";
+        }
+
+        private static string GetRoleDisplayName(string role)
+        {
+            return role switch
+            {
+                "Admin" => "Quản trị viên",
+                "Manager" => "Quản lý cửa hàng",
+                "Sales" => "Nhân viên bán hàng",
+                "Warehouse" => "Nhân viên kho",
+                _ => role
+            };
+        }
+
+        private async void OnFlyoutChangePassClick(object sender, RoutedEventArgs e)
+        {
+            if (this.Content?.XamlRoot == null) return;
+
+            var dialog = new ChangePasswordDialog
+            {
+                XamlRoot = this.Content.XamlRoot
+            };
+            await dialog.ShowAsync();
+        }
+
+        private async void OnFlyoutLogoutClick(object sender, RoutedEventArgs e)
+        {
+            await AuthService.Instance.LogoutAsync();
+            UpdateUserProfileUI(null);
+            ShowErrorNotification("Đã đăng xuất", "Bạn đã đăng xuất khỏi hệ thống an toàn.");
+            NavigateToTag("Login");
+        }
+
+        private void OnFlyoutLoginClick(object sender, RoutedEventArgs e)
+        {
+            NavigateToTag("Login");
         }
     }
 }

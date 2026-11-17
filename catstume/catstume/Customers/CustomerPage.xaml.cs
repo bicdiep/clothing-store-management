@@ -39,6 +39,9 @@ namespace catstume.Customers
         private Task<bool> ConfirmAsync(string title, string message) =>
             DialogHelper.ShowConfirmAsync(message, title, "Đồng ý", "Hủy", XamlRoot);
 
+        /// <summary>Lấy nội dung lỗi dễ hiểu: lỗi từ API (401/403/404/500/mất mạng) dùng Detail của server.</summary>
+        private static string ErrorText(Exception ex) => ex is catstume.Services.ApiException api ? api.Detail : ex.Message;
+
         // ---------- Dữ liệu ----------
 
         /// <summary>Tải danh sách theo ô tìm kiếm và bộ lọc trạng thái hiện tại.</summary>
@@ -54,14 +57,14 @@ namespace catstume.Customers
 
             try
             {
-                var list = await Task.Run(() => _service.Search(keyword, isActive));
+                var list = await _service.SearchAsync(keyword, isActive);
                 lvCustomers.ItemsSource = BuildRows(list);
                 txtResultCount.Text = $"{list.Count} khách hàng";
                 emptyState.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             catch (Exception ex)
             {
-                await DialogHelper.ShowErrorAsync("Không tải được danh sách khách hàng:\n" + ex.Message, "Lỗi", XamlRoot);
+                await DialogHelper.ShowErrorAsync("Không tải được danh sách khách hàng:\n" + ErrorText(ex), "Lỗi", XamlRoot);
             }
         }
 
@@ -157,7 +160,7 @@ namespace catstume.Customers
 
             try
             {
-                var errors = await Task.Run(() => _service.Save(c));
+                var errors = await _service.SaveAsync(c);
                 if (errors.Count > 0)
                 {
                     await DialogHelper.ShowErrorAsync(string.Join("\n", errors), "Dữ liệu chưa hợp lệ", XamlRoot);
@@ -170,7 +173,7 @@ namespace catstume.Customers
             }
             catch (Exception ex)
             {
-                await DialogHelper.ShowErrorAsync("Lỗi khi lưu:\n" + ex.Message, "Lỗi", XamlRoot);
+                await DialogHelper.ShowErrorAsync("Lỗi khi lưu:\n" + ErrorText(ex), "Lỗi", XamlRoot);
             }
         }
 
@@ -185,14 +188,12 @@ namespace catstume.Customers
             try
             {
                 int id = _editingId;
-                bool hasOrders = await Task.Run(() => _service.HasOrders(id));
-                string question = hasOrders
-                    ? "Khách này đã có đơn hàng nên không thể xóa hẳn.\nChuyển sang trạng thái NGƯNG?"
-                    : "Xóa khách hàng này? Thao tác không thể hoàn tác.";
+                // Server tự quyết định: chưa có đơn thì xóa hẳn, đã có đơn thì chuyển sang NGƯNG (soft delete)
+                string question = "Xóa khách hàng này?\nNếu khách đã có đơn hàng, khách sẽ được chuyển sang trạng thái NGƯNG thay vì xóa hẳn.";
 
                 if (!await ConfirmAsync("Xác nhận", question)) return;
 
-                var result = await Task.Run(() => _service.Delete(id));
+                var result = await _service.DeleteAsync(id);
                 if (id == _newCustomerId) _newCustomerId = 0;
                 await LoadDataAsync();
                 ClearForm();
@@ -203,7 +204,7 @@ namespace catstume.Customers
             }
             catch (Exception ex)
             {
-                await DialogHelper.ShowErrorAsync("Lỗi khi xóa:\n" + ex.Message, "Lỗi", XamlRoot);
+                await DialogHelper.ShowErrorAsync("Lỗi khi xóa:\n" + ErrorText(ex), "Lỗi", XamlRoot);
             }
         }
     }

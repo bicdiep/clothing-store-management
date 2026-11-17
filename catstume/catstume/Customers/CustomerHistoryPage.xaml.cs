@@ -49,9 +49,9 @@ namespace catstume.Customers
             try
             {
                 int id = _customerId;
-                var customer = await Task.Run(() => _customerService.GetById(id));
-                var orders = await Task.Run(() => _historyService.GetOrders(id));
-                var spending = await Task.Run(() => _historyService.GetSpending(id));
+                var customer = await _customerService.GetByIdAsync(id);
+                var orders = await _historyService.GetOrdersAsync(id);
+                var spending = await _historyService.GetSpendingAsync(id);
 
                 if (customer != null)
                 {
@@ -73,7 +73,7 @@ namespace catstume.Customers
             }
             catch (Exception ex)
             {
-                await DialogHelper.ShowErrorAsync("Không tải được lịch sử mua hàng:\n" + ex.Message, "Đã xảy ra lỗi", XamlRoot);
+                await DialogHelper.ShowErrorAsync("Không tải được lịch sử mua hàng:\n" + (ex is catstume.Services.ApiException api ? api.Detail : ex.Message), "Đã xảy ra lỗi", XamlRoot);
             }
         }
 

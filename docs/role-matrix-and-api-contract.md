@@ -68,6 +68,7 @@ Hệ thống định nghĩa 4 vai trò độc lập theo đúng yêu cầu đề
 * `POST /api/customers` (Admin, Manager, Sales) - Thêm khách hàng mới.
 * `PUT  /api/customers/{id}` (Admin, Manager, Sales) - Sửa thông tin khách hàng.
 * `DELETE /api/customers/{id}` (Admin, Manager) - Soft delete khách hàng.
+* `GET  /api/customers/{id}`, `GET /api/customers/{id}/orders`, `GET /api/customers/{id}/spending` (Admin, Manager, Sales) - Chi tiết, lịch sử mua, tổng chi tiêu. Chi tiết: `docs/task-u12-customers-api-guide.md`.
 * `GET  /api/users` (Chỉ Admin) - Danh sách nhân viên trong hệ thống.
 * `POST /api/users` (Chỉ Admin) - Thêm tài khoản nhân viên mới.
 * `PUT  /api/users/{id}/status` (Chỉ Admin) - Khóa/Mở khóa tài khoản (Admin không tự khóa mình).

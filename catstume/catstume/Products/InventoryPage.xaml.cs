@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using catstume.Core;
+using catstume.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Npgsql;
@@ -70,6 +71,10 @@ namespace catstume.Products
                     SetStatus("Không tìm thấy biến thể phù hợp.", InfoBarSeverity.Warning);
                 else
                     ClearStatus();
+            }
+            catch (ApiException ex)
+            {
+                SetStatus(ex.IsNetworkError ? "Không thể kết nối đến máy chủ API." : (!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message));
             }
             catch (PostgresException ex)
             {
@@ -210,6 +215,10 @@ namespace catstume.Products
                 QuantityBox.Value = double.NaN;
                 NoteBox.Text = string.Empty;
                 SetStatus($"Đã cập nhật tồn kho thành {newStock}; lịch sử kho đã được ghi.", InfoBarSeverity.Success);
+            }
+            catch (ApiException ex)
+            {
+                SetStatus(ex.IsNetworkError ? "Không thể kết nối đến máy chủ API." : (!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message));
             }
             catch (PostgresException ex)
             {

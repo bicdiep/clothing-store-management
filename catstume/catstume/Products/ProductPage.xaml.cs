@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using catstume.Core;
+using catstume.Services;
 using catstume.Shared;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -89,6 +90,11 @@ namespace catstume.Products
             {
                 await LoadCategoriesAsync();
                 await ReloadProductsAsync();
+            }
+            catch (ApiException ex)
+            {
+                string msg = ex.IsNetworkError ? "Không thể kết nối đến máy chủ API." : (!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message);
+                await DialogHelper.ShowErrorAsync(msg, "Lỗi kết nối API", XamlRoot);
             }
             catch (Exception ex)
             {

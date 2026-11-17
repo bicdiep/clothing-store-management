@@ -2,6 +2,7 @@ using System.Text;
 using catstume.Api.Configuration;
 using catstume.Api.Data;
 using catstume.Api.Middlewares;
+using catstume.Api.Repositories;
 using catstume.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
@@ -19,10 +20,19 @@ builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 
 // 3. Đăng ký Database & Service Dependencies (DI)
+// Đăng ký Database & Service Auth (PR #40)
 builder.Services.AddSingleton<IDatabaseConnectionFactory, DatabaseConnectionFactory>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+// Đăng ký CSDL & Repositories K12 (Sản phẩm, Biến thể, Tồn kho)
+builder.Services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IVariantRepository, VariantRepository>();
+builder.Services.AddScoped<InventoryRepository>();
+builder.Services.AddScoped<IInventoryRepository>(sp => sp.GetRequiredService<InventoryRepository>());
+builder.Services.AddScoped<IInventoryTransactionService>(sp => sp.GetRequiredService<InventoryRepository>());
 
 // 4. Cấu hình JWT Bearer Authentication & Authorization
 string jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? TokenService.DefaultSecretKey;

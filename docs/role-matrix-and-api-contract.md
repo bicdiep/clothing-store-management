@@ -28,6 +28,7 @@ Hệ thống định nghĩa 4 vai trò độc lập theo đúng yêu cầu đề
 | **Sản phẩm & Danh mục** (thêm, sửa, xóa) |  **Có** |  **Có** |  Chỉ xem |  Chỉ xem | Kiên (K13) & Diệp (D10). |
 | **Tồn kho & Trạng thái SP** (nhập kho, điều chỉnh) |  **Có** |  **Có** |  Chỉ xem |  **Có** | Kiên phụ trách (K13). |
 | **Khách hàng** (thêm, sửa, xóa, tìm kiếm) |  **Có** |  **Có** |  **Có** |  Không | Uyên phụ trách (U12). Thủ kho truy cập $\rightarrow$ `403 Forbidden`. |
+| **Khách hàng: Lịch sử mua & tổng chi tiêu** | **Tất cả** | **Tất cả** | **Chỉ đơn mình tạo** | Không | U12. Sales lọc theo `created_by = current_user_id` (giống phạm vi xem đơn). |
 | **Đơn hàng: Tạo mới & Chuyển trạng thái** |  **Có** |  **Có** |  **Có** |  Không | Thư phụ trách (T16). Tạo trong 1 Transaction an toàn. |
 | **Đơn hàng: Phạm vi tra cứu / Xem danh sách** | **Tất cả** | **Tất cả** | **Chỉ đơn mình tạo** | **Tất cả** (chỉ xem) | Sales lọc theo `created_by = current_user_id`. |
 | **Hủy đơn hàng & Hoàn tồn kho** |  **Có** |  **Có** |  Không |  Không | Thư phụ trách (T17). Khóa dòng `FOR UPDATE` chống Race Condition. |
@@ -67,8 +68,8 @@ Hệ thống định nghĩa 4 vai trò độc lập theo đúng yêu cầu đề
 * `GET  /api/customers` (Admin, Manager, Sales) - Danh sách khách hàng, tìm kiếm theo tên/SĐT.
 * `POST /api/customers` (Admin, Manager, Sales) - Thêm khách hàng mới.
 * `PUT  /api/customers/{id}` (Admin, Manager, Sales) - Sửa thông tin khách hàng.
-* `DELETE /api/customers/{id}` (Admin, Manager) - Soft delete khách hàng.
-* `GET  /api/customers/{id}`, `GET /api/customers/{id}/orders`, `GET /api/customers/{id}/spending` (Admin, Manager, Sales) - Chi tiết, lịch sử mua, tổng chi tiêu. Chi tiết: `docs/task-u12-customers-api-guide.md`.
+* `DELETE /api/customers/{id}` (Admin, Manager, Sales) - Soft delete khách hàng.
+* `GET  /api/customers/{id}`, `GET /api/customers/{id}/orders`, `GET /api/customers/{id}/spending` (Admin, Manager, Sales) - Chi tiết, lịch sử mua, tổng chi tiêu (Sales chỉ thấy đơn do mình lập). Chi tiết: `docs/task-u12-customers-api-guide.md`.
 * `GET  /api/users` (Chỉ Admin) - Danh sách nhân viên trong hệ thống.
 * `POST /api/users` (Chỉ Admin) - Thêm tài khoản nhân viên mới.
 * `PUT  /api/users/{id}/status` (Chỉ Admin) - Khóa/Mở khóa tài khoản (Admin không tự khóa mình).

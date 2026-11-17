@@ -14,21 +14,25 @@ namespace catstume.Core.DTOs.Customers
         public bool IsActive { get; set; } = true;
     }
 
-    /// <summary>Body của POST /api/customers.</summary>
+    /// <summary>
+    /// Body của POST /api/customers.
+    /// FullName/Phone để nullable để mọi trường hợp null/rỗng đi qua CustomerValidator của server
+    /// (trả ProblemDetails tiếng Việt có detail), thay vì bị ModelState chặn bằng thông báo tiếng Anh.
+    /// </summary>
     public class CreateCustomerRequest
     {
-        public string FullName { get; set; } = string.Empty;
-        public string Phone { get; set; } = string.Empty;
+        public string? FullName { get; set; }
+        public string? Phone { get; set; }
         public string? Email { get; set; }
         public string? Address { get; set; }
         public bool IsActive { get; set; } = true;
     }
 
-    /// <summary>Body của PUT /api/customers/{id}.</summary>
+    /// <summary>Body của PUT /api/customers/{id}. FullName/Phone nullable: xem ghi chú ở CreateCustomerRequest.</summary>
     public class UpdateCustomerRequest
     {
-        public string FullName { get; set; } = string.Empty;
-        public string Phone { get; set; } = string.Empty;
+        public string? FullName { get; set; }
+        public string? Phone { get; set; }
         public string? Email { get; set; }
         public string? Address { get; set; }
         public bool IsActive { get; set; } = true;

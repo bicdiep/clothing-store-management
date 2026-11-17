@@ -6,7 +6,10 @@ namespace catstume.Api.Services
     /// <summary>Chuẩn hóa và kiểm tra dữ liệu khách hàng ở server (không tin dữ liệu client).</summary>
     public static class CustomerValidator
     {
-        private static readonly Regex PhoneRegex = new(@"^0\d{9}$");
+        // Chỉ chữ số ASCII (khớp CHECK phone ~ '^[0-9]{9,11}$' trong DB); \d sẽ nhận cả chữ số Unicode
+        private static readonly Regex PhoneRegex = new(@"^0[0-9]{9}$");
+        // Bỏ mọi khoảng trắng (cả tab/xuống dòng), dấu chấm, dấu gạch ngang trong SĐT
+        private static readonly Regex PhoneSeparators = new(@"[\s.\-]+");
         private static readonly Regex EmailRegex = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
 
         public static CustomerDto Normalize(string? fullName, string? phone, string? email, string? address, bool isActive, int id = 0)
@@ -14,7 +17,7 @@ namespace catstume.Api.Services
             {
                 CustomerId = id,
                 FullName = (fullName ?? "").Trim(),
-                Phone = (phone ?? "").Replace(" ", "").Replace(".", "").Replace("-", ""),
+                Phone = PhoneSeparators.Replace(phone ?? "", ""),
                 Email = (email ?? "").Trim(),
                 Address = (address ?? "").Trim(),
                 IsActive = isActive

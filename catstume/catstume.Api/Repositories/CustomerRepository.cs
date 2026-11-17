@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using catstume.Api.Data;
 using catstume.Core.DTOs.Customers;
@@ -28,7 +29,7 @@ namespace catstume.Api.Repositories
             IsActive = r.GetBoolean(6)
         };
 
-        public async Task<List<CustomerDto>> SearchAsync(string? keyword, bool? isActive, int? limit)
+        public async Task<List<CustomerDto>> SearchAsync(string? keyword, bool? isActive, int? limit, CancellationToken ct = default)
         {
             keyword = (keyword ?? "").Trim();
             var where = new List<string>();
@@ -68,65 +69,71 @@ namespace catstume.Api.Repositories
             await using var conn = await _factory.OpenConnectionAsync();
             cmd.Connection = conn;
             cmd.CommandText = sql;
-            await using var r = await cmd.ExecuteReaderAsync();
-            while (await r.ReadAsync()) list.Add(Map(r));
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) list.Add(Map(r));
             return list;
         }
 
-        public async Task<CustomerDto?> GetByIdAsync(int id)
+        public async Task<CustomerDto?> GetByIdAsync(int id, CancellationToken ct = default)
         {
             await using var conn = await _factory.OpenConnectionAsync();
             await using var cmd = new NpgsqlCommand(
                 $"SELECT {SelectColumns} FROM customers WHERE customer_id = @id", conn);
             cmd.Parameters.AddWithValue("id", id);
-            await using var r = await cmd.ExecuteReaderAsync();
-            return await r.ReadAsync() ? Map(r) : null;
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            return await r.ReadAsync(ct) ? Map(r) : null;
         }
 
-        public async Task<bool> ExistsAsync(int id)
+        public async Task<bool> ExistsAsync(int id, CancellationToken ct = default)
         {
             await using var conn = await _factory.OpenConnectionAsync();
             await using var cmd = new NpgsqlCommand(
                 "SELECT EXISTS (SELECT 1 FROM customers WHERE customer_id = @id)", conn);
             cmd.Parameters.AddWithValue("id", id);
-            return (bool)(await cmd.ExecuteScalarAsync())!;
+            return (bool)(await cmd.ExecuteScalarAsync(ct))!;
         }
 
-        public async Task<int> InsertAsync(CustomerDto c)
+        /// <summary>Thêm khách và trả về dòng vừa tạo trong cùng 1 câu lệnh (INSERT ... RETURNING).</summary>
+        public async Task<CustomerDto> InsertAsync(CustomerDto c, CancellationToken ct = default)
         {
             await using var conn = await _factory.OpenConnectionAsync();
             await using var cmd = new NpgsqlCommand(
-                @"INSERT INTO customers (full_name, phone, email, address, is_active)
-                  VALUES (@name, @phone, @email, @address, @active)
-                  RETURNING customer_id", conn);
+                $@"INSERT INTO customers (full_name, phone, email, address, is_active)
+                   VALUES (@name, @phone, @email, @address, @active)
+                   RETURNING {SelectColumns}", conn);
             AddFields(cmd, c);
-            return Convert.ToInt32(await cmd.ExecuteScalarAsync());
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            await r.ReadAsync(ct);
+            return Map(r);
         }
 
-        public async Task<bool> UpdateAsync(CustomerDto c)
+        /// <summary>Sửa khách và trả về dòng sau khi sửa (UPDATE ... RETURNING); null nếu không có khách này.</summary>
+        public async Task<CustomerDto?> UpdateAsync(CustomerDto c, CancellationToken ct = default)
         {
             await using var conn = await _factory.OpenConnectionAsync();
             await using var cmd = new NpgsqlCommand(
-                @"UPDATE customers
-                  SET full_name = @name, phone = @phone, email = @email,
-                      address = @address, is_active = @active
-                  WHERE customer_id = @id", conn);
+                $@"UPDATE customers
+                   SET full_name = @name, phone = @phone, email = @email,
+                       address = @address, is_active = @active
+                   WHERE customer_id = @id
+                   RETURNING {SelectColumns}", conn);
             AddFields(cmd, c);
             cmd.Parameters.AddWithValue("id", c.CustomerId);
-            return await cmd.ExecuteNonQueryAsync() > 0;
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            return await r.ReadAsync(ct) ? Map(r) : null;
         }
 
-        public async Task<bool?> DeleteOrDeactivateAsync(int id)
+        public async Task<bool?> DeleteOrDeactivateAsync(int id, CancellationToken ct = default)
         {
             await using var conn = await _factory.OpenConnectionAsync();
-            await using var tx = await conn.BeginTransactionAsync();
+            await using var tx = await conn.BeginTransactionAsync(ct);
 
             // Khóa dòng khách để "kiểm tra đơn + xóa/ngưng" là một bước nguyên tử
             await using (var lockCmd = new NpgsqlCommand(
                 "SELECT 1 FROM customers WHERE customer_id = @id FOR UPDATE", conn, tx))
             {
                 lockCmd.Parameters.AddWithValue("id", id);
-                if (await lockCmd.ExecuteScalarAsync() == null) return null;
+                if (await lockCmd.ExecuteScalarAsync(ct) == null) return null;
             }
 
             bool hasOrders;
@@ -134,7 +141,7 @@ namespace catstume.Api.Repositories
                 "SELECT EXISTS (SELECT 1 FROM orders WHERE customer_id = @id)", conn, tx))
             {
                 chk.Parameters.AddWithValue("id", id);
-                hasOrders = (bool)(await chk.ExecuteScalarAsync())!;
+                hasOrders = (bool)(await chk.ExecuteScalarAsync(ct))!;
             }
 
             string sql = hasOrders
@@ -143,26 +150,27 @@ namespace catstume.Api.Repositories
             await using (var cmd = new NpgsqlCommand(sql, conn, tx))
             {
                 cmd.Parameters.AddWithValue("id", id);
-                await cmd.ExecuteNonQueryAsync();
+                await cmd.ExecuteNonQueryAsync(ct);
             }
 
-            await tx.CommitAsync();
+            await tx.CommitAsync(ct);
             return !hasOrders; // true = đã xóa hẳn
         }
 
-        public async Task<List<CustomerOrderDto>> GetOrdersAsync(int customerId)
+        public async Task<List<CustomerOrderDto>> GetOrdersAsync(int customerId, Guid? createdBy, CancellationToken ct = default)
         {
             var list = new List<CustomerOrderDto>();
             await using var conn = await _factory.OpenConnectionAsync();
             await using var cmd = new NpgsqlCommand(
-                @"SELECT o.order_id, o.order_date, o.status, o.payment_method, o.total_amount, o.note,
-                         COALESCE((SELECT SUM(i.quantity) FROM order_items i WHERE i.order_id = o.order_id), 0)
-                  FROM orders o
-                  WHERE o.customer_id = @id
-                  ORDER BY o.order_date DESC, o.order_id DESC", conn);
+                $@"SELECT o.order_id, o.order_date, o.status, o.payment_method, o.total_amount, o.note,
+                          COALESCE((SELECT SUM(i.quantity) FROM order_items i WHERE i.order_id = o.order_id), 0)
+                   FROM orders o
+                   WHERE o.customer_id = @id{CreatedByFilter("o.", createdBy)}
+                   ORDER BY o.order_date DESC, o.order_id DESC", conn);
             cmd.Parameters.AddWithValue("id", customerId);
-            await using var r = await cmd.ExecuteReaderAsync();
-            while (await r.ReadAsync())
+            AddCreatedBy(cmd, createdBy);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct))
             {
                 list.Add(new CustomerOrderDto
                 {
@@ -178,18 +186,19 @@ namespace catstume.Api.Repositories
             return list;
         }
 
-        public async Task<CustomerSpendingDto> GetSpendingAsync(int customerId)
+        public async Task<CustomerSpendingDto> GetSpendingAsync(int customerId, Guid? createdBy, CancellationToken ct = default)
         {
             await using var conn = await _factory.OpenConnectionAsync();
             await using var cmd = new NpgsqlCommand(
-                @"SELECT COALESCE(SUM(total_amount) FILTER (WHERE status <> 'Cancelled'), 0),
-                         COUNT(*) FILTER (WHERE status <> 'Cancelled'),
-                         COUNT(*) FILTER (WHERE status = 'Cancelled'),
-                         MAX(order_date) FILTER (WHERE status <> 'Cancelled')
-                  FROM orders WHERE customer_id = @id", conn);
+                $@"SELECT COALESCE(SUM(total_amount) FILTER (WHERE status <> 'Cancelled'), 0),
+                          COUNT(*) FILTER (WHERE status <> 'Cancelled'),
+                          COUNT(*) FILTER (WHERE status = 'Cancelled'),
+                          MAX(order_date) FILTER (WHERE status <> 'Cancelled')
+                   FROM orders WHERE customer_id = @id{CreatedByFilter("", createdBy)}", conn);
             cmd.Parameters.AddWithValue("id", customerId);
-            await using var r = await cmd.ExecuteReaderAsync();
-            await r.ReadAsync();
+            AddCreatedBy(cmd, createdBy);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            await r.ReadAsync(ct);
             return new CustomerSpendingDto
             {
                 TotalSpent = r.GetDecimal(0),
@@ -197,6 +206,15 @@ namespace catstume.Api.Repositories
                 CancelledOrderCount = Convert.ToInt32(r.GetValue(2)),
                 LastOrderDate = r.IsDBNull(3) ? null : r.GetDateTime(3)
             };
+        }
+
+        /// <summary>Sales chỉ thấy đơn do mình lập: thêm điều kiện created_by khi có bộ lọc (giá trị vẫn truyền qua tham số).</summary>
+        private static string CreatedByFilter(string alias, Guid? createdBy)
+            => createdBy.HasValue ? $" AND {alias}created_by = @createdBy" : "";
+
+        private static void AddCreatedBy(NpgsqlCommand cmd, Guid? createdBy)
+        {
+            if (createdBy.HasValue) cmd.Parameters.AddWithValue("createdBy", createdBy.Value);
         }
 
         private static void AddFields(NpgsqlCommand cmd, CustomerDto c)

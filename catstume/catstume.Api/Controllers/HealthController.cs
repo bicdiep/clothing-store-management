@@ -1,4 +1,5 @@
 using System;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace catstume.Api.Controllers
@@ -8,6 +9,7 @@ namespace catstume.Api.Controllers
     public class HealthController : ControllerBase
     {
         [HttpGet]
+        [AllowAnonymous] // Công khai: dùng để kiểm tra server còn sống, không cần đăng nhập
         public IActionResult GetHealth()
         {
             return Ok(new

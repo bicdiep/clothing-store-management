@@ -602,6 +602,22 @@
                                 </Grid>
                             </Button>
 
+                            <!-- 7. Người dùng (Uyên phụ trách - U13). Chỉ hiện với Admin; server vẫn chặn 403 -->
+                            <Button x:Name="NavUsers"
+                                    Style="{StaticResource NavButtonStyle}"
+                                    Click="NavButton_Click"
+                                    Tag="Users"
+                                    Visibility="Collapsed">
+                                <Grid HorizontalAlignment="Stretch">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource PrimarySoftBrush}" BorderBrush="#FFD8E8" BorderThickness="1">
+                                            <FontIcon Glyph="&#xE716;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                                        </Border>
+                                        <TextBlock Text="Người dùng" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+
                             <!-- Subtle Glass Divider -->
                             <Border Height="1" Background="{ThemeResource SoftDividerBrush}" Margin="8,6"/>
 

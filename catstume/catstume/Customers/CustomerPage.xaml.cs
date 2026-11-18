@@ -44,7 +44,10 @@ namespace catstume.Customers
         /// <summary>Lấy nội dung lỗi dễ hiểu: lỗi từ API (401/403/404/500/mất mạng) dùng Detail của server.</summary>
         private static string ErrorText(Exception ex) => ex is ApiException api ? api.Detail : ex.Message;
 
-        /// <summary>401: MainWindow đã báo "Phiên làm việc hết hạn" và đưa về trang đăng nhập, không báo lỗi thêm.</summary>
+        /// <summary>
+        /// 401: MainWindow đã báo "Phiên làm việc hết hạn" và đưa về trang đăng nhập, không báo lỗi thêm.
+        /// Phải bắt rồi return (không dùng catch ... when) để lỗi không thoát ra async void làm crash app.
+        /// </summary>
         private static bool IsUnauthorized(Exception ex) => ex is ApiException { StatusCode: 401 };
 
         /// <summary>Bật/tắt nút Lưu, Xóa trong lúc chờ API.</summary>
@@ -75,8 +78,9 @@ namespace catstume.Customers
                 txtResultCount.Text = $"{list.Count} khách hàng";
                 emptyState.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             }
-            catch (Exception ex) when (!IsUnauthorized(ex))
+            catch (Exception ex)
             {
+                if (IsUnauthorized(ex)) return;
                 await DialogHelper.ShowErrorAsync("Không tải được danh sách khách hàng:\n" + ErrorText(ex), "Lỗi", XamlRoot);
             }
         }
@@ -187,8 +191,9 @@ namespace catstume.Customers
                 ClearForm();
                 await ShowMessageAsync("Thành công", "Đã lưu khách hàng.");
             }
-            catch (Exception ex) when (!IsUnauthorized(ex))
+            catch (Exception ex)
             {
+                if (IsUnauthorized(ex)) return;
                 await DialogHelper.ShowErrorAsync("Lỗi khi lưu:\n" + ErrorText(ex), "Lỗi", XamlRoot);
             }
             finally
@@ -224,8 +229,9 @@ namespace catstume.Customers
                         ? "Đã xóa khách hàng."
                         : "Đã chuyển khách sang trạng thái ngưng.");
             }
-            catch (Exception ex) when (!IsUnauthorized(ex))
+            catch (Exception ex)
             {
+                if (IsUnauthorized(ex)) return;
                 await DialogHelper.ShowErrorAsync("Lỗi khi xóa:\n" + ErrorText(ex), "Lỗi", XamlRoot);
             }
             finally

@@ -55,6 +55,10 @@ else
     builder.Services.AddScoped<ILlmClient, OpenAiCompatibleLlmClient>();
 }
 builder.Services.AddScoped<IAiAuditLogger, LoggingAiAuditLogger>();
+// Đăng ký các AI Tool (K14: sản phẩm, tồn kho, low-stock; U16/D13/K15 thêm tool bằng AddScoped<IAiTool, ...>)
+builder.Services.AddScoped<IAiTool, GetProductsTool>();
+builder.Services.AddScoped<IAiTool, GetInventoryTool>();
+builder.Services.AddScoped<IAiTool, GetLowStockTool>();
 builder.Services.AddScoped<AiToolRegistry>();
 builder.Services.AddScoped<IAiChatService, AiChatService>();
 

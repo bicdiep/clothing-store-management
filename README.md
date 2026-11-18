@@ -145,7 +145,7 @@ clothing-store-management/
       LLM_PROVIDER=openai-compatible
       LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
       LLM_API_KEY=<dán_khóa_gemini_của_bạn_vào_đây>
-      LLM_MODEL=gemini-2.5-flash
+      LLM_MODEL=gemini-2.5-flash-lite
       LLM_TIMEOUT_SECONDS=30
       LLM_MAX_TOOL_ITERATIONS=5
       ```

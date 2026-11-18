@@ -36,7 +36,7 @@ Thêm các biến sau vào file `.env` ở thư mục gốc repository (**tuyệ
 LLM_PROVIDER=openai-compatible
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
 LLM_API_KEY=<dán_gemini_api_key_của_bạn>
-LLM_MODEL=gemini-2.5-flash
+LLM_MODEL=gemini-2.5-flash-lite
 LLM_TIMEOUT_SECONDS=30
 LLM_MAX_TOOL_ITERATIONS=5
 ```
@@ -89,7 +89,7 @@ DTO dùng chung nằm tại `catstume.Core/DTOs/Ai/AiDtos.cs`.
   ],
   "hasDeniedTools": true,
   "pendingAction": null,
-  "model": "gemini-2.5-flash"
+  "model": "gemini-2.5-flash-lite"
 }
 ```
 

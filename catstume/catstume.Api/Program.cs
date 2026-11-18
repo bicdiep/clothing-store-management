@@ -5,6 +5,10 @@ using catstume.Api.Data;
 using catstume.Api.Middlewares;
 using catstume.Api.Repositories;
 using catstume.Api.Services;
+using catstume.Api.Services.Ai;
+using catstume.Api.Services.Ai.Audit;
+using catstume.Api.Services.Ai.Llm;
+using catstume.Api.Services.Ai.Tools;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -34,6 +38,25 @@ builder.Services.AddScoped<IVariantRepository, VariantRepository>();
 builder.Services.AddScoped<InventoryRepository>();
 builder.Services.AddScoped<IInventoryRepository>(sp => sp.GetRequiredService<InventoryRepository>());
 builder.Services.AddScoped<IInventoryTransactionService>(sp => sp.GetRequiredService<InventoryRepository>());
+
+// Đăng ký AI Core K14 (LLM client, Tool Registry, RBAC Gate, Audit Hook cho U16)
+var llmOptions = LlmOptions.FromEnvironment();
+builder.Services.AddSingleton(llmOptions);
+builder.Services.AddHttpClient(OpenAiCompatibleLlmClient.HttpClientName, client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(llmOptions.TimeoutSeconds);
+});
+if (llmOptions.IsMockProvider)
+{
+    builder.Services.AddSingleton<ILlmClient, MockLlmClient>();
+}
+else
+{
+    builder.Services.AddScoped<ILlmClient, OpenAiCompatibleLlmClient>();
+}
+builder.Services.AddScoped<IAiAuditLogger, LoggingAiAuditLogger>();
+builder.Services.AddScoped<AiToolRegistry>();
+builder.Services.AddScoped<IAiChatService, AiChatService>();
 
 // 4. Cấu hình JWT Bearer Authentication & Authorization
 string jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? TokenService.DefaultSecretKey;

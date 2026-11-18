@@ -129,6 +129,35 @@ clothing-store-management/
    * Chọn project khởi động: **`catstume (Package)`** hoặc **`catstume`**, cấu hình **`Debug`** hoặc **`Release`**, nền tảng **`x64`**.
    * Nhấn phím **`F5`** (hoặc nút **Start Debugging**) để biên dịch và trải nghiệm ứng dụng.
 
+### Cấu hình Backend API & Trợ lý AI (LLM API Key cho thành viên BE):
+
+1. **Khởi chạy máy chủ Web API (`catstume.Api`):**
+   ```powershell
+   dotnet run --project catstume/catstume.Api
+   ```
+   Sau khi chạy thành công, mở Swagger UI tại **`http://localhost:5000/swagger`** (dùng `POST /api/auth/login` lấy JWT và dán vào nút **Authorize**).
+
+2. **Cách lấy khóa API Google Gemini miễn phí (dùng cho `/api/ai/chat`):**
+   1. Truy cập Google AI Studio: [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey) và đăng nhập bằng tài khoản Google.
+   2. Bấm **Create API key** (tạo dự án mới hoặc chọn dự án Google Cloud sẵn có) rồi sao chép khóa vừa sinh.
+   3. Mở file `.env` ở thư mục gốc repository (tạo từ `.env.example`) và thêm cấu hình sau:
+      ```env
+      LLM_PROVIDER=openai-compatible
+      LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+      LLM_API_KEY=<dán_khóa_gemini_của_bạn_vào_đây>
+      LLM_MODEL=gemini-2.5-flash
+      LLM_TIMEOUT_SECONDS=30
+      LLM_MAX_TOOL_ITERATIONS=5
+      ```
+   4. Khởi động lại `catstume.Api` để nạp biến mới.
+
+3. **Lưu ý quan trọng dành cho thành viên BE:**
+   * **Không chặn khởi động khi chưa có key:** Nếu bạn chỉ làm các module khác (Đơn hàng, Khách hàng, Báo cáo...) mà chưa điền `LLM_API_KEY`, `catstume.Api` vẫn khởi động bình thường; chỉ khi gọi `POST /api/ai/chat` ở chế độ thật mới trả `503 Service Unavailable`.
+   * **Chế độ Mock để test/review không cần API key & không cần mạng:** Đặt `LLM_PROVIDER=mock` trong `.env` (hoặc `$env:LLM_PROVIDER="mock"` trong PowerShell). Toàn bộ luồng tool-calling, Server RBAC Gate, Audit Hook và truy vấn dữ liệu thật từ DB vẫn chạy đầy đủ.
+   * **Dự phòng khi Gemini chạm hạn mức miễn phí (429):** Chỉ cần đổi 3 biến trong `.env` sang Groq (`LLM_BASE_URL=https://api.groq.com/openai/v1/chat/completions`, `LLM_MODEL=llama-3.3-70b-versatile`, `LLM_API_KEY=<groq_key>`) mà không cần sửa code.
+   * **Bảo mật tuyệt đối:** Không bao giờ commit `.env`, không hardcode `LLM_API_KEY` vào mã nguồn, không dán khóa vào Issue/PR/nhóm chat công khai.
+   * Hướng dẫn chi tiết cách gắn thêm AI Tool (`IAiTool`) và ghi `ai_audit_logs` (`IAiAuditLogger`) xem tại [`docs/ai-core-guide.md`](docs/ai-core-guide.md).
+
 ---
 
 ## 7. Cấu hình Database

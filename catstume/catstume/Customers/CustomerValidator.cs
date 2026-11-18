@@ -6,7 +6,10 @@ namespace catstume.Customers
     public static class CustomerValidator
     {
         // SĐT Việt Nam: 10 số, bắt đầu bằng 0 (ví dụ 0912345678)
-        private static readonly Regex PhoneRegex = new Regex(@"^0\d{9}$");
+        // Chỉ chữ số ASCII (khớp CHECK của DB); \d sẽ nhận cả chữ số Unicode
+        private static readonly Regex PhoneRegex = new Regex(@"^0[0-9]{9}$");
+        // Bỏ mọi khoảng trắng (cả tab/xuống dòng), dấu chấm, dấu gạch ngang trong SĐT
+        private static readonly Regex PhoneSeparators = new Regex(@"[\s.\-]+");
         private static readonly Regex EmailRegex =
             new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
 
@@ -14,7 +17,7 @@ namespace catstume.Customers
         public static void Normalize(Customer c)
         {
             c.FullName = (c.FullName ?? "").Trim();
-            c.Phone = (c.Phone ?? "").Replace(" ", "").Replace(".", "").Replace("-", "");
+            c.Phone = PhoneSeparators.Replace(c.Phone ?? "", "");
             c.Email = (c.Email ?? "").Trim();
             c.Address = (c.Address ?? "").Trim();
         }

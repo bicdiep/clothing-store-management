@@ -49,18 +49,25 @@ namespace catstume.Customers
             try
             {
                 int id = _customerId;
-                var customer = await Task.Run(() => _customerService.GetById(id));
-                var orders = await Task.Run(() => _historyService.GetOrders(id));
-                var spending = await Task.Run(() => _historyService.GetSpending(id));
-
-                if (customer != null)
+                var customer = await _customerService.GetByIdAsync(id);
+                if (customer == null)
                 {
-                    txtCustomerName.Text = customer.FullName;
-                    txtCustomerCode.Text = "Mã KH #" + customer.CustomerId;
-                    txtCustomerContact.Text = string.IsNullOrWhiteSpace(customer.Email)
-                        ? customer.Phone
-                        : customer.Phone + "  •  " + customer.Email;
+                    await DialogHelper.ShowInfoAsync($"Không tìm thấy khách hàng với mã #{id} (có thể đã bị xóa).", "Thông báo", XamlRoot);
+                    return;
                 }
+
+                txtCustomerName.Text = customer.FullName;
+                txtCustomerCode.Text = "Mã KH #" + customer.CustomerId;
+                txtCustomerContact.Text = string.IsNullOrWhiteSpace(customer.Email)
+                    ? customer.Phone
+                    : customer.Phone + "  •  " + customer.Email;
+
+                // Hai request độc lập: chạy song song để giảm thời gian tải
+                var ordersTask = _historyService.GetOrdersAsync(id);
+                var spendingTask = _historyService.GetSpendingAsync(id);
+                await Task.WhenAll(ordersTask, spendingTask);
+                var orders = ordersTask.Result;
+                var spending = spendingTask.Result;
 
                 txtTotalSpent.Text = Money.Format(spending.TotalSpent);
                 txtValidCount.Text = spending.ValidOrderCount.ToString();
@@ -71,9 +78,13 @@ namespace catstume.Customers
                 lvOrders.ItemsSource = orders.Select((o, i) => new CustomerOrderRow(o, i + 1)).ToList();
                 emptyState.Visibility = orders.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             }
+            catch (catstume.Services.ApiException ex) when (ex.StatusCode == 401)
+            {
+                // MainWindow đã báo "Phiên làm việc hết hạn" và đưa về trang đăng nhập
+            }
             catch (Exception ex)
             {
-                await DialogHelper.ShowErrorAsync("Không tải được lịch sử mua hàng:\n" + ex.Message, "Đã xảy ra lỗi", XamlRoot);
+                await DialogHelper.ShowErrorAsync("Không tải được lịch sử mua hàng:\n" + (ex is catstume.Services.ApiException api ? api.Detail : ex.Message), "Đã xảy ra lỗi", XamlRoot);
             }
         }
 

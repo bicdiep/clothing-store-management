@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
+using catstume.Services;
 using catstume.Shared;
 using catstume.UI;
 
@@ -16,6 +17,7 @@ namespace catstume.Customers
         private readonly CustomerService _service = new CustomerService();
         private int _editingId = 0; // 0 = đang thêm mới
         private int _newCustomerId = 0; // khách vừa thêm: ghim lên đầu danh sách + icon NEW
+        private bool _isBusy = false;   // đang chờ API Lưu/Xóa: chặn bấm đúp gửi 2 request
 
         public CustomerPage()
         {
@@ -39,6 +41,23 @@ namespace catstume.Customers
         private Task<bool> ConfirmAsync(string title, string message) =>
             DialogHelper.ShowConfirmAsync(message, title, "Đồng ý", "Hủy", XamlRoot);
 
+        /// <summary>Lấy nội dung lỗi dễ hiểu: lỗi từ API (401/403/404/500/mất mạng) dùng Detail của server.</summary>
+        private static string ErrorText(Exception ex) => ex is ApiException api ? api.Detail : ex.Message;
+
+        /// <summary>
+        /// 401: MainWindow đã báo "Phiên làm việc hết hạn" và đưa về trang đăng nhập, không báo lỗi thêm.
+        /// Phải bắt rồi return (không dùng catch ... when) để lỗi không thoát ra async void làm crash app.
+        /// </summary>
+        private static bool IsUnauthorized(Exception ex) => ex is ApiException { StatusCode: 401 };
+
+        /// <summary>Bật/tắt nút Lưu, Xóa trong lúc chờ API.</summary>
+        private void SetBusy(bool busy)
+        {
+            _isBusy = busy;
+            btnSave.IsEnabled = !busy;
+            btnDelete.IsEnabled = !busy && _editingId != 0;
+        }
+
         // ---------- Dữ liệu ----------
 
         /// <summary>Tải danh sách theo ô tìm kiếm và bộ lọc trạng thái hiện tại.</summary>
@@ -54,14 +73,15 @@ namespace catstume.Customers
 
             try
             {
-                var list = await Task.Run(() => _service.Search(keyword, isActive));
+                var list = await _service.SearchAsync(keyword, isActive);
                 lvCustomers.ItemsSource = BuildRows(list);
                 txtResultCount.Text = $"{list.Count} khách hàng";
                 emptyState.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             catch (Exception ex)
             {
-                await DialogHelper.ShowErrorAsync("Không tải được danh sách khách hàng:\n" + ex.Message, "Lỗi", XamlRoot);
+                if (IsUnauthorized(ex)) return;
+                await DialogHelper.ShowErrorAsync("Không tải được danh sách khách hàng:\n" + ErrorText(ex), "Lỗi", XamlRoot);
             }
         }
 
@@ -112,7 +132,7 @@ namespace catstume.Customers
             txtFormTitle.Text = editing ? "Chỉnh sửa khách hàng" : "Thêm khách hàng mới";
             txtFormHint.Text = editing ? $"Mã khách hàng #{_editingId}" : "Nhập thông tin rồi bấm Lưu";
             iconForm.Glyph = editing ? "" : "";
-            btnDelete.IsEnabled = editing;
+            btnDelete.IsEnabled = editing && !_isBusy;
             btnHistory.IsEnabled = editing;
         }
 
@@ -145,6 +165,8 @@ namespace catstume.Customers
 
         private async void btnSave_Click(object sender, RoutedEventArgs e)
         {
+            if (_isBusy) return;
+
             var c = new Customer
             {
                 CustomerId = _editingId,
@@ -155,9 +177,10 @@ namespace catstume.Customers
                 IsActive = chkActive.IsChecked == true
             };
 
+            SetBusy(true);
             try
             {
-                var errors = await Task.Run(() => _service.Save(c));
+                var errors = await _service.SaveAsync(c);
                 if (errors.Count > 0)
                 {
                     await DialogHelper.ShowErrorAsync(string.Join("\n", errors), "Dữ liệu chưa hợp lệ", XamlRoot);
@@ -170,12 +193,18 @@ namespace catstume.Customers
             }
             catch (Exception ex)
             {
-                await DialogHelper.ShowErrorAsync("Lỗi khi lưu:\n" + ex.Message, "Lỗi", XamlRoot);
+                if (IsUnauthorized(ex)) return;
+                await DialogHelper.ShowErrorAsync("Lỗi khi lưu:\n" + ErrorText(ex), "Lỗi", XamlRoot);
+            }
+            finally
+            {
+                SetBusy(false);
             }
         }
 
         private async void btnDelete_Click(object sender, RoutedEventArgs e)
         {
+            if (_isBusy) return;
             if (_editingId == 0)
             {
                 await ShowMessageAsync("Thông báo", "Hãy chọn một khách hàng trong danh sách.");
@@ -185,14 +214,13 @@ namespace catstume.Customers
             try
             {
                 int id = _editingId;
-                bool hasOrders = await Task.Run(() => _service.HasOrders(id));
-                string question = hasOrders
-                    ? "Khách này đã có đơn hàng nên không thể xóa hẳn.\nChuyển sang trạng thái NGƯNG?"
-                    : "Xóa khách hàng này? Thao tác không thể hoàn tác.";
+                // Server tự quyết định: chưa có đơn thì xóa hẳn, đã có đơn thì chuyển sang NGƯNG (soft delete)
+                string question = "Xóa khách hàng này?\nNếu khách đã có đơn hàng, khách sẽ được chuyển sang trạng thái NGƯNG thay vì xóa hẳn.";
 
                 if (!await ConfirmAsync("Xác nhận", question)) return;
 
-                var result = await Task.Run(() => _service.Delete(id));
+                SetBusy(true);
+                var result = await _service.DeleteAsync(id);
                 if (id == _newCustomerId) _newCustomerId = 0;
                 await LoadDataAsync();
                 ClearForm();
@@ -203,7 +231,12 @@ namespace catstume.Customers
             }
             catch (Exception ex)
             {
-                await DialogHelper.ShowErrorAsync("Lỗi khi xóa:\n" + ex.Message, "Lỗi", XamlRoot);
+                if (IsUnauthorized(ex)) return;
+                await DialogHelper.ShowErrorAsync("Lỗi khi xóa:\n" + ErrorText(ex), "Lỗi", XamlRoot);
+            }
+            finally
+            {
+                if (_isBusy) SetBusy(false);
             }
         }
     }

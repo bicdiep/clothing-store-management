@@ -27,6 +27,10 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// U13: kiểm tra tài khoản còn hoạt động / đúng vai trò ở mỗi request có JWT (khóa tài khoản có hiệu lực ngay)
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<UserSessionValidator>();
+
 // Đăng ký CSDL & Repositories K12 (Sản phẩm, Biến thể, Tồn kho)
 builder.Services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
@@ -65,6 +69,16 @@ builder.Services.AddAuthentication(options =>
     // Chuẩn hóa phản hồi 401 Unauthorized và 403 Forbidden theo chuẩn RFC 7807 ProblemDetails
     options.Events = new JwtBearerEvents
     {
+        // U13: token đúng chữ ký nhưng tài khoản đã bị khóa / đổi vai trò => từ chối (401)
+        OnTokenValidated = async context =>
+        {
+            var validator = context.HttpContext.RequestServices.GetRequiredService<UserSessionValidator>();
+            string? error = await validator.ValidateAsync(context.Principal!, context.HttpContext.RequestAborted);
+            if (error != null)
+            {
+                context.Fail(new SessionRevokedException(error));
+            }
+        },
         OnChallenge = async context =>
         {
             context.HandleResponse();
@@ -76,7 +90,9 @@ builder.Services.AddAuthentication(options =>
                 Type = "https://httpstatuses.com/401",
                 Title = "Chưa xác thực",
                 Status = StatusCodes.Status401Unauthorized,
-                Detail = "Bạn cần gửi kèm JWT Bearer Token hợp lệ để truy cập tài nguyên này.",
+                Detail = context.AuthenticateFailure is SessionRevokedException revoked
+                    ? revoked.Message
+                    : "Bạn cần gửi kèm JWT Bearer Token hợp lệ để truy cập tài nguyên này.",
                 Instance = context.Request.Path
             };
 

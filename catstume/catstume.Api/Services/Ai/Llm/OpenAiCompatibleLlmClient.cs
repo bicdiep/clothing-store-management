@@ -130,19 +130,26 @@ namespace catstume.Api.Services.Ai.Llm
 
                 if (msg.ToolCalls is { Count: > 0 })
                 {
-                    var calls = new List<object>(msg.ToolCalls.Count);
+                    var calls = new List<Dictionary<string, object?>>(msg.ToolCalls.Count);
                     foreach (var tc in msg.ToolCalls)
                     {
-                        calls.Add(new
+                        var callObj = new Dictionary<string, object?>
                         {
-                            id = tc.Id,
-                            type = "function",
-                            function = new
+                            ["id"] = tc.Id,
+                            ["type"] = "function",
+                            ["function"] = new
                             {
                                 name = tc.Name,
                                 arguments = string.IsNullOrWhiteSpace(tc.ArgumentsJson) ? "{}" : tc.ArgumentsJson
                             }
-                        });
+                        };
+
+                        if (tc.ExtraContent.HasValue)
+                        {
+                            callObj["extra_content"] = tc.ExtraContent.Value;
+                        }
+
+                        calls.Add(callObj);
                     }
                     item["tool_calls"] = calls;
                 }
@@ -230,11 +237,16 @@ namespace catstume.Api.Services.Ai.Llm
 
                         if (!string.IsNullOrWhiteSpace(name))
                         {
+                            JsonElement? extraContent = call.TryGetProperty("extra_content", out var extraEl)
+                                ? extraEl.Clone()
+                                : null;
+
                             toolCalls.Add(new LlmToolCall
                             {
                                 Id = id,
                                 Name = name.Trim(),
-                                ArgumentsJson = string.IsNullOrWhiteSpace(argsJson) ? "{}" : argsJson
+                                ArgumentsJson = string.IsNullOrWhiteSpace(argsJson) ? "{}" : argsJson,
+                                ExtraContent = extraContent
                             });
                         }
                     }

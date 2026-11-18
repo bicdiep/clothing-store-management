@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -26,6 +27,9 @@ namespace catstume.Api.Services.Ai.Llm
         public string Id { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public string ArgumentsJson { get; set; } = "{}";
+
+        /// <summary>Giữ lại extra_content (vd thought_signature của Gemini 3.x) khi gửi ngược tool_calls ở lượt kế tiếp.</summary>
+        public JsonElement? ExtraContent { get; set; }
     }
 
     public sealed class LlmCompletionResult

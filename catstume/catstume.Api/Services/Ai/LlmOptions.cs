@@ -13,7 +13,7 @@ namespace catstume.Api.Services.Ai
 
         public const string DefaultGeminiBaseUrl =
             "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-        public const string DefaultGeminiModel = "gemini-2.5-flash";
+        public const string DefaultGeminiModel = "gemini-2.5-flash-lite";
 
         public string Provider { get; set; } = ProviderOpenAiCompatible;
         public string BaseUrl { get; set; } = DefaultGeminiBaseUrl;

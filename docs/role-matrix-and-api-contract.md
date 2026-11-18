@@ -92,8 +92,13 @@ Hệ thống định nghĩa 4 vai trò độc lập theo đúng yêu cầu đề
 * `GET  /api/reports/my-sales` (Admin, Manager, Sales) - Doanh số của chính nhân viên đang đăng nhập.
 
 #### 5. Module AI Integration (Kiên, Uyên, Diệp: K14, K15, U16, D13):
-* `POST /api/ai/chat` (Tất cả vai trò đã đăng nhập) - Gửi câu hỏi cho Trợ lý AI.
-* Cơ chế: AI gọi Function/Tool tương ứng với quyền của người hỏi; ghi nhận mọi lệnh vào bảng `ai_audit_logs`.
+* `POST /api/ai/chat` (`AllRoles` – Admin, Manager, Sales, Warehouse) - Gửi câu hỏi (kèm lịch sử `user`/`assistant`) tới Trợ lý AI; nhận phản hồi, danh sách `toolCalls` (`allowed`/`denied`/`error`), cờ `hasDeniedTools` và `pendingAction` (dự phòng cho K15). Thiếu token trả `401`, câu hỏi rỗng/quá dài trả `400`, lỗi dịch vụ LLM trả `503`.
+* `GET  /api/ai/tools` (`AllRoles`) - Liệt kê các công cụ AI đã đăng ký kèm trạng thái `isAllowed` theo vai trò hiện tại.
+* **Cơ chế phân quyền & công cụ K14:** Server trích xuất vai trò từ JWT (`AiUserContext`), kiểm tra `AllowedRoles` tại **Server RBAC Gate** trước khi chạy tool, ghi dấu vết qua `IAiAuditLogger` (hook cho bảng `ai_audit_logs` ở U16):
+  * `get_products` (`AllRoles`) - Tra cứu/lọc sản phẩm và chi tiết biến thể qua `IProductRepository`.
+  * `get_inventory` (`AllRoles`) - Tra cứu tồn kho biến thể qua `IInventoryRepository`.
+  * `get_low_stock` (`InventoryStaff` – Admin, Manager, Warehouse; **Sales bị từ chối `denied`**) - Cảnh báo mặt hàng sắp hết tồn kho qua `IInventoryRepository`.
+* Hướng dẫn cấu hình `.env` (Gemini / Mock) và cách gắn tool mới (U16, D13, K15): xem `docs/ai-core-guide.md`.
 
 ---
 

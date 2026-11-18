@@ -70,10 +70,12 @@ Hệ thống định nghĩa 4 vai trò độc lập theo đúng yêu cầu đề
 * `PUT  /api/customers/{id}` (Admin, Manager, Sales) - Sửa thông tin khách hàng.
 * `DELETE /api/customers/{id}` (Admin, Manager, Sales) - Soft delete khách hàng.
 * `GET  /api/customers/{id}`, `GET /api/customers/{id}/orders`, `GET /api/customers/{id}/spending` (Admin, Manager, Sales) - Chi tiết, lịch sử mua, tổng chi tiêu (Sales chỉ thấy đơn do mình lập). Chi tiết: `docs/task-u12-customers-api-guide.md`.
-* `GET  /api/users` (Chỉ Admin) - Danh sách nhân viên trong hệ thống.
+* `GET  /api/users` (Chỉ Admin) - Danh sách nhân viên trong hệ thống (lọc `keyword`, `role`, `isActive`).
+* `GET  /api/users/{id}` (Chỉ Admin) - Chi tiết một tài khoản.
 * `POST /api/users` (Chỉ Admin) - Thêm tài khoản nhân viên mới.
 * `PUT  /api/users/{id}/status` (Chỉ Admin) - Khóa/Mở khóa tài khoản (Admin không tự khóa mình).
-* `POST /api/users/{id}/reset-password` (Chỉ Admin) - Đặt lại mật khẩu nhân viên.
+* `PUT  /api/users/{id}/role` (Chỉ Admin) - Gán vai trò (Admin không tự đổi vai trò của mình).
+* `POST /api/users/{id}/reset-password` (Chỉ Admin) - Đặt lại mật khẩu nhân viên. Chi tiết: `docs/task-u13-user-management-guide.md`.
 
 #### 3. Module Sản phẩm & Kho hàng (Kiên: K12, K13):
 * `GET  /api/products` (Tất cả vai trò) - Tra cứu, lọc sản phẩm (danh mục, giá, size, màu).

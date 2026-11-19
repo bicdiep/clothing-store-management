@@ -191,7 +191,7 @@ namespace catstume.Orders.UI
             }
             try
             {
-                int orderId = _orders.CreateOrder(_draft);
+                int orderId = await Task.Run(() => _orders.CreateOrder(_draft));
                 await DialogHelper.ShowSuccessAsync("Đã tạo thành công đơn hàng #" + orderId + " và cập nhật tồn kho.", "Thành công", XamlRoot);
                 ResetForm();
             }

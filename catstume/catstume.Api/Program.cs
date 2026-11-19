@@ -35,6 +35,7 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>(); // U12 Kh
 builder.Services.AddScoped<InventoryRepository>();
 builder.Services.AddScoped<IInventoryRepository>(sp => sp.GetRequiredService<InventoryRepository>());
 builder.Services.AddScoped<IInventoryTransactionService>(sp => sp.GetRequiredService<InventoryRepository>());
+builder.Services.AddScoped<IOrderRepository, OrderRepository>(); // T16 Đơn hàng
 
 // 4. Cấu hình JWT Bearer Authentication & Authorization
 string jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? TokenService.DefaultSecretKey;

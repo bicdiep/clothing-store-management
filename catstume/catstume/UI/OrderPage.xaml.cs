@@ -52,8 +52,8 @@ namespace catstume.UI
             List<OrderRecord> allOrders = new();
             try
             {
-                var repo = new catstume.Orders.OrderRepository();
-                var dbOrders = repo.Search("", "");
+                var repo = catstume.Orders.OrderServices.Orders;
+                var dbOrders = repo.SearchOrders("", "");
                 allOrders = dbOrders.Select(o => new OrderRecord
                 {
                     OrderId = o.OrderId,

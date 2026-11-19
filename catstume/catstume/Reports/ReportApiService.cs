@@ -49,7 +49,7 @@ namespace catstume.Reports
         /// </summary>
         public async Task<List<TopSellingProductDto>> GetTopSellingProductsAsync(int limit = 4)
         {
-            var res = await _apiClient.GetAsync<List<TopSellingProductDto>>($"reports/products/top?limit={limit}");
+            var res = await _apiClient.GetAsync<List<TopSellingProductDto>>($"reports/best-selling?limit={limit}");
             return res ?? new List<TopSellingProductDto>();
         }
 
@@ -60,6 +60,32 @@ namespace catstume.Reports
         {
             var res = await _apiClient.GetAsync<List<OrderStatusStatDto>>("reports/orders/status");
             return res ?? new List<OrderStatusStatDto>();
+        }
+
+        /// <summary>
+        /// Lấy thống kê doanh thu và số lượng đơn theo phương thức thanh toán từ Web API.
+        /// </summary>
+        public async Task<List<PaymentMethodStatDto>> GetPaymentMethodStatsAsync()
+        {
+            var res = await _apiClient.GetAsync<List<PaymentMethodStatDto>>("reports/payment-methods");
+            return res ?? new List<PaymentMethodStatDto>();
+        }
+
+        /// <summary>
+        /// Lấy thống kê doanh số theo nhân viên từ Web API (Admin, Manager).
+        /// </summary>
+        public async Task<List<StaffSalesDto>> GetStaffSalesAsync()
+        {
+            var res = await _apiClient.GetAsync<List<StaffSalesDto>>("reports/staff-sales");
+            return res ?? new List<StaffSalesDto>();
+        }
+
+        /// <summary>
+        /// Lấy báo cáo doanh số cá nhân của nhân viên đang đăng nhập từ Web API (Sales).
+        /// </summary>
+        public async Task<MySalesSummaryDto?> GetMySalesAsync()
+        {
+            return await _apiClient.GetAsync<MySalesSummaryDto>("reports/my-sales");
         }
     }
 }

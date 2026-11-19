@@ -26,6 +26,7 @@ namespace catstume.UI
         private int _selectedSortIndex = 0;
         private bool _isLoaded;
         private readonly List<ProductItem> _dbProducts = new();
+        private readonly ProductService _productService = new();
 
         public HomePage()
         {
@@ -330,8 +331,7 @@ namespace catstume.UI
         {
             try
             {
-                var repo = new ProductRepository();
-                var products = await Task.Run(() => repo.GetAllProducts());
+                var products = await _productService.GetAllProductsAsync();
                 if (products != null && products.Count > 0)
                 {
                     _dbProducts.Clear();

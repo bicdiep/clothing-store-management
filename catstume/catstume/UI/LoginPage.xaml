@@ -55,12 +55,11 @@
                                           FontSize="26"
                                           Foreground="White"/>
                             </Border>
-                            <TextBlock Text="CATSTUME"
-                                       FontSize="22"
-                                       FontWeight="ExtraBold"
-                                       Foreground="{ThemeResource PrimaryDarkBrush}"
-                                       HorizontalAlignment="Center"
-                                       CharacterSpacing="60"/>
+                            <Image Source="ms-appx:///Assets/Elements/logoasset.png"
+                                   Height="46"
+                                   Stretch="Uniform"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,2,0,2"/>
                             <TextBlock Text="Hệ thống Quản lý Bán hàng Thời trang (3 Tầng)"
                                        FontSize="12"
                                        FontWeight="Medium"

@@ -7,13 +7,15 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using catstume.Core.DTOs.Reports;
+using catstume.Services;
 using catstume.UI;
 
 namespace catstume.Reports
 {
     public sealed partial class ReportsPage : Page
     {
-        private readonly ReportRepository _reportRepo = new();
+        private readonly ReportApiService _reportApi = new();
         private bool _isMonthView = false;
 
         public ReportsPage()
@@ -32,12 +34,52 @@ namespace catstume.Reports
                 KpiLowStockCard.PointerPressed += KpiLowStockCard_PointerPressed;
 
             UpdateRevenueViewButtons();
-            await LoadAllReportsAsync();
+            await InitializeReportByRoleAsync();
         }
 
         private async void RefreshBtn_Click(object sender, RoutedEventArgs e)
         {
-            await LoadAllReportsAsync();
+            await InitializeReportByRoleAsync();
+        }
+
+        private async Task InitializeReportByRoleAsync()
+        {
+            string? role = AuthService.Instance.CurrentUser?.Role;
+
+            if (role == "Admin" || role == "Manager")
+            {
+                SystemReportsView.Visibility = Visibility.Visible;
+                MySalesReportView.Visibility = Visibility.Collapsed;
+                AccessDeniedNoticeView.Visibility = Visibility.Collapsed;
+
+                PageHeaderTitle.Text = "Thống kê & Báo cáo Toàn hệ thống";
+                RoleBadgeText.Text = role == "Admin" ? "Quản trị viên" : "Quản lý cửa hàng";
+                PageHeaderSubtitle.Text = "Toàn cảnh doanh số, top sản phẩm và hiệu suất bán hàng của nhân viên";
+
+                await LoadAllReportsAsync();
+            }
+            else if (role == "Sales")
+            {
+                SystemReportsView.Visibility = Visibility.Collapsed;
+                MySalesReportView.Visibility = Visibility.Visible;
+                AccessDeniedNoticeView.Visibility = Visibility.Collapsed;
+
+                PageHeaderTitle.Text = "Báo cáo Doanh số Cá nhân";
+                RoleBadgeText.Text = "Nhân viên bán hàng (Sales)";
+                PageHeaderSubtitle.Text = "Doanh thu và danh sách đơn hàng do chính bạn phụ trách (Phân quyền RBAC)";
+
+                await LoadMySalesReportAsync();
+            }
+            else
+            {
+                SystemReportsView.Visibility = Visibility.Collapsed;
+                MySalesReportView.Visibility = Visibility.Collapsed;
+                AccessDeniedNoticeView.Visibility = Visibility.Visible;
+
+                PageHeaderTitle.Text = "Báo cáo & Thống kê";
+                RoleBadgeText.Text = "Bị giới hạn";
+                PageHeaderSubtitle.Text = "Tài khoản của bạn không có quyền xem dữ liệu báo cáo";
+            }
         }
 
         private async void ViewDaysBtn_Click(object sender, RoutedEventArgs e)
@@ -93,7 +135,8 @@ namespace catstume.Reports
                     LoadRevenueReportAsync(),
                     LoadTopProductsAsync(),
                     LoadOrderStatusStatsAsync(),
-                    LoadPaymentMethodStatsAsync()
+                    LoadPaymentMethodStatsAsync(),
+                    LoadStaffSalesAsync()
                 );
             }
             catch (Exception ex)
@@ -114,7 +157,8 @@ namespace catstume.Reports
         {
             try
             {
-                var kpi = await _reportRepo.GetSummaryKpiAsync();
+                var kpi = await _reportApi.GetSummaryKpiAsync();
+                if (kpi == null) return;
                 
                 // Doanh thu thực tế (đơn Completed)
                 KpiRevenueText.Text = kpi.CompletedRevenueFormatted;
@@ -145,7 +189,7 @@ namespace catstume.Reports
             {
                 if (!_isMonthView)
                 {
-                    var dailyList = await _reportRepo.GetRevenueByDayAsync(15);
+                    var dailyList = await _reportApi.GetRevenueByDayAsync(15);
                     if (dailyList.Count == 0)
                     {
                         RenderEmptyNotice(RevenueListContainer, "Chưa có dữ liệu doanh thu trong hệ thống.");
@@ -163,7 +207,7 @@ namespace catstume.Reports
                 }
                 else
                 {
-                    var monthList = await _reportRepo.GetRevenueByMonthAsync();
+                    var monthList = await _reportApi.GetRevenueByMonthAsync();
                     if (monthList.Count == 0)
                     {
                         RenderEmptyNotice(RevenueListContainer, "Chưa có dữ liệu doanh thu theo tháng.");
@@ -271,7 +315,7 @@ namespace catstume.Reports
 
             try
             {
-                var topList = await _reportRepo.GetTopSellingProductsAsync(5);
+                var topList = await _reportApi.GetTopSellingProductsAsync(5);
                 if (topList.Count == 0)
                 {
                     RenderEmptyNotice(TopProductsContainer, "Chưa có sản phẩm nào được bán ra.");
@@ -385,7 +429,7 @@ namespace catstume.Reports
 
             try
             {
-                var stats = await _reportRepo.GetOrderStatusStatisticsAsync();
+                var stats = await _reportApi.GetOrderStatusStatsAsync();
                 if (stats.Count == 0)
                 {
                     RenderEmptyNotice(OrderStatusContainer, "Chưa có đơn hàng nào.");
@@ -460,7 +504,7 @@ namespace catstume.Reports
 
             try
             {
-                var stats = await _reportRepo.GetPaymentMethodStatisticsAsync();
+                var stats = await _reportApi.GetPaymentMethodStatsAsync();
                 if (stats.Count == 0)
                 {
                     RenderEmptyNotice(PaymentMethodContainer, "Chưa có dữ liệu thanh toán.");
@@ -555,6 +599,269 @@ namespace catstume.Reports
                 Margin = new Thickness(0, 12, 0, 12)
             };
             container.Children.Add(text);
+        }
+
+        private async Task LoadStaffSalesAsync()
+        {
+            StaffSalesContainer.Children.Clear();
+
+            try
+            {
+                var staffList = await _reportApi.GetStaffSalesAsync();
+                if (staffList.Count == 0)
+                {
+                    RenderEmptyNotice(StaffSalesContainer, "Chưa có dữ liệu nhân viên phát sinh đơn hàng.");
+                    return;
+                }
+
+                foreach (var item in staffList)
+                {
+                    var card = new Border
+                    {
+                        Background = ProductCardFactory.BrushFromHex("#F8FAFC"),
+                        BorderBrush = ProductCardFactory.BrushFromHex("#E2E8F0"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(12),
+                        Padding = new Thickness(14, 10, 14, 10)
+                    };
+
+                    var grid = new Grid { ColumnSpacing = 12 };
+                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) });
+                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    string initials = GetInitialsHelper(item.FullName, item.Username);
+                    var avatar = new Border
+                    {
+                        Width = 34,
+                        Height = 34,
+                        CornerRadius = new CornerRadius(17),
+                        Background = ProductCardFactory.BrushFromHex("#EEF2FF"),
+                        BorderBrush = ProductCardFactory.BrushFromHex("#C7D2FE"),
+                        BorderThickness = new Thickness(1),
+                        Child = new TextBlock
+                        {
+                            Text = initials,
+                            FontSize = 12,
+                            FontWeight = FontWeights.Bold,
+                            Foreground = ProductCardFactory.BrushFromHex("#4338CA"),
+                            HorizontalAlignment = HorizontalAlignment.Center,
+                            VerticalAlignment = VerticalAlignment.Center
+                        }
+                    };
+                    Grid.SetColumn(avatar, 0);
+                    grid.Children.Add(avatar);
+
+                    var infoStack = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+                    infoStack.Children.Add(new TextBlock
+                    {
+                        Text = item.FullName,
+                        FontSize = 13.5,
+                        FontWeight = FontWeights.Bold,
+                        Foreground = ProductCardFactory.BrushFromHex("#0F172A")
+                    });
+                    infoStack.Children.Add(new TextBlock
+                    {
+                        Text = $"@{item.Username} • {item.Role}",
+                        FontSize = 11.5,
+                        Foreground = ProductCardFactory.BrushFromHex("#64748B")
+                    });
+                    Grid.SetColumn(infoStack, 1);
+                    grid.Children.Add(infoStack);
+
+                    var revStack = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+                    revStack.Children.Add(new TextBlock
+                    {
+                        Text = item.CompletedRevenueFormatted,
+                        FontSize = 13.5,
+                        FontWeight = FontWeights.ExtraBold,
+                        Foreground = ProductCardFactory.BrushFromHex("#DC2626"),
+                        HorizontalAlignment = HorizontalAlignment.Right
+                    });
+                    revStack.Children.Add(new TextBlock
+                    {
+                        Text = $"{item.CompletedOrders}/{item.TotalOrders} đơn hoàn thành",
+                        FontSize = 11.5,
+                        Foreground = ProductCardFactory.BrushFromHex("#64748B"),
+                        HorizontalAlignment = HorizontalAlignment.Right
+                    });
+                    Grid.SetColumn(revStack, 2);
+                    grid.Children.Add(revStack);
+
+                    card.Child = grid;
+                    StaffSalesContainer.Children.Add(card);
+                }
+            }
+            catch (Exception ex)
+            {
+                RenderEmptyNotice(StaffSalesContainer, "Lỗi nạp doanh số nhân viên: " + ex.Message);
+            }
+        }
+
+        private async Task LoadMySalesReportAsync()
+        {
+            if (LoadingRing != null)
+            {
+                LoadingRing.Visibility = Visibility.Visible;
+                LoadingRing.IsActive = true;
+            }
+
+            MyRecentOrdersContainer.Children.Clear();
+
+            try
+            {
+                var mySales = await _reportApi.GetMySalesAsync();
+                if (mySales == null)
+                {
+                    RenderEmptyNotice(MyRecentOrdersContainer, "Không thể nạp dữ liệu doanh số cá nhân.");
+                    return;
+                }
+
+                MyKpiCompletedRevText.Text = mySales.CompletedRevenueFormatted;
+                MyKpiTotalRevText.Text = mySales.TotalRevenueFormatted;
+                MyKpiOrdersText.Text = $"{mySales.TotalOrders:N0} đơn";
+                MyKpiOrdersSubText.Text = $"{mySales.CompletedOrders:N0} hoàn thành • {mySales.ProcessingOrders:N0} đang xử lý • {mySales.CancelledOrders:N0} hủy";
+
+                if (mySales.RecentOrders.Count == 0)
+                {
+                    RenderEmptyNotice(MyRecentOrdersContainer, "Bạn chưa tạo đơn hàng nào trong hệ thống.");
+                    return;
+                }
+
+                foreach (var ord in mySales.RecentOrders)
+                {
+                    var card = new Border
+                    {
+                        Background = ProductCardFactory.BrushFromHex("#F8FAFC"),
+                        BorderBrush = ProductCardFactory.BrushFromHex("#E2E8F0"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(10),
+                        Padding = new Thickness(14, 10, 14, 10)
+                    };
+
+                    var grid = new Grid { ColumnSpacing = 12 };
+                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    var left = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+                    var codeStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                    codeStack.Children.Add(new TextBlock
+                    {
+                        Text = ord.OrderCode,
+                        FontSize = 13.5,
+                        FontWeight = FontWeights.Bold,
+                        Foreground = ProductCardFactory.BrushFromHex("#1E293B")
+                    });
+                    codeStack.Children.Add(new TextBlock
+                    {
+                        Text = $"({ord.OrderDateFormatted})",
+                        FontSize = 11.5,
+                        Foreground = ProductCardFactory.BrushFromHex("#94A3B8"),
+                        VerticalAlignment = VerticalAlignment.Center
+                    });
+                    left.Children.Add(codeStack);
+
+                    left.Children.Add(new TextBlock
+                    {
+                        Text = $"Khách hàng: {ord.CustomerName} • Thanh toán: {ord.PaymentMethod}",
+                        FontSize = 12,
+                        Foreground = ProductCardFactory.BrushFromHex("#64748B")
+                    });
+                    Grid.SetColumn(left, 0);
+                    grid.Children.Add(left);
+
+                    var right = new StackPanel { Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+                    right.Children.Add(new TextBlock
+                    {
+                        Text = ord.TotalAmountFormatted,
+                        FontSize = 14,
+                        FontWeight = FontWeights.ExtraBold,
+                        Foreground = ProductCardFactory.BrushFromHex("#0F172A"),
+                        HorizontalAlignment = HorizontalAlignment.Right
+                    });
+                    right.Children.Add(new TextBlock
+                    {
+                        Text = ord.Status,
+                        FontSize = 11.5,
+                        FontWeight = FontWeights.Bold,
+                        Foreground = ord.Status == "Completed" ? ProductCardFactory.BrushFromHex("#16A34A") : ProductCardFactory.BrushFromHex("#D97706"),
+                        HorizontalAlignment = HorizontalAlignment.Right
+                    });
+                    Grid.SetColumn(right, 1);
+                    grid.Children.Add(right);
+
+                    card.Child = grid;
+                    MyRecentOrdersContainer.Children.Add(card);
+                }
+            }
+            catch (Exception ex)
+            {
+                RenderEmptyNotice(MyRecentOrdersContainer, "Lỗi nạp doanh số cá nhân: " + ex.Message);
+            }
+            finally
+            {
+                if (LoadingRing != null)
+                {
+                    LoadingRing.IsActive = false;
+                    LoadingRing.Visibility = Visibility.Collapsed;
+                }
+            }
+        }
+
+        private async void TestForbiddenBtn_Click(object sender, RoutedEventArgs e)
+        {
+            TestForbiddenNotice.IsOpen = false;
+            try
+            {
+                // Gọi thử endpoint KPI toàn hệ thống (Bị cấm với Sales)
+                await _reportApi.GetSummaryKpiAsync();
+
+                TestForbiddenNotice.Severity = InfoBarSeverity.Error;
+                TestForbiddenNotice.Title = "Chưa bị chặn";
+                TestForbiddenNotice.Message = "Yêu cầu đã lọt qua máy chủ mà không bị từ chối.";
+                TestForbiddenNotice.IsOpen = true;
+            }
+            catch (ApiException ex) when (ex.StatusCode == 403)
+            {
+                TestForbiddenNotice.Severity = InfoBarSeverity.Success;
+                TestForbiddenNotice.Title = "Kiểm thử thành công: Nhận mã HTTP 403 Forbidden";
+                TestForbiddenNotice.Message = $"Máy chủ đã chặn quyền truy cập hợp lệ (RFC 7807 ProblemDetails): {ex.Detail ?? ex.Message}";
+                TestForbiddenNotice.IsOpen = true;
+            }
+            catch (Exception ex)
+            {
+                TestForbiddenNotice.Severity = InfoBarSeverity.Warning;
+                TestForbiddenNotice.Title = "Phản hồi máy chủ";
+                TestForbiddenNotice.Message = ex.Message;
+                TestForbiddenNotice.IsOpen = true;
+            }
+        }
+
+        private static string GetInitialsHelper(string fullName, string username)
+        {
+            if (!string.IsNullOrWhiteSpace(fullName))
+            {
+                var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 2)
+                {
+                    return $"{char.ToUpper(parts[0][0])}{char.ToUpper(parts[^1][0])}";
+                }
+                else if (parts.Length == 1 && parts[0].Length > 0)
+                {
+                    return parts[0].Length >= 2
+                        ? parts[0].Substring(0, 2).ToUpper()
+                        : parts[0].ToUpper();
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(username))
+            {
+                return username.Length >= 2
+                    ? username.Substring(0, 2).ToUpper()
+                    : username.ToUpper();
+            }
+
+            return "NV";
         }
     }
 }

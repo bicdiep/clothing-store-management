@@ -147,6 +147,17 @@ namespace catstume
                     });
                 };
 
+                ApiClient.Instance.ForbiddenOccurred += (detail) =>
+                {
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        string message = string.IsNullOrWhiteSpace(detail)
+                            ? "Bạn không có quyền thực hiện chức năng này theo chính sách bảo mật RBAC (403 Forbidden)."
+                            : detail;
+                        ShowErrorNotification("Từ chối truy cập (403)", message);
+                    });
+                };
+
                 string? explicitPage = Environment.GetEnvironmentVariable("CATSTUME_PAGE");
                 if (!string.IsNullOrWhiteSpace(explicitPage))
                 {
@@ -431,6 +442,15 @@ namespace catstume
             if (!string.IsNullOrEmpty(categoryCode))
             {
                 StoreCatalogService.CurrentCategoryCode = categoryCode;
+            }
+
+            // Kiểm tra phân quyền truy cập trang theo vai trò người dùng (RBAC UI Layer)
+            string? currentRole = AuthService.Instance.CurrentUser?.Role;
+            if (!CanUserAccessPage(currentRole, tag))
+            {
+                string roleText = !string.IsNullOrEmpty(currentRole) ? GetRoleDisplayName(currentRole) : "Khách vãng lai";
+                ShowErrorNotification("Từ chối truy cập", $"Vai trò '{roleText}' không có quyền truy cập chức năng này.");
+                return;
             }
 
             UpdateHeaderMode(tag);
@@ -736,10 +756,13 @@ namespace catstume
 
                 FlyoutFullName.Text = user.FullName;
                 FlyoutUsername.Text = "@" + user.Username;
-                FlyoutRole.Text = $"Vai trò: {user.Role}";
+                FlyoutRole.Text = $"Vai trò: {GetRoleDisplayName(user.Role)} ({user.Role})";
                 FlyoutChangePassBtn.Visibility = Visibility.Visible;
                 FlyoutLogoutBtn.Visibility = Visibility.Visible;
                 FlyoutLoginBtn.Visibility = Visibility.Collapsed;
+
+                // Phân quyền hiển thị Menu Sidebar theo vai trò (D11 RBAC Menu)
+                ApplyRoleBasedMenuVisibility(user.Role);
             }
             else
             {
@@ -753,7 +776,75 @@ namespace catstume
                 FlyoutChangePassBtn.Visibility = Visibility.Collapsed;
                 FlyoutLogoutBtn.Visibility = Visibility.Collapsed;
                 FlyoutLoginBtn.Visibility = Visibility.Visible;
+
+                // Ẩn menu nghiệp vụ nội bộ khi chưa đăng nhập
+                ApplyRoleBasedMenuVisibility(null);
             }
+        }
+
+        /// <summary>
+        /// Phân quyền ẩn / hiện các nút trên thanh Menu Sidebar theo ma trận 4 vai trò.
+        /// </summary>
+        private void ApplyRoleBasedMenuVisibility(string? role)
+        {
+            if (string.IsNullOrEmpty(role))
+            {
+                NavDashboard.Visibility = Visibility.Collapsed;
+                NavCategories.Visibility = Visibility.Collapsed;
+                NavProducts.Visibility = Visibility.Collapsed;
+                NavCustomers.Visibility = Visibility.Collapsed;
+                NavOrders.Visibility = Visibility.Collapsed;
+                NavInventory.Visibility = Visibility.Collapsed;
+                NavReports.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            // Dashboard, Categories, Products, Orders: cả 4 vai trò đều thấy
+            NavDashboard.Visibility = Visibility.Visible;
+            NavCategories.Visibility = Visibility.Visible;
+            NavProducts.Visibility = Visibility.Visible;
+            NavOrders.Visibility = Visibility.Visible;
+
+            // Khách hàng: Admin, Manager, Sales (Thủ kho Warehouse không có quyền -> Ẩn)
+            NavCustomers.Visibility = (role == "Admin" || role == "Manager" || role == "Sales")
+                ? Visibility.Visible : Visibility.Collapsed;
+
+            // Tồn kho: Admin, Manager, Warehouse (Nhân viên Sales không quản lý kho -> Ẩn)
+            NavInventory.Visibility = (role == "Admin" || role == "Manager" || role == "Warehouse")
+                ? Visibility.Visible : Visibility.Collapsed;
+
+            // Báo cáo / Thống kê: Admin, Manager, Sales (Sales xem báo cáo cá nhân; Thủ kho không có quyền -> Ẩn)
+            NavReports.Visibility = (role == "Admin" || role == "Manager" || role == "Sales")
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// <summary>
+        /// Kiểm tra quyền truy cập trang theo vai trò (Ngăn chặn điều hướng trái phép tại Client).
+        /// </summary>
+        public static bool CanUserAccessPage(string? role, string tag)
+        {
+            // Các trang dùng chung hoặc trang xác thực
+            if (tag == "Login" || tag == "Home" || tag == "Category" || tag == "Discount" || tag == "Favorite")
+            {
+                return true;
+            }
+
+            if (string.IsNullOrEmpty(role))
+            {
+                return false;
+            }
+
+            return tag switch
+            {
+                "Dashboard" => true,
+                "Categories" => true,
+                "Products" => true,
+                "Orders" or "Order" or "OrderList" or "AdminOrders" or "CreateOrder" => true,
+                "Customers" => role == "Admin" || role == "Manager" || role == "Sales",
+                "Inventory" => role == "Admin" || role == "Manager" || role == "Warehouse",
+                "Reports" => role == "Admin" || role == "Manager" || role == "Sales",
+                _ => true
+            };
         }
 
         private static string GetInitials(string fullName, string username)

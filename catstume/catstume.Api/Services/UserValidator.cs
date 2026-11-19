@@ -26,9 +26,9 @@ namespace catstume.Api.Services
             return Roles.FirstOrDefault(x => string.Equals(x, r, StringComparison.OrdinalIgnoreCase));
         }
 
-        public static string? ValidateUsername(string username)
+        public static string? ValidateUsername(string? username)
         {
-            if (username.Length == 0) return "Tên đăng nhập không được để trống.";
+            if (string.IsNullOrWhiteSpace(username)) return "Tên đăng nhập không được để trống.";
             if (!UsernameRegex.IsMatch(username))
                 return "Tên đăng nhập dài 3-50 ký tự, chỉ gồm chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang.";
             return null;

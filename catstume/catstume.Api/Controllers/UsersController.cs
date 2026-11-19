@@ -157,6 +157,8 @@ namespace catstume.Api.Controllers
 
             string hash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword, workFactor: 11);
             await _repo.UpdatePasswordAsync(id, hash, ct);
+
+            _sessions.Invalidate(id);
             return Ok(new { message = "Đã đặt lại mật khẩu." });
         }
 

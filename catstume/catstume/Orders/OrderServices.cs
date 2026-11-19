@@ -9,12 +9,12 @@ namespace catstume.Orders
     /// Đã hoàn tất kết nối thật:
     /// - Khách hàng: OrderCustomerService (Uyên)
     /// - Sản phẩm: ProductService (Kiên)
-    /// - Đơn hàng: SqlOrderService (Thư - Task T5)
+    /// - Đơn hàng: ApiOrderService (Thư - Task T16, gọi Web API /api/orders)
     /// </summary>
     public static class OrderServices
     {
         public static ICustomerService Customers { get; set; } = new OrderCustomerService();
         public static IProductService Products { get; set; } = new ProductService();
-        public static IOrderService Orders { get; set; } = new SqlOrderService();
+        public static IOrderService Orders { get; set; } = new ApiOrderService();
     }
 }

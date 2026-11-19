@@ -82,10 +82,21 @@ namespace catstume.Reports
 
         /// <summary>
         /// Lấy báo cáo doanh số cá nhân của nhân viên đang đăng nhập từ Web API (Sales).
+        /// Hỗ trợ lọc theo khoảng thời gian tùy chọn.
         /// </summary>
-        public async Task<MySalesSummaryDto?> GetMySalesAsync()
+        public async Task<MySalesSummaryDto?> GetMySalesAsync(System.DateTime? fromDate = null, System.DateTime? toDate = null)
         {
-            return await _apiClient.GetAsync<MySalesSummaryDto>("reports/my-sales");
+            var query = new List<string>();
+            if (fromDate.HasValue) query.Add($"fromDate={fromDate.Value:yyyy-MM-ddTHH:mm:ss}");
+            if (toDate.HasValue) query.Add($"toDate={toDate.Value:yyyy-MM-ddTHH:mm:ss}");
+
+            var endpoint = "reports/my-sales";
+            if (query.Count > 0)
+            {
+                endpoint += "?" + string.Join("&", query);
+            }
+
+            return await _apiClient.GetAsync<MySalesSummaryDto>(endpoint);
         }
     }
 }

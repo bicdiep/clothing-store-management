@@ -14,6 +14,13 @@ namespace catstume.Api.Controllers
     [Route("api/[controller]")]
     public class ReportsController : ControllerBase
     {
+        private readonly IDbConnectionFactory _factory;
+
+        public ReportsController(IDbConnectionFactory factory)
+        {
+            _factory = factory;
+        }
+
         /// <summary>
         /// Lấy các chỉ số KPI tổng quan của cửa hàng phục vụ Dashboard & Báo cáo.
         /// Đồng bộ 100% công thức tính toán với phiên bản giữa kỳ.
@@ -23,8 +30,7 @@ namespace catstume.Api.Controllers
         public async Task<ActionResult<SummaryKpiDto>> GetSummaryKpi()
         {
             var kpi = new SummaryKpiDto();
-            using var conn = ApiDbConnection.CreateConnection();
-            await conn.OpenAsync();
+            await using var conn = await _factory.OpenConnectionAsync();
 
             // 1. Doanh thu hoàn thành (Completed)
             using (var cmd = new NpgsqlCommand("SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE status = 'Completed'", conn))
@@ -93,8 +99,7 @@ namespace catstume.Api.Controllers
         public async Task<ActionResult<List<DailyRevenueDto>>> GetRevenueByDay([FromQuery] int days = 7)
         {
             var list = new List<DailyRevenueDto>();
-            using var conn = ApiDbConnection.CreateConnection();
-            await conn.OpenAsync();
+            await using var conn = await _factory.OpenConnectionAsync();
 
             string sql = @"
                 SELECT TO_CHAR(order_date, 'DD/MM/YYYY') AS report_date,
@@ -131,8 +136,7 @@ namespace catstume.Api.Controllers
         public async Task<ActionResult<List<MonthlyRevenueDto>>> GetRevenueByMonth([FromQuery] int months = 12)
         {
             var list = new List<MonthlyRevenueDto>();
-            using var conn = ApiDbConnection.CreateConnection();
-            await conn.OpenAsync();
+            await using var conn = await _factory.OpenConnectionAsync();
 
             string sql = @"
                 SELECT TO_CHAR(order_date, 'MM/YYYY') AS report_month,
@@ -170,8 +174,7 @@ namespace catstume.Api.Controllers
         public async Task<ActionResult<List<TopSellingProductDto>>> GetTopProducts([FromQuery] int limit = 4)
         {
             var list = new List<TopSellingProductDto>();
-            using var conn = ApiDbConnection.CreateConnection();
-            await conn.OpenAsync();
+            await using var conn = await _factory.OpenConnectionAsync();
 
             string sql = @"
                 SELECT p.product_id,
@@ -218,9 +221,7 @@ namespace catstume.Api.Controllers
         public async Task<ActionResult<List<OrderStatusStatDto>>> GetOrderStatusStats()
         {
             var rawList = new Dictionary<string, (int Count, decimal Total)>(StringComparer.OrdinalIgnoreCase);
-
-            using var conn = ApiDbConnection.CreateConnection();
-            await conn.OpenAsync();
+            await using var conn = await _factory.OpenConnectionAsync();
 
             string sql = @"
                 SELECT status, 
@@ -276,8 +277,7 @@ namespace catstume.Api.Controllers
         public async Task<ActionResult<List<PaymentMethodStatDto>>> GetPaymentMethodStats()
         {
             var list = new List<PaymentMethodStatDto>();
-            using var conn = ApiDbConnection.CreateConnection();
-            await conn.OpenAsync();
+            await using var conn = await _factory.OpenConnectionAsync();
 
             string sql = @"
                 SELECT payment_method, 
@@ -342,8 +342,7 @@ namespace catstume.Api.Controllers
         public async Task<ActionResult<List<StaffSalesDto>>> GetStaffSales()
         {
             var list = new List<StaffSalesDto>();
-            using var conn = ApiDbConnection.CreateConnection();
-            await conn.OpenAsync();
+            await using var conn = await _factory.OpenConnectionAsync();
 
             string sql = @"
                 SELECT u.id, u.full_name, u.username, u.role,
@@ -379,10 +378,13 @@ namespace catstume.Api.Controllers
 
         /// <summary>
         /// Báo cáo doanh số cá nhân của nhân viên đang đăng nhập (Sales, Manager, Admin).
+        /// Có hỗ trợ lọc theo khoảng thời gian tùy chọn.
         /// </summary>
         [Authorize(Policy = AuthPolicies.OrderStaff)]
         [HttpGet("my-sales")]
-        public async Task<ActionResult<MySalesSummaryDto>> GetMySales()
+        public async Task<ActionResult<MySalesSummaryDto>> GetMySales(
+            [FromQuery] DateTime? fromDate = null,
+            [FromQuery] DateTime? toDate = null)
         {
             var userId = User.GetUserId();
             if (userId == null)
@@ -401,10 +403,9 @@ namespace catstume.Api.Controllers
                 SellerName = User.Identity?.Name ?? "Nhân viên"
             };
 
-            using var conn = ApiDbConnection.CreateConnection();
-            await conn.OpenAsync();
+            await using var conn = await _factory.OpenConnectionAsync();
 
-            // 1. Thống kê số đơn và doanh thu cá nhân
+            // 1. Thống kê số đơn và doanh thu cá nhân (kèm lọc thời gian nếu có)
             string kpiSql = @"
                 SELECT 
                     COUNT(order_id) AS total_orders,
@@ -414,11 +415,16 @@ namespace catstume.Api.Controllers
                     COALESCE(SUM(CASE WHEN status = 'Completed' THEN total_amount ELSE 0 END), 0) AS completed_revenue,
                     COALESCE(SUM(CASE WHEN status <> 'Cancelled' THEN total_amount ELSE 0 END), 0) AS total_revenue
                 FROM orders
-                WHERE created_by = @userId";
+                WHERE created_by = @userId
+                  AND (CAST(@fromDate AS TIMESTAMP) IS NULL OR order_date >= CAST(@fromDate AS TIMESTAMP))
+                  AND (CAST(@toDate AS TIMESTAMP) IS NULL OR order_date <= CAST(@toDate AS TIMESTAMP))";
 
             using (var cmd = new NpgsqlCommand(kpiSql, conn))
             {
                 cmd.Parameters.AddWithValue("userId", userId.Value);
+                cmd.Parameters.AddWithValue("fromDate", (object?)fromDate ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("toDate", (object?)toDate ?? DBNull.Value);
+
                 using var reader = await cmd.ExecuteReaderAsync();
                 if (await reader.ReadAsync())
                 {
@@ -442,19 +448,24 @@ namespace catstume.Api.Controllers
                 }
             }
 
-            // 2. Danh sách 10 đơn gần nhất do nhân viên này lập
+            // 2. Danh sách 10 đơn gần nhất do nhân viên này lập (kèm lọc thời gian nếu có)
             string ordersSql = @"
                 SELECT o.order_id, o.order_date, COALESCE(c.full_name, 'Khách vãng lai') AS customer_name,
                        o.total_amount, o.status, o.payment_method
                 FROM orders o
                 LEFT JOIN customers c ON o.customer_id = c.customer_id
                 WHERE o.created_by = @userId
+                  AND (CAST(@fromDate AS TIMESTAMP) IS NULL OR o.order_date >= CAST(@fromDate AS TIMESTAMP))
+                  AND (CAST(@toDate AS TIMESTAMP) IS NULL OR o.order_date <= CAST(@toDate AS TIMESTAMP))
                 ORDER BY o.order_date DESC
                 LIMIT 10";
 
             using (var listCmd = new NpgsqlCommand(ordersSql, conn))
             {
                 listCmd.Parameters.AddWithValue("userId", userId.Value);
+                listCmd.Parameters.AddWithValue("fromDate", (object?)fromDate ?? DBNull.Value);
+                listCmd.Parameters.AddWithValue("toDate", (object?)toDate ?? DBNull.Value);
+
                 using var reader = await listCmd.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {

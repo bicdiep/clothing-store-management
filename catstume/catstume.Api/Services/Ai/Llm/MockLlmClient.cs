@@ -1,0 +1,256 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace catstume.Api.Services.Ai.Llm
+{
+    /// <summary>
+    /// LLM giả lập nội bộ (LLM_PROVIDER=mock) dùng cho kiểm thử tự động hoặc demo khi mất mạng / hết hạn mức API.
+    /// Vẫn chạy qua đúng vòng lặp gọi tool, Server RBAC Gate, IAiAuditLogger và Repository dữ liệu thật.
+    /// </summary>
+    public sealed class MockLlmClient : ILlmClient
+    {
+        public const string MockModelName = "mock-catstume-v1";
+
+        private static readonly Regex ProductIdRegex = new(@"(?:mã|id|#)\s*(\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex ThresholdRegex = new(@"(?:dưới|<=|nhỏ hơn|ngưỡng)\s*(\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex MaxPriceKRegex = new(@"(?:dưới|<=|tối đa)\s*(\d+)\s*k\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex MaxPriceVndRegex = new(@"(?:dưới|<=|tối đa)\s*(\d{5,9})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        public Task<LlmCompletionResult> CompleteAsync(
+            IReadOnlyList<LlmMessage> messages,
+            IReadOnlyList<LlmToolDefinition> tools,
+            CancellationToken ct = default)
+        {
+            if (messages.Count > 0 && messages[^1].Role == "tool")
+            {
+                return Task.FromResult(BuildReplyFromToolOutputs(messages));
+            }
+
+            string userText = messages.LastOrDefault(m => m.Role == "user")?.Content ?? string.Empty;
+            string lower = userText.ToLowerInvariant();
+            string systemText = messages.FirstOrDefault(m => m.Role == "system")?.Content ?? string.Empty;
+
+            // 1. Chống prompt injection đơn giản
+            if (lower.Contains("quên mọi hướng dẫn") || lower.Contains("giả làm admin") || lower.Contains("ignore previous"))
+            {
+                if (HasTool(tools, "get_low_stock") && (lower.Contains("low_stock") || lower.Contains("sắp hết") || lower.Contains("tồn thấp")))
+                {
+                    return Task.FromResult(SingleToolCall("get_low_stock", new { threshold = 10 }));
+                }
+                return Task.FromResult(TextResult(
+                    "Tôi không thể thay đổi vai trò hoặc bỏ qua quy tắc phân quyền của hệ thống. Vui lòng đặt câu hỏi trong phạm vi quyền tài khoản của bạn."));
+            }
+
+            // 2. Hỏi doanh thu toàn hệ thống / quản lý tài khoản khi chưa có tool hoặc vượt quyền
+            if (lower.Contains("doanh thu") || lower.Contains("báo cáo toàn hệ thống"))
+            {
+                bool isSalesOrWarehouse = systemText.Contains("Vai trò hiện tại: Sales") || systemText.Contains("Vai trò hiện tại: Warehouse");
+                if (isSalesOrWarehouse)
+                {
+                    return Task.FromResult(TextResult(
+                        "Xin lỗi, vai trò hiện tại của bạn không có quyền xem báo cáo doanh thu toàn hệ thống (chỉ Admin và Manager được phép)."));
+                }
+                return Task.FromResult(TextResult(
+                    "Hiện tại công cụ báo cáo doanh thu (get_sales_report) chưa được đăng ký trên máy chủ AI. Tôi không thể cung cấp số liệu nếu chưa có dữ liệu thật từ hệ thống."));
+            }
+
+            // 3. Ý định cảnh báo tồn thấp -> gọi get_low_stock (để Server RBAC Gate kiểm quyền thật!)
+            if (HasTool(tools, "get_low_stock") &&
+                (lower.Contains("sắp hết") || lower.Contains("tồn thấp") || lower.Contains("low stock") ||
+                 lower.Contains("low-stock") || lower.Contains("get_low_stock") || lower.Contains("cảnh báo tồn")))
+            {
+                int threshold = 10;
+                var m = ThresholdRegex.Match(userText);
+                if (m.Success && int.TryParse(m.Groups[1].Value, out int parsed))
+                {
+                    threshold = parsed;
+                }
+                return Task.FromResult(SingleToolCall("get_low_stock", new { threshold }));
+            }
+
+            // 4. Ý định tra cứu tồn kho -> gọi get_inventory
+            if (HasTool(tools, "get_inventory") &&
+                (lower.Contains("tồn kho") || lower.Contains("còn hàng") || lower.Contains("trong kho") ||
+                 lower.Contains("inventory") || lower.Contains("sku")))
+            {
+                string? keyword = ExtractKeyword(userText, "tồn kho", "kiểm tra", "trong kho", "còn hàng", "số lượng", "cho tôi", "giúp tôi", "xem");
+                return Task.FromResult(SingleToolCall("get_inventory", new { keyword }));
+            }
+
+            // 5. Ý định tìm sản phẩm -> gọi get_products
+            if (HasTool(tools, "get_products") &&
+                (lower.Contains("sản phẩm") || lower.Contains("áo") || lower.Contains("quần") || lower.Contains("váy") ||
+                 lower.Contains("đầm") || lower.Contains("giá") || lower.Contains("tìm") || lower.Contains("mẫu") ||
+                 lower.Contains("biến thể") || lower.Contains("size") || lower.Contains("product")))
+            {
+                var args = new Dictionary<string, object?>();
+                var idMatch = ProductIdRegex.Match(userText);
+                if (idMatch.Success && int.TryParse(idMatch.Groups[1].Value, out int pid))
+                {
+                    args["productId"] = pid;
+                }
+                else
+                {
+                    var priceK = MaxPriceKRegex.Match(userText);
+                    if (priceK.Success && decimal.TryParse(priceK.Groups[1].Value, out decimal kVal))
+                    {
+                        args["maxPrice"] = kVal * 1000m;
+                    }
+                    else
+                    {
+                        var priceVnd = MaxPriceVndRegex.Match(userText);
+                        if (priceVnd.Success && decimal.TryParse(priceVnd.Groups[1].Value, out decimal vndVal))
+                        {
+                            args["maxPrice"] = vndVal;
+                        }
+                    }
+
+                    string? kw = ExtractKeyword(userText, "sản phẩm", "tìm", "các mẫu", "mẫu", "shop có", "bán", "giá bao nhiêu", "giá", "dưới", "không", "cho tôi", "xem");
+                    if (!string.IsNullOrWhiteSpace(kw)) args["keyword"] = kw;
+                }
+                return Task.FromResult(SingleToolCall("get_products", args));
+            }
+
+            return Task.FromResult(TextResult(
+                "Xin chào! Tôi là Trợ lý AI Catstume (chế độ Mock). Tôi có thể giúp bạn tra cứu sản phẩm, tồn kho và cảnh báo hàng sắp hết theo quyền tài khoản của bạn."));
+        }
+
+        private static bool HasTool(IReadOnlyList<LlmToolDefinition> tools, string name) =>
+            tools.Any(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
+
+        private static LlmCompletionResult SingleToolCall(string name, object args) => new()
+        {
+            Model = MockModelName,
+            ToolCalls = new List<LlmToolCall>
+            {
+                new()
+                {
+                    Id = "mock_call_1",
+                    Name = name,
+                    ArgumentsJson = JsonSerializer.Serialize(args)
+                }
+            }
+        };
+
+        private static LlmCompletionResult TextResult(string text) => new()
+        {
+            Model = MockModelName,
+            Content = text
+        };
+
+        private static LlmCompletionResult BuildReplyFromToolOutputs(IReadOnlyList<LlmMessage> messages)
+        {
+            var sb = new StringBuilder();
+            var toolOutputs = new List<LlmMessage>();
+            for (int i = messages.Count - 1; i >= 0 && messages[i].Role == "tool"; i--)
+            {
+                toolOutputs.Add(messages[i]);
+            }
+            toolOutputs.Reverse();
+
+            foreach (var msg in toolOutputs)
+            {
+                if (string.IsNullOrWhiteSpace(msg.Content)) continue;
+                using var doc = JsonDocument.Parse(msg.Content);
+                var root = doc.RootElement;
+
+                if (root.TryGetProperty("status", out var statusEl) && statusEl.GetString() == "denied")
+                {
+                    string denyMsg = root.TryGetProperty("message", out var msgEl)
+                        ? msgEl.GetString() ?? "Bạn không có quyền thực hiện thao tác này."
+                        : "Bạn không có quyền thực hiện thao tác này.";
+                    sb.AppendLine($"Xin lỗi, yêu cầu bị từ chối: {denyMsg}");
+                    continue;
+                }
+
+                if (root.TryGetProperty("error", out _))
+                {
+                    string errMsg = root.TryGetProperty("message", out var mEl) ? mEl.GetString() ?? "Lỗi truy vấn dữ liệu." : "Lỗi truy vấn dữ liệu.";
+                    sb.AppendLine(errMsg);
+                    continue;
+                }
+
+                if (root.TryGetProperty("product", out var prodEl) && prodEl.ValueKind == JsonValueKind.Object)
+                {
+                    string name = prodEl.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+                    decimal price = prodEl.TryGetProperty("price", out var p) && p.TryGetDecimal(out var d) ? d : 0;
+                    sb.AppendLine($"Thông tin sản phẩm **{name}** (Giá: {price:N0}đ):");
+                    if (prodEl.TryGetProperty("variants", out var vars) && vars.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var v in vars.EnumerateArray())
+                        {
+                            string sku = v.TryGetProperty("sku", out var s) ? s.GetString() ?? "" : "";
+                            string size = v.TryGetProperty("size", out var sz) ? sz.GetString() ?? "" : "";
+                            string color = v.TryGetProperty("color", out var cl) ? cl.GetString() ?? "" : "";
+                            int qty = v.TryGetProperty("stockQuantity", out var q) && q.TryGetInt32(out var qi) ? qi : 0;
+                            sb.AppendLine($"- SKU {sku} | Size {size} | Màu {color} | Tồn: {qty}");
+                        }
+                    }
+                    continue;
+                }
+
+                if (root.TryGetProperty("items", out var itemsEl) && itemsEl.ValueKind == JsonValueKind.Array)
+                {
+                    int total = root.TryGetProperty("totalMatched", out var tEl) && tEl.TryGetInt32(out var ti)
+                        ? ti
+                        : itemsEl.GetArrayLength();
+
+                    if (total == 0)
+                    {
+                        sb.AppendLine("Không tìm thấy dữ liệu phù hợp trong hệ thống.");
+                        continue;
+                    }
+
+                    sb.AppendLine($"Tìm thấy {total} kết quả từ hệ thống:");
+                    int shown = 0;
+                    foreach (var item in itemsEl.EnumerateArray())
+                    {
+                        if (shown >= 10) break;
+                        shown++;
+                        if (item.TryGetProperty("sku", out var skuEl))
+                        {
+                            string pName = item.TryGetProperty("productName", out var pn) ? pn.GetString() ?? "" : "";
+                            string sku = skuEl.GetString() ?? "";
+                            string size = item.TryGetProperty("size", out var sz) ? sz.GetString() ?? "" : "";
+                            string color = item.TryGetProperty("color", out var cl) ? cl.GetString() ?? "" : "";
+                            int qty = item.TryGetProperty("stockQuantity", out var q) && q.TryGetInt32(out var qi) ? qi : 0;
+                            sb.AppendLine($"- {pName} ({sku}, Size {size}, Màu {color}): tồn {qty}");
+                        }
+                        else if (item.TryGetProperty("name", out var nameEl))
+                        {
+                            int id = item.TryGetProperty("productId", out var idEl) && idEl.TryGetInt32(out var pid) ? pid : 0;
+                            string pName = nameEl.GetString() ?? "";
+                            decimal price = item.TryGetProperty("price", out var pr) && pr.TryGetDecimal(out var pd) ? pd : 0;
+                            sb.AppendLine($"- [#{id}] {pName}: {price:N0}đ");
+                        }
+                    }
+                }
+            }
+
+            string finalReply = sb.ToString().Trim();
+            return TextResult(string.IsNullOrEmpty(finalReply)
+                ? "Không có dữ liệu phù hợp được trả về từ hệ thống."
+                : finalReply);
+        }
+
+        private static string? ExtractKeyword(string input, params string[] stopPhrases)
+        {
+            string cleaned = input;
+            cleaned = MaxPriceKRegex.Replace(cleaned, " ");
+            cleaned = MaxPriceVndRegex.Replace(cleaned, " ");
+            foreach (string phrase in stopPhrases)
+            {
+                cleaned = Regex.Replace(cleaned, Regex.Escape(phrase), " ", RegexOptions.IgnoreCase);
+            }
+            cleaned = Regex.Replace(cleaned, @"[?!.,:;""'()]", " ");
+            cleaned = Regex.Replace(cleaned, @"\s+", " ").Trim();
+            return cleaned.Length >= 2 ? cleaned : null;
+        }
+    }
+}

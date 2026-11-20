@@ -78,13 +78,23 @@ Hệ thống định nghĩa 4 vai trò độc lập theo đúng yêu cầu đề
 * `POST /api/users/{id}/reset-password` (Chỉ Admin) - Đặt lại mật khẩu nhân viên. Chi tiết: `docs/task-u13-user-management-guide.md`.
 
 #### 3. Module Sản phẩm & Kho hàng (Kiên: K12, K13):
-* `GET  /api/products` (Tất cả vai trò) - Tra cứu, lọc sản phẩm (danh mục, giá, size, màu).
-* `GET  /api/products/{id}` (Tất cả vai trò) - Xem chi tiết sản phẩm và các biến thể.
-* `POST /api/products` (Admin, Manager) - Thêm sản phẩm mới.
-* `PUT  /api/products/{id}` (Admin, Manager) - Cập nhật thông tin sản phẩm.
-* `DELETE /api/products/{id}` (Admin, Manager) - Xóa sản phẩm.
-* `POST /api/inventory/adjust` (Admin, Manager, Warehouse) - Nhập kho / Điều chỉnh tồn kho biến thể.
-* `GET  /api/products/low-stock` (Admin, Manager, Warehouse) - Cảnh báo các mặt hàng sắp hết tồn kho.
+* `GET  /api/products` (`AllRoles` – Admin, Manager, Sales, Warehouse) - Tra cứu, lọc sản phẩm (danh mục, giá, size, màu, trạng thái).
+* `GET  /api/products/{id}` (`AllRoles`) - Xem chi tiết sản phẩm và các biến thể.
+* `GET  /api/products/categories` (`AllRoles`) - Lấy danh sách danh mục phục vụ chọn/lọc sản phẩm.
+* `POST /api/products` (`AdminOrManager` – Admin, Manager) - Thêm sản phẩm mới.
+* `PUT  /api/products/{id}` (`AdminOrManager`) - Cập nhật thông tin sản phẩm.
+* `DELETE /api/products/{id}` (`AdminOrManager`) - Xóa sản phẩm (Sales và Warehouse nhận `403`).
+* `PUT  /api/products/{id}/status` (`InventoryStaff` – Admin, Manager, Warehouse) - Cập nhật tình trạng mở bán / ngưng bán sản phẩm (Sales nhận `403`).
+* `GET  /api/products/low-stock` (`InventoryStaff`) - Cảnh báo các mặt hàng sắp hết tồn kho (Sales nhận `403`).
+* `GET  /api/products/{productId}/variants` (`AllRoles`) - Danh sách biến thể của sản phẩm.
+* `GET  /api/variants/{variantId}` (`AllRoles`) - Chi tiết một biến thể theo ID.
+* `POST /api/products/{productId}/variants` (`AdminOrManager`) - Thêm biến thể mới (Sales và Warehouse nhận `403`).
+* `PUT  /api/products/{productId}/variants/{variantId}` (`AdminOrManager`) - Cập nhật biến thể (Sales và Warehouse nhận `403`).
+* `DELETE /api/products/{productId}/variants/{variantId}` (`AdminOrManager`) - Xóa biến thể (Sales và Warehouse nhận `403`).
+* `GET  /api/inventory` (`AllRoles`) - Tra cứu tồn kho các biến thể.
+* `GET  /api/inventory/movements` (`AllRoles`) - Tra cứu lịch sử biến động tồn kho.
+* `POST /api/inventory/receive` (`InventoryStaff`) - Nhập kho tăng tồn (Sales nhận `403`).
+* `POST /api/inventory/adjust` (`InventoryStaff`) - Điều chỉnh tồn kho sau kiểm kê (Sales nhận `403`).
 
 #### 4. Module Danh mục & Báo cáo (Diệp: D10, D12):
 * `GET  /api/categories` (Tất cả vai trò) - Lấy danh sách danh mục.

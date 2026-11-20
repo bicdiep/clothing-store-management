@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using catstume.Api.Authorization;
 using catstume.Api.Repositories;
 using catstume.Core.DTOs.Inventory;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,6 +11,7 @@ namespace catstume.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public class InventoryController : ControllerBase
     {
         private readonly IInventoryRepository _inventoryRepository;
@@ -22,6 +25,7 @@ namespace catstume.Api.Controllers
         /// Tra cứu danh sách tồn kho của các biến thể (hỗ trợ tìm kiếm theo tên SP, SKU, size, màu).
         /// </summary>
         [HttpGet]
+        [Authorize(Policy = AuthPolicies.AllRoles)]
         [ProducesResponseType(typeof(List<InventoryItemDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetInventory([FromQuery] string? keyword = null)
         {
@@ -30,11 +34,13 @@ namespace catstume.Api.Controllers
         }
 
         /// <summary>
-        /// Nhập kho: Tăng số lượng tồn kho và ghi nhận lịch sử biến động (reason = 'Import').
+        /// Nhập kho: Tăng số lượng tồn kho và ghi nhận lịch sử biến động (reason = 'Import'). (Admin, Manager, Warehouse; Sales nhận 403)
         /// </summary>
         [HttpPost("receive")]
+        [Authorize(Policy = AuthPolicies.InventoryStaff)]
         [ProducesResponseType(typeof(StockOperationResultDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> ReceiveStock([FromBody] ReceiveStockRequest request)
         {
@@ -48,11 +54,13 @@ namespace catstume.Api.Controllers
         }
 
         /// <summary>
-        /// Điều chỉnh tồn kho: Đặt số lượng tồn thực tế sau kiểm kê và ghi nhận phần chênh lệch (reason = 'Adjustment').
+        /// Điều chỉnh tồn kho: Đặt số lượng tồn thực tế sau kiểm kê và ghi nhận phần chênh lệch (reason = 'Adjustment'). (Admin, Manager, Warehouse; Sales nhận 403)
         /// </summary>
         [HttpPost("adjust")]
+        [Authorize(Policy = AuthPolicies.InventoryStaff)]
         [ProducesResponseType(typeof(StockOperationResultDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> AdjustStock([FromBody] AdjustStockRequest request)
         {
@@ -69,6 +77,7 @@ namespace catstume.Api.Controllers
         /// Tra cứu lịch sử biến động kho (nhập hàng, bán hàng, hủy đơn, điều chỉnh).
         /// </summary>
         [HttpGet("movements")]
+        [Authorize(Policy = AuthPolicies.AllRoles)]
         [ProducesResponseType(typeof(List<StockMovementDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetMovements([FromQuery] int? variantId = null, [FromQuery] int limit = 100)
         {

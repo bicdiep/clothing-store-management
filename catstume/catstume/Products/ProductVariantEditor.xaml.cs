@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using catstume.Core;
+using catstume.Core.Enums;
 using catstume.Services;
 using catstume.Shared;
 using Microsoft.UI.Xaml;
@@ -27,6 +28,11 @@ namespace catstume.Products
         /// <summary>Đánh dấu danh sách đã được tải lần đầu.</summary>
         private bool _loaded;
 
+        /// <summary>Chỉ Admin và Manager được thêm, sửa, xóa biến thể sản phẩm.</summary>
+        private static bool CanManageVariants =>
+            string.Equals(AuthService.Instance.CurrentRole, RoleNames.Admin, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(AuthService.Instance.CurrentRole, RoleNames.Manager, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Khởi tạo trình chỉnh sửa biến thể gắn với sản phẩm được chọn.</summary>
         /// <param name="product">Sản phẩm mà các biến thể sẽ được quản lý.</param>
         public ProductVariantEditor(Product product)
@@ -34,6 +40,7 @@ namespace catstume.Products
             _product = product ?? throw new ArgumentNullException(nameof(product));
             InitializeComponent();
             ProductSummaryText.Text = $"{product.Name} · mã sản phẩm {product.ProductId}";
+            VariantFormBorder.Visibility = CanManageVariants ? Visibility.Visible : Visibility.Collapsed;
             VariantsList.ItemsSource = _variants;
             Loaded += ProductVariantEditor_Loaded;
         }
@@ -52,14 +59,22 @@ namespace catstume.Products
             try
             {
                 var variants = await Task.Run(() => _service.GetVariants(_product.ProductId));
+                Visibility manageVisibility = CanManageVariants ? Visibility.Visible : Visibility.Collapsed;
                 _variants.Clear();
                 foreach (ProductVariant variant in variants)
+                {
+                    variant.ManageActionsVisibility = manageVisibility;
                     _variants.Add(variant);
+                }
                 VariantCountText.Text = $"({_variants.Count})";
                 if (_variants.Count == 0)
                     SetStatus("Sản phẩm chưa có biến thể nào.", InfoBarSeverity.Informational);
                 else
                     ClearStatus();
+            }
+            catch (ApiException ex)
+            {
+                SetStatus(ex.IsNetworkError ? "Không thể kết nối đến máy chủ API." : (!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message));
             }
             catch (PostgresException ex)
             {

@@ -25,7 +25,8 @@
                         <TextBlock Text="TỒN HIỆN TẠI" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" />
                         <TextBlock Text="{x:Bind StockQuantity}" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}" />
                     </StackPanel>
-                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="6">
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="6"
+                                Visibility="{x:Bind ManageActionsVisibility}">
                         <Button Tag="{x:Bind VariantId}" Style="{StaticResource OutlineButtonStyle}"
                                 Click="ReceiveStock_Click"><TextBlock Text="Nhập hàng" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                         <Button Tag="{x:Bind VariantId}" Style="{StaticResource OutlineButtonStyle}"
@@ -142,7 +143,7 @@
                 </Border>
 
                 <StackPanel Grid.Column="1" Spacing="14" VerticalAlignment="Top">
-                    <Border Padding="16" Background="{ThemeResource GlassCardBrush}"
+                    <Border x:Name="StockOperationBorder" Padding="16" Background="{ThemeResource GlassCardBrush}"
                             BorderBrush="{ThemeResource Glass3DBorderBrush}"
                             BorderThickness="1,1,1,2" CornerRadius="16">
                         <StackPanel Spacing="10">
@@ -184,7 +185,7 @@
                 </StackPanel>
             </Grid>
 
-            <Border Padding="16" Background="{ThemeResource GlassCardBrush}"
+            <Border x:Name="LowStockSectionBorder" Padding="16" Background="{ThemeResource GlassCardBrush}"
                     BorderBrush="{ThemeResource Glass3DBorderBrush}"
                     BorderThickness="1,1,1,2" CornerRadius="16">
                 <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10" MinHeight="280">

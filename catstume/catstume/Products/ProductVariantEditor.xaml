@@ -30,7 +30,8 @@
                         <TextBlock Text="TỒN" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" />
                         <TextBlock Text="{x:Bind StockQuantity}" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" />
                     </StackPanel>
-                    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6"
+                                Visibility="{x:Bind ManageActionsVisibility}">
                         <Button Tag="{x:Bind VariantId}" Style="{StaticResource OutlineButtonStyle}"
                                 Click="EditVariant_Click"><TextBlock Text="Sửa" Foreground="{ThemeResource TextPrimaryBrush}" /></Button>
                         <Button Tag="{x:Bind VariantId}" Style="{StaticResource OutlineButtonStyle}"
@@ -47,7 +48,7 @@
         <TextBlock x:Name="ProductSummaryText" FontSize="13"
                    Foreground="{ThemeResource TextSecondaryBrush}" />
 
-        <Border Grid.Row="1" Padding="14"
+        <Border x:Name="VariantFormBorder" Grid.Row="1" Padding="14"
                 Background="{ThemeResource GlassCardBrush}"
                 BorderBrush="{ThemeResource Glass3DBorderBrush}"
                 BorderThickness="1,1,1,2" CornerRadius="14">

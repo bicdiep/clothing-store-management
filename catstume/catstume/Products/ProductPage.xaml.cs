@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using catstume.Core;
+using catstume.Core.Enums;
 using catstume.Services;
 using catstume.Shared;
 using Microsoft.UI.Xaml;
@@ -29,14 +30,33 @@ namespace catstume.Products
         /// <summary>Tạm bỏ qua sự kiện chọn sản phẩm khi đang nạp lại danh sách.</summary>
         private bool _suppressVariantSelection;
 
+        /// <summary>Chỉ Admin và Manager được thêm, sửa, xóa sản phẩm và biến thể.</summary>
+        private static bool CanManageProducts =>
+            string.Equals(AuthService.Instance.CurrentRole, RoleNames.Admin, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(AuthService.Instance.CurrentRole, RoleNames.Manager, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Admin, Manager và Warehouse được cập nhật tình trạng mở/ngưng bán sản phẩm.</summary>
+        private static bool CanToggleProductStatus =>
+            CanManageProducts ||
+            string.Equals(AuthService.Instance.CurrentRole, RoleNames.Warehouse, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Khởi tạo trang quản lý sản phẩm, kết nối danh sách và áp dụng màu theo theme.</summary>
         public ProductPage()
         {
             InitializeComponent();
             ActualThemeChanged += ProductPage_ActualThemeChanged;
             ApplyProductThemeResources();
+            ApplyRolePermissions();
             ProductsList.ItemsSource = _productItems;
             VariantProductBox.ItemsSource = _variantProductItems;
+        }
+
+        /// <summary>Ẩn/hiện form thêm/sửa sản phẩm theo vai trò hiện tại (UX bổ trợ cho RBAC phía server).</summary>
+        private void ApplyRolePermissions()
+        {
+            bool canManage = CanManageProducts;
+            ProductFormBorder.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
+            ProductFormColumn.Width = canManage ? new GridLength(340) : new GridLength(0);
         }
 
         /// <summary>Cập nhật bảng màu của trang khi Windows đổi sáng/tối.</summary>
@@ -83,6 +103,7 @@ namespace catstume.Products
         private async void ProductPage_Loaded(object sender, RoutedEventArgs e)
         {
             ApplyProductThemeResources();
+            ApplyRolePermissions();
             if (_loaded) return;
             _loaded = true;
 
@@ -125,12 +146,14 @@ namespace catstume.Products
                 All: _service.SearchProducts(new ProductFilter())));
 
             _suppressVariantSelection = true;
+            bool canEdit = CanManageProducts;
+            bool canToggle = CanToggleProductStatus;
             _productItems.Clear();
             foreach (Product product in results.Filtered)
-                _productItems.Add(new ProductListItem(product));
+                _productItems.Add(new ProductListItem(product, canEdit, canToggle));
             _variantProductItems.Clear();
             foreach (Product product in results.All)
-                _variantProductItems.Add(new ProductListItem(product));
+                _variantProductItems.Add(new ProductListItem(product, canEdit, canToggle));
             VariantProductBox.SelectedItem = selectedVariantProductId.HasValue
                 ? _variantProductItems.FirstOrDefault(item => item.Product.ProductId == selectedVariantProductId.Value)
                 : null;
@@ -359,6 +382,13 @@ namespace catstume.Products
                 await ReloadProductsAsync();
                 if (_editingProduct?.ProductId == product.ProductId)
                     await ResetFormAsync();
+            }
+            catch (ApiException ex)
+            {
+                string msg = ex.IsNetworkError
+                    ? "Không thể kết nối đến máy chủ API."
+                    : (!string.IsNullOrWhiteSpace(ex.Detail) ? ex.Detail : ex.Message);
+                await DialogHelper.ShowErrorAsync(msg, ex.Title, XamlRoot);
             }
             catch (Exception ex)
             {

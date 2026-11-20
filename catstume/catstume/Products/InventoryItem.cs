@@ -1,3 +1,5 @@
+using Microsoft.UI.Xaml;
+
 namespace catstume.Products
 {
     /// <summary>Dữ liệu một biến thể trong màn hình quản lý tồn kho.</summary>
@@ -19,5 +21,7 @@ namespace catstume.Products
         public int StockQuantity { get; set; }
         /// <summary>Chuỗi gộp tên, size, màu và SKU để hiển thị hoặc tìm kiếm.</summary>
         public string DisplayName => $"{ProductName} · {Size} / {Color} · {Sku}";
+        /// <summary>Hiển thị nút Nhập hàng/Điều chỉnh theo vai trò hiện tại (Admin, Manager, Warehouse).</summary>
+        public Visibility ManageActionsVisibility { get; set; } = Visibility.Visible;
     }
 }

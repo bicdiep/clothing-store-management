@@ -105,7 +105,7 @@ namespace catstume
             try
             {
                 _navButtons.AddRange(new[] {
-                    NavDashboard, NavCategories, NavProducts, NavCustomers, NavOrders, NavInventory, NavReports,
+                    NavDashboard, NavCategories, NavProducts, NavCustomers, NavOrders, NavInventory, NavReports, NavUsers,
                     NavHome, NavCategory, NavDiscount
                 });
                 _activeNavButton = NavDashboard;
@@ -472,6 +472,10 @@ namespace catstume
                     SetActiveNavButton(NavReports);
                     ContentFrame.Navigate(typeof(ReportsPage));
                     break;
+                case "Users":
+                    SetActiveNavButton(NavUsers);
+                    ContentFrame.Navigate(typeof(catstume.Users.UsersPage));
+                    break;
                 case "Home":
                     SetActiveNavButton(NavHome);
                     ContentFrame.Navigate(typeof(HomePage));
@@ -727,6 +731,9 @@ namespace catstume
 
         public void UpdateUserProfileUI(UserDto? user)
         {
+            // U13: menu Người dùng chỉ dành cho Admin (ẩn menu là UX; server vẫn trả 403 cho vai trò khác)
+            NavUsers.Visibility = user?.Role == catstume.Core.Enums.RoleNames.Admin ? Visibility.Visible : Visibility.Collapsed;
+
             if (user != null)
             {
                 string initials = GetInitials(user.FullName, user.Username);

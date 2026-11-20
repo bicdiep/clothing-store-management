@@ -148,7 +148,8 @@ namespace catstume.Api.Services
             return user == null ? null : MapToDto(user);
         }
 
-        private static UserDto MapToDto(UserRecord user)
+        /// <summary>Đổi bản ghi DB sang DTO trả cho client (bỏ password_hash). Dùng chung với UsersController (U13).</summary>
+        internal static UserDto MapToDto(UserRecord user)
         {
             return new UserDto
             {

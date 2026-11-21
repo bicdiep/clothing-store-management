@@ -38,9 +38,10 @@ namespace catstume.Api.Repositories
                 SELECT o.order_id, o.order_date, c.full_name, c.phone, o.status,
                        o.payment_method, o.total_amount,
                        COALESCE(SUM(oi.quantity), 0)::INT AS item_count,
-                       o.note, o.created_by
+                       o.note, o.created_by, u.full_name, u.username
                 FROM orders o
                 LEFT JOIN customers c ON c.customer_id = o.customer_id
+                LEFT JOIN users u ON u.id = o.created_by
                 LEFT JOIN order_items oi ON oi.order_id = o.order_id
                 WHERE (@status = '' OR o.status = @status)
                   AND (CAST(@fromDate AS TIMESTAMP) IS NULL OR o.order_date >= CAST(@fromDate AS TIMESTAMP))
@@ -49,7 +50,7 @@ namespace catstume.Api.Repositories
                   AND (@keyword = '' OR CAST(o.order_id AS TEXT) ILIKE @orderIdPattern
                        OR COALESCE(c.full_name, '') ILIKE @pattern
                        OR COALESCE(c.phone, '') ILIKE @pattern)
-                GROUP BY o.order_id, c.full_name, c.phone
+                GROUP BY o.order_id, c.full_name, c.phone, u.full_name, u.username
                 ORDER BY o.order_date DESC, o.order_id DESC
                 LIMIT 300", conn);
             cmd.Parameters.AddWithValue("status", status ?? string.Empty);
@@ -75,9 +76,10 @@ namespace catstume.Api.Repositories
                 SELECT o.order_id, o.order_date, c.full_name, c.phone, o.status,
                        o.payment_method, o.total_amount,
                        COALESCE((SELECT SUM(i.quantity) FROM order_items i WHERE i.order_id = o.order_id), 0)::INT,
-                       o.note, o.created_by
+                       o.note, o.created_by, u.full_name, u.username
                 FROM orders o
                 LEFT JOIN customers c ON c.customer_id = o.customer_id
+                LEFT JOIN users u ON u.id = o.created_by
                 WHERE o.order_id = @id
                   AND (CAST(@createdBy AS UUID) IS NULL OR o.created_by = CAST(@createdBy AS UUID))", conn))
             {
@@ -91,7 +93,8 @@ namespace catstume.Api.Repositories
                     {
                         OrderId = s.OrderId, OrderDate = s.OrderDate, CustomerName = s.CustomerName,
                         CustomerPhone = s.CustomerPhone, Status = s.Status, PaymentMethod = s.PaymentMethod,
-                        TotalAmount = s.TotalAmount, ItemCount = s.ItemCount, Note = s.Note, CreatedBy = s.CreatedBy
+                        TotalAmount = s.TotalAmount, ItemCount = s.ItemCount, Note = s.Note, CreatedBy = s.CreatedBy,
+                        CreatedByName = s.CreatedByName, CreatedByUsername = s.CreatedByUsername
                     };
                 }
             }
@@ -128,7 +131,9 @@ namespace catstume.Api.Repositories
             TotalAmount = r.GetDecimal(6),
             ItemCount = r.GetInt32(7),
             Note = r.IsDBNull(8) ? null : r.GetString(8),
-            CreatedBy = r.IsDBNull(9) ? null : r.GetGuid(9)
+            CreatedBy = r.IsDBNull(9) ? null : r.GetGuid(9),
+            CreatedByName = r.IsDBNull(10) ? null : r.GetString(10),
+            CreatedByUsername = r.IsDBNull(11) ? null : r.GetString(11)
         };
 
         // ---------------------------------------------------------------- Tạo đơn

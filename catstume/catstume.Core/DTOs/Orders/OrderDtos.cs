@@ -17,6 +17,10 @@ namespace catstume.Core.DTOs.Orders
         public string? Note { get; set; }
         /// <summary>Id nhân viên lập đơn (null với dữ liệu cũ).</summary>
         public Guid? CreatedBy { get; set; }
+        /// <summary>Họ tên nhân viên lập đơn, server lấy từ bảng users (null với dữ liệu cũ).</summary>
+        public string? CreatedByName { get; set; }
+        /// <summary>Tên đăng nhập của nhân viên lập đơn (null với dữ liệu cũ). Chỉ dùng nội bộ, không in lên hóa đơn.</summary>
+        public string? CreatedByUsername { get; set; }
     }
 
     /// <summary>Một dòng sản phẩm trong chi tiết đơn.</summary>

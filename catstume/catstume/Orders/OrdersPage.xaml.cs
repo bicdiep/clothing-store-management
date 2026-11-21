@@ -376,7 +376,8 @@ namespace catstume.Orders
             // Nút chuyển trạng thái kế tiếp theo tiến trình chuẩn (T6)
             string? nextStatus = OrderStatusHelper.GetNextForwardStatus(order.Status);
             string? nextLabel = OrderStatusHelper.GetNextActionLabel(order.Status);
-            if (nextStatus != null && nextLabel != null)
+            string role = catstume.Services.AuthService.Instance.CurrentRole;
+            if (nextStatus != null && nextLabel != null && OrderPermissions.CanChangeStatus(role))
             {
                 actionsRow.Children.Add(CreateActionButton(
                     "",
@@ -387,7 +388,7 @@ namespace catstume.Orders
             }
 
             // Nút Hủy đơn cho các đơn chưa hoàn thành hoặc chưa hủy (T6)
-            if (OrderStatusHelper.CanCancel(order.Status))
+            if (OrderStatusHelper.CanCancel(order.Status) && OrderPermissions.CanCancel(role))
             {
                 actionsRow.Children.Add(CreateActionButton(
                     "", "Hủy đơn", order, CancelOrder_Click,

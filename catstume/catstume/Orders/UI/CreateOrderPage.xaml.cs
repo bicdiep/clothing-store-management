@@ -173,12 +173,19 @@ namespace catstume.Orders.UI
         private void UpdateTotals()
         {
             TotalText.Text = "TỔNG: " + Money.Format(_draft.Total);
-            SaveButton.IsEnabled = Lines.Count > 0;
+            // Warehouse chỉ xem đơn, không được lập đơn (T17); server vẫn trả 403 nếu bị bỏ qua
+            SaveButton.IsEnabled = Lines.Count > 0 && OrderPermissions.CanCreate(catstume.Services.AuthService.Instance.CurrentRole);
         }
 
         // ------------------------------------------------ Lưu / Hủy
         private async void Save_Click(object sender, RoutedEventArgs e)
         {
+            if (!OrderPermissions.CanCreate(catstume.Services.AuthService.Instance.CurrentRole))
+            {
+                await ShowMessage("Không có quyền", "Vai trò của bạn chỉ được xem đơn hàng, không được lập đơn.");
+                return;
+            }
+
             var item = PaymentBox.SelectedItem as ComboBoxItem;
             _draft.PaymentMethod = item == null ? "Tiền mặt" : (Convert.ToString(item.Content) ?? "Tiền mặt");
             _draft.Note = NoteBox.Text?.Trim() ?? string.Empty;

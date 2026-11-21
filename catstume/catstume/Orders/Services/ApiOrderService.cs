@@ -67,28 +67,19 @@ namespace catstume.Orders.Services
             string url = query.Count == 0 ? "orders" : "orders?" + string.Join("&", query);
             var list = Run(() => _api.GetAsync<List<OrderSummaryDto>>(url)) ?? new List<OrderSummaryDto>();
 
-            return list.Select(d => new OrderSummary
-            {
-                OrderId = d.OrderId,
-                OrderDate = d.OrderDate,
-                CustomerName = d.CustomerName,
-                CustomerPhone = d.CustomerPhone,
-                Status = d.Status,
-                PaymentMethod = d.PaymentMethod,
-                TotalAmount = d.TotalAmount,
-                ItemCount = d.ItemCount,
-                Note = d.Note
-            }).ToList();
+            return list.Select(ToSummary).ToList();
         }
 
-        public List<OrderDetailLine> GetOrderDetails(int orderId)
+        public OrderDetail GetOrderDetail(int orderId)
         {
             if (orderId <= 0) throw new ArgumentOutOfRangeException(nameof(orderId));
 
             var detail = Run(() => _api.GetAsync<OrderDetailDto>($"orders/{orderId}"));
             if (detail == null) throw new InvalidOperationException($"Không tìm thấy đơn hàng #{orderId}.");
+            if (detail.OrderId != orderId)
+                throw new InvalidOperationException($"Máy chủ trả về đơn #{detail.OrderId} thay vì đơn #{orderId}.");
 
-            return detail.Lines.Select(l => new OrderDetailLine
+            var lines = (detail.Lines ?? new List<OrderLineDto>()).Select(l => new OrderDetailLine
             {
                 ProductName = l.ProductName,
                 Sku = l.Sku,
@@ -97,7 +88,24 @@ namespace catstume.Orders.Services
                 Quantity = l.Quantity,
                 UnitPrice = l.UnitPrice
             }).ToList();
+
+            return new OrderDetail(ToSummary(detail), lines);
         }
+
+        private static OrderSummary ToSummary(OrderSummaryDto d) => new OrderSummary
+        {
+            OrderId = d.OrderId,
+            OrderDate = d.OrderDate,
+            CustomerName = d.CustomerName,
+            CustomerPhone = d.CustomerPhone,
+            Status = d.Status,
+            PaymentMethod = d.PaymentMethod,
+            TotalAmount = d.TotalAmount,
+            ItemCount = d.ItemCount,
+            Note = d.Note,
+            CreatedByName = d.CreatedByName,
+            CreatedByUsername = d.CreatedByUsername
+        };
 
         public void UpdateOrderStatus(int orderId, string newStatus)
         {

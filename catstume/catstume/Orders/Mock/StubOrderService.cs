@@ -18,7 +18,8 @@ namespace catstume.Orders.Mock
 
         public List<OrderSummary> SearchOrders(string keyword, string status, System.DateTime? fromDate = null, System.DateTime? toDate = null) => new List<OrderSummary>();
 
-        public List<OrderDetailLine> GetOrderDetails(int orderId) => new List<OrderDetailLine>();
+        public OrderDetail GetOrderDetail(int orderId) =>
+            new OrderDetail(new OrderSummary { OrderId = orderId }, new List<OrderDetailLine>());
 
         public void UpdateOrderStatus(int orderId, string newStatus)
         {

@@ -29,12 +29,12 @@
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="Thống kê &amp; Báo cáo" FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                                <Border Background="{ThemeResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
-                                    <TextBlock Text="Phân tích &amp; Doanh số" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                                <TextBlock x:Name="PageHeaderTitle" Text="Thống kê &amp; Báo cáo" FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                <Border x:Name="RoleBadgeBorder" Background="{ThemeResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
+                                    <TextBlock x:Name="RoleBadgeText" Text="Toàn hệ thống" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Dữ liệu thời gian thực từ bảng orders, phân loại chuẩn theo quy trình xử lý đơn hàng" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="PageHeaderSubtitle" Text="Dữ liệu thời gian thực từ Web API, phân quyền theo vai trò người dùng" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -64,197 +64,341 @@
                           HorizontalAlignment="Center"
                           Margin="0,8,0,0"/>
 
-            <!-- 2. KPI Summary Cards Grid -->
-            <Grid ColumnSpacing="14">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.2*"/>
-                    <ColumnDefinition Width="1.1*"/>
-                    <ColumnDefinition Width="0.9*"/>
-                    <ColumnDefinition Width="0.9*"/>
-                </Grid.ColumnDefinitions>
+            <!-- ================================================================ -->
+            <!-- CHẾ ĐỘ 1: BÁO CÁO TOÀN HỆ THỐNG (Chỉ dành cho Admin & Manager)     -->
+            <!-- ================================================================ -->
+            <StackPanel x:Name="SystemReportsView" Spacing="18">
+                <!-- 2. KPI Summary Cards Grid -->
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="0.9*"/>
+                        <ColumnDefinition Width="0.9*"/>
+                    </Grid.ColumnDefinitions>
 
-                <!-- KPI 1: Doanh thu -->
-                <Border Grid.Column="0"
-                        Background="{ThemeResource GlassCardBrush}"
-                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                        BorderThickness="1.2,1.2,1.2,2.5"
-                        CornerRadius="16"
-                        Padding="16,14">
-                    <StackPanel Spacing="6">
-                        <Grid>
-                            <TextBlock Text="DOANH THU THỰC TẾ" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                            <Border HorizontalAlignment="Right" Width="30" Height="30" CornerRadius="8" Background="#FEF2F2">
-                                <FontIcon Glyph="&#xE8C7;" FontSize="14" Foreground="#DC2626"/>
-                            </Border>
-                        </Grid>
-                        <TextBlock x:Name="KpiRevenueText" Text="Đang tải..." FontSize="18" FontWeight="ExtraBold" Foreground="#DC2626"/>
-                        <TextBlock x:Name="KpiRevenueSubText" Text="Đơn Hoàn thành" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- KPI 2: Đơn hàng (Click để sang trang Quản lý đơn) -->
-                <Border x:Name="KpiOrdersCard"
-                        Grid.Column="1"
-                        Background="{ThemeResource GlassCardBrush}"
-                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                        BorderThickness="1.2,1.2,1.2,2.5"
-                        CornerRadius="16"
-                        Padding="16,14">
-                    <StackPanel Spacing="6">
-                        <Grid>
-                            <TextBlock Text="ĐƠN HÀNG ↗" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                            <Border HorizontalAlignment="Right" Width="30" Height="30" CornerRadius="8" Background="#EFF6FF">
-                                <FontIcon Glyph="&#xE7BF;" FontSize="14" Foreground="#2563EB"/>
-                            </Border>
-                        </Grid>
-                        <TextBlock x:Name="KpiOrdersText" Text="Đang tải..." FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                        <TextBlock x:Name="KpiOrdersSubText" Text="0 hoàn thành • 0 đang xử lý" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- KPI 3: Khách hàng (Click để sang trang Khách hàng) -->
-                <Border x:Name="KpiCustomersCard"
-                        Grid.Column="2"
-                        Background="{ThemeResource GlassCardBrush}"
-                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                        BorderThickness="1.2,1.2,1.2,2.5"
-                        CornerRadius="16"
-                        Padding="16,14">
-                    <StackPanel Spacing="6">
-                        <Grid>
-                            <TextBlock Text="KHÁCH HÀNG ↗" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                            <Border HorizontalAlignment="Right" Width="30" Height="30" CornerRadius="8" Background="#F0FDF4">
-                                <FontIcon Glyph="&#xE77B;" FontSize="14" Foreground="#16A34A"/>
-                            </Border>
-                        </Grid>
-                        <TextBlock x:Name="KpiCustomersText" Text="Đang tải..." FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Đang hoạt động" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- KPI 4: Cảnh báo tồn kho (Click để sang trang Kho) -->
-                <Border x:Name="KpiLowStockCard"
-                        Grid.Column="3"
-                        Background="{ThemeResource GlassCardBrush}"
-                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                        BorderThickness="1.2,1.2,1.2,2.5"
-                        CornerRadius="16"
-                        Padding="16,14">
-                    <StackPanel Spacing="6">
-                        <Grid>
-                            <TextBlock Text="CẢNH BÁO TỒN ↗" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                            <Border HorizontalAlignment="Right" Width="30" Height="30" CornerRadius="8" Background="#FFFBEB">
-                                <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="#D97706"/>
-                            </Border>
-                        </Grid>
-                        <TextBlock x:Name="KpiLowStockText" Text="Đang tải..." FontSize="18" FontWeight="ExtraBold" Foreground="#D97706"/>
-                        <TextBlock Text="Biến thể tồn ≤ 5" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <!-- 3. Báo cáo Doanh thu theo Ngày / Tháng -->
-            <Border Background="{ThemeResource GlassCardBrush}"
-                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                    BorderThickness="1,1,1,2"
-                    CornerRadius="16"
-                    Padding="20,16">
-                <StackPanel Spacing="14">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE9D9;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
-                            <TextBlock Text="Bảng kê Doanh thu theo thời gian" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                    <!-- KPI 1: Doanh thu -->
+                    <Border Grid.Column="0"
+                            Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                            BorderThickness="1.2,1.2,1.2,2.5"
+                            CornerRadius="16"
+                            Padding="16,14">
+                        <StackPanel Spacing="6">
+                            <Grid>
+                                <TextBlock Text="DOANH THU THỰC TẾ" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                <Border HorizontalAlignment="Right" Width="30" Height="30" CornerRadius="8" Background="#FEF2F2">
+                                    <FontIcon Glyph="&#xE8C7;" FontSize="14" Foreground="#DC2626"/>
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="KpiRevenueText" Text="Đang tải..." FontSize="18" FontWeight="ExtraBold" Foreground="#DC2626"/>
+                            <TextBlock x:Name="KpiRevenueSubText" Text="Đơn Hoàn thành" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
                         </StackPanel>
+                    </Border>
 
-                        <!-- Chuyển đổi Ngày / Tháng -->
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                            <Button x:Name="ViewDaysBtn"
-                                    Content="Theo ngày"
-                                    Height="32"
-                                    CornerRadius="8"
-                                    Padding="12,0"
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    Click="ViewDaysBtn_Click"/>
-                            <Button x:Name="ViewMonthsBtn"
-                                    Content="Theo tháng"
-                                    Height="32"
-                                    CornerRadius="8"
-                                    Padding="12,0"
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    Click="ViewMonthsBtn_Click"/>
+                    <!-- KPI 2: Đơn hàng (Click để sang trang Quản lý đơn) -->
+                    <Border x:Name="KpiOrdersCard"
+                            Grid.Column="1"
+                            Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                            BorderThickness="1.2,1.2,1.2,2.5"
+                            CornerRadius="16"
+                            Padding="16,14">
+                        <StackPanel Spacing="6">
+                            <Grid>
+                                <TextBlock Text="ĐƠN HÀNG ↗" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                <Border HorizontalAlignment="Right" Width="30" Height="30" CornerRadius="8" Background="#EFF6FF">
+                                    <FontIcon Glyph="&#xE7BF;" FontSize="14" Foreground="#2563EB"/>
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="KpiOrdersText" Text="Đang tải..." FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="KpiOrdersSubText" Text="0 hoàn thành • 0 đang xử lý" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
                         </StackPanel>
-                    </Grid>
+                    </Border>
 
-                    <StackPanel x:Name="RevenueListContainer" Spacing="8"/>
-                </StackPanel>
-            </Border>
+                    <!-- KPI 3: Khách hàng (Click để sang trang Khách hàng) -->
+                    <Border x:Name="KpiCustomersCard"
+                            Grid.Column="2"
+                            Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                            BorderThickness="1.2,1.2,1.2,2.5"
+                            CornerRadius="16"
+                            Padding="16,14">
+                        <StackPanel Spacing="6">
+                            <Grid>
+                                <TextBlock Text="KHÁCH HÀNG ↗" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                <Border HorizontalAlignment="Right" Width="30" Height="30" CornerRadius="8" Background="#F0FDF4">
+                                    <FontIcon Glyph="&#xE77B;" FontSize="14" Foreground="#16A34A"/>
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="KpiCustomersText" Text="Đang tải..." FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Đang hoạt động" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </Border>
 
-            <!-- 4. Hai cột: Top sản phẩm bán chạy & Thống kê đơn hàng / thanh toán -->
-            <Grid ColumnSpacing="16">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.15*"/>
-                    <ColumnDefinition Width="1.05*"/>
-                </Grid.ColumnDefinitions>
+                    <!-- KPI 4: Cảnh báo tồn kho (Click để sang trang Kho) -->
+                    <Border x:Name="KpiLowStockCard"
+                            Grid.Column="3"
+                            Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                            BorderThickness="1.2,1.2,1.2,2.5"
+                            CornerRadius="16"
+                            Padding="16,14">
+                        <StackPanel Spacing="6">
+                            <Grid>
+                                <TextBlock Text="CẢNH BÁO TỒN ↗" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                                <Border HorizontalAlignment="Right" Width="30" Height="30" CornerRadius="8" Background="#FFFBEB">
+                                    <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="#D97706"/>
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="KpiLowStockText" Text="Đang tải..." FontSize="18" FontWeight="ExtraBold" Foreground="#D97706"/>
+                            <TextBlock Text="Biến thể tồn ≤ 5" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
 
-                <!-- Cột 1: Top 5 sản phẩm bán chạy -->
-                <Border Grid.Column="0"
-                        Background="{ThemeResource GlassCardBrush}"
+                <!-- 3. Báo cáo Doanh thu theo Ngày / Tháng -->
+                <Border Background="{ThemeResource GlassCardBrush}"
+                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                        BorderThickness="1,1,1,2"
+                        CornerRadius="16"
+                        Padding="20,16">
+                    <StackPanel Spacing="14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE9D9;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                                <TextBlock Text="Bảng kê Doanh thu theo thời gian" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                            </StackPanel>
+
+                            <!-- Chuyển đổi Ngày / Tháng -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button x:Name="ViewDaysBtn"
+                                        Content="Theo ngày"
+                                        Height="32"
+                                        CornerRadius="8"
+                                        Padding="12,0"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Click="ViewDaysBtn_Click"/>
+                                <Button x:Name="ViewMonthsBtn"
+                                        Content="Theo tháng"
+                                        Height="32"
+                                        CornerRadius="8"
+                                        Padding="12,0"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Click="ViewMonthsBtn_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel x:Name="RevenueListContainer" Spacing="8"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. Hai cột: Top sản phẩm bán chạy (/reports/best-selling) & Thống kê đơn hàng / thanh toán -->
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.15*"/>
+                        <ColumnDefinition Width="1.05*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Cột 1: Top sản phẩm bán chạy (/reports/best-selling) -->
+                    <Border Grid.Column="0"
+                            Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                            BorderThickness="1,1,1,2"
+                            CornerRadius="16"
+                            Padding="20,16">
+                        <StackPanel Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE735;" FontSize="16" Foreground="#EAB308"/>
+                                <TextBlock Text="Top sản phẩm bán chạy nhất (/reports/best-selling)" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                            </StackPanel>
+
+                            <StackPanel x:Name="TopProductsContainer" Spacing="10"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Cột 2: Trạng thái đơn hàng & Phương thức thanh toán -->
+                    <StackPanel Grid.Column="1" Spacing="16">
+                        <!-- Trạng thái đơn hàng (Khớp với các Tab trên OrdersPage) -->
+                        <Border Background="{ThemeResource GlassCardBrush}"
+                                BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                                BorderThickness="1,1,1,2"
+                                CornerRadius="16"
+                                Padding="20,16">
+                            <StackPanel Spacing="14">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE9D2;" FontSize="16" Foreground="{ThemeResource SecondaryDarkBrush}"/>
+                                    <TextBlock Text="Đơn hàng theo trạng thái" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                </StackPanel>
+
+                                <StackPanel x:Name="OrderStatusContainer" Spacing="8"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Doanh số theo phương thức thanh toán -->
+                        <Border Background="{ThemeResource GlassCardBrush}"
+                                BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                                BorderThickness="1,1,1,2"
+                                CornerRadius="16"
+                                Padding="20,16">
+                            <StackPanel Spacing="14">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE8C7;" FontSize="16" Foreground="#10B981"/>
+                                    <TextBlock Text="Phương thức thanh toán" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                </StackPanel>
+
+                                <StackPanel x:Name="PaymentMethodContainer" Spacing="8"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 5. Doanh số theo nhân viên (/reports/staff-sales) -->
+                <Border Background="{ThemeResource GlassCardBrush}"
                         BorderBrush="{ThemeResource Glass3DBorderBrush}"
                         BorderThickness="1,1,1,2"
                         CornerRadius="16"
                         Padding="20,16">
                     <StackPanel Spacing="14">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE735;" FontSize="16" Foreground="#EAB308"/>
-                            <TextBlock Text="Top 5 sản phẩm bán chạy nhất" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                            <FontIcon Glyph="&#xE779;" FontSize="16" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                            <TextBlock Text="Doanh số theo nhân viên bán hàng (/reports/staff-sales)" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
                         </StackPanel>
 
-                        <StackPanel x:Name="TopProductsContainer" Spacing="10"/>
+                        <StackPanel x:Name="StaffSalesContainer" Spacing="8"/>
                     </StackPanel>
                 </Border>
+            </StackPanel>
 
-                <!-- Cột 2: Trạng thái đơn hàng & Phương thức thanh toán -->
-                <StackPanel Grid.Column="1" Spacing="16">
-                    <!-- Trạng thái đơn hàng (Khớp với các Tab trên OrdersPage) -->
-                    <Border Background="{ThemeResource GlassCardBrush}"
+            <!-- ================================================================ -->
+            <!-- CHẾ ĐỘ 2: BÁO CÁO DOANH SỐ CÁ NHÂN (Dành cho Sales Staff)           -->
+            <!-- ================================================================ -->
+            <StackPanel x:Name="MySalesReportView" Spacing="18" Visibility="Collapsed">
+                <!-- Thẻ cảnh báo phân quyền theo vai trò -->
+                <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1.2" CornerRadius="14" Padding="16,12">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Grid.Column="0" Glyph="&#xE7BA;" FontSize="18" Foreground="#DC2626" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Phân quyền Nhân viên bán hàng (Sales Staff)" FontSize="13" FontWeight="Bold" Foreground="#991B1B"/>
+                            <TextBlock Text="Theo ma trận quyền RBAC, nhân viên bán hàng chỉ được xem doanh số của chính mình. Yêu cầu xem báo cáo toàn hệ thống sẽ bị máy chủ từ chối (403 Forbidden)." FontSize="11.5" Foreground="#7F1D1D"/>
+                        </StackPanel>
+                        <Button x:Name="TestForbiddenBtn"
+                                Grid.Column="2"
+                                Content="Kiểm thử gọi API toàn hệ thống (Test 403)"
+                                Height="34"
+                                CornerRadius="8"
+                                Background="#DC2626"
+                                Foreground="White"
+                                FontWeight="Bold"
+                                FontSize="12"
+                                Click="TestForbiddenBtn_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- InfoBar kết quả kiểm thử 403 -->
+                <InfoBar x:Name="TestForbiddenNotice"
+                         IsOpen="False"
+                         Severity="Error"
+                         Title="Máy chủ từ chối (HTTP 403 Forbidden)"
+                         Message="Đã kiểm tra: Endpoint toàn hệ thống trả về mã lỗi 403 ProblemDetails hợp lệ."/>
+
+                <!-- KPI Cá nhân -->
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Background="{ThemeResource GlassCardBrush}"
                             BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                            BorderThickness="1,1,1,2"
+                            BorderThickness="1.2,1.2,1.2,2.5"
                             CornerRadius="16"
-                            Padding="20,16">
-                        <StackPanel Spacing="14">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE9D2;" FontSize="16" Foreground="{ThemeResource SecondaryDarkBrush}"/>
-                                <TextBlock Text="Đơn hàng theo trạng thái (Khớp trang Quản lý đơn)" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                            </StackPanel>
-
-                            <StackPanel x:Name="OrderStatusContainer" Spacing="8"/>
+                            Padding="16,14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="DOANH THU THỰC THU (CỦA TÔI)" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="MyKpiCompletedRevText" Text="0 đ" FontSize="18" FontWeight="ExtraBold" Foreground="#DC2626"/>
+                            <TextBlock Text="Đơn hoàn thành do tôi lập" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- Doanh số theo phương thức thanh toán -->
-                    <Border Background="{ThemeResource GlassCardBrush}"
+                    <Border Grid.Column="1"
+                            Background="{ThemeResource GlassCardBrush}"
                             BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                            BorderThickness="1,1,1,2"
+                            BorderThickness="1.2,1.2,1.2,2.5"
                             CornerRadius="16"
-                            Padding="20,16">
-                        <StackPanel Spacing="14">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8C7;" FontSize="16" Foreground="#10B981"/>
-                                <TextBlock Text="Phương thức thanh toán" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                            </StackPanel>
-
-                            <StackPanel x:Name="PaymentMethodContainer" Spacing="8"/>
+                            Padding="16,14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="DOANH SỐ TẠM TÍNH (CỦA TÔI)" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="MyKpiTotalRevText" Text="0 đ" FontSize="18" FontWeight="ExtraBold" Foreground="#0284C7"/>
+                            <TextBlock Text="Tất cả đơn trừ đơn hủy" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </Border>
+
+                    <Border Grid.Column="2"
+                            Background="{ThemeResource GlassCardBrush}"
+                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                            BorderThickness="1.2,1.2,1.2,2.5"
+                            CornerRadius="16"
+                            Padding="16,14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="ĐƠN HÀNG CỦA TÔI" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="MyKpiOrdersText" Text="0 đơn" FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="MyKpiOrdersSubText" Text="0 hoàn thành • 0 đang xử lý" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Danh sách đơn hàng gần đây do chính nhân viên tạo -->
+                <Border Background="{ThemeResource GlassCardBrush}"
+                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                        BorderThickness="1,1,1,2"
+                        CornerRadius="16"
+                        Padding="20,16">
+                    <StackPanel Spacing="14">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE8A5;" FontSize="16" Foreground="{ThemeResource SecondaryDarkBrush}"/>
+                            <TextBlock Text="Đơn hàng gần đây do tôi phụ trách (/reports/my-sales)" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel x:Name="MyRecentOrdersContainer" Spacing="8"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ================================================================ -->
+            <!-- CHẾ ĐỘ 3: TỪ CHỐI TRUY CẬP (Thủ kho Warehouse hoặc tài khoản khác)   -->
+            <!-- ================================================================ -->
+            <Border x:Name="AccessDeniedNoticeView"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource GlassCardBrush}"
+                    BorderBrush="#FECACA"
+                    BorderThickness="1.5"
+                    CornerRadius="18"
+                    Padding="32,48"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Spacing="14" HorizontalAlignment="Center">
+                    <Border Width="64" Height="64" CornerRadius="32" Background="#FEE2E2" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE72B;" FontSize="28" Foreground="#DC2626"/>
+                    </Border>
+                    <TextBlock Text="Từ chối truy cập (HTTP 403 Forbidden)" FontSize="18" FontWeight="ExtraBold" Foreground="#991B1B" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Vai trò hiện tại của bạn không có quyền xem dữ liệu báo cáo và thống kê doanh thu." FontSize="13" Foreground="#7F1D1D" HorizontalAlignment="Center"/>
                 </StackPanel>
-            </Grid>
+            </Border>
 
         </StackPanel>
     </ScrollViewer>

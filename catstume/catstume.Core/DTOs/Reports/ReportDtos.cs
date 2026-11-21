@@ -84,4 +84,69 @@ namespace catstume.Core.DTOs.Reports
         public string BadgeBackground { get; set; } = "#F1F5F9";
         public string BadgeForeground { get; set; } = "#475569";
     }
+
+    /// <summary>
+    /// Thống kê số lượng và tổng tiền đơn hàng theo phương thức thanh toán.
+    /// </summary>
+    public class PaymentMethodStatDto
+    {
+        public string Method { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public decimal TotalAmount { get; set; }
+        public string TotalAmountFormatted => string.Format("{0:N0} đ", TotalAmount);
+        public string BadgeBackground { get; set; } = "#F1F5F9";
+        public string BadgeForeground { get; set; } = "#475569";
+    }
+
+    /// <summary>
+    /// Thống kê doanh số theo nhân viên dành cho Quản trị viên và Quản lý.
+    /// </summary>
+    public class StaffSalesDto
+    {
+        public Guid UserId { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string Username { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty;
+        public int TotalOrders { get; set; }
+        public int CompletedOrders { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public decimal CompletedRevenue { get; set; }
+        public string CompletedRevenueFormatted => string.Format("{0:N0} đ", CompletedRevenue);
+        public string TotalRevenueFormatted => string.Format("{0:N0} đ", TotalRevenue);
+    }
+
+    /// <summary>
+    /// Báo cáo doanh số cá nhân của nhân viên bán hàng (Sales).
+    /// </summary>
+    public class MySalesSummaryDto
+    {
+        public Guid UserId { get; set; }
+        public string SellerName { get; set; } = string.Empty;
+        public int TotalOrders { get; set; }
+        public int CompletedOrders { get; set; }
+        public int ProcessingOrders { get; set; }
+        public int CancelledOrders { get; set; }
+        public decimal CompletedRevenue { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public string CompletedRevenueFormatted => string.Format("{0:N0} đ", CompletedRevenue);
+        public string TotalRevenueFormatted => string.Format("{0:N0} đ", TotalRevenue);
+        public System.Collections.Generic.List<MyRecentOrderDto> RecentOrders { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Đơn hàng gần nhất do chính nhân viên bán hàng phụ trách.
+    /// </summary>
+    public class MyRecentOrderDto
+    {
+        public int OrderId { get; set; }
+        public string OrderCode { get; set; } = string.Empty;
+        public DateTime OrderDate { get; set; }
+        public string OrderDateFormatted => OrderDate.ToString("dd/MM/yyyy HH:mm");
+        public string CustomerName { get; set; } = string.Empty;
+        public decimal TotalAmount { get; set; }
+        public string TotalAmountFormatted => string.Format("{0:N0} đ", TotalAmount);
+        public string Status { get; set; } = string.Empty;
+        public string PaymentMethod { get; set; } = string.Empty;
+    }
 }

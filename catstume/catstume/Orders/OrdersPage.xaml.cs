@@ -501,14 +501,21 @@ namespace catstume.Orders
         private async void ExportInvoice_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not OrderSummary order) return;
+            var button = sender as Button;
+            if (button != null) button.IsEnabled = false; // chống bấm nhiều lần khi đang tải
             try
             {
-                var lines = await Task.Run(() => _orders.GetOrderDetails(order.OrderId));
-                await InvoiceExporter.ExportAsync(order, lines);
+                // U14: lấy lại đơn từ API ngay lúc xuất (không dùng bản trong danh sách có thể đã cũ)
+                OrderDetail detail = await Task.Run(() => _orders.GetOrderDetail(order.OrderId));
+                await InvoiceExporter.ExportAsync(detail);
             }
             catch (Exception ex)
             {
                 await DialogHelper.ShowErrorAsync(GetUserError(ex), "Lỗi xuất hóa đơn", XamlRoot);
+            }
+            finally
+            {
+                if (button != null) button.IsEnabled = true;
             }
         }
 
@@ -516,15 +523,17 @@ namespace catstume.Orders
         private async void Details_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not OrderSummary order) return;
+            var button = sender as Button;
+            if (button != null) button.IsEnabled = false; // chống bấm nhiều lần: WinUI chỉ cho mở một ContentDialog một lúc
             try
             {
-                var lines = await Task.Run(() => _orders.GetOrderDetails(order.OrderId));
+                OrderDetail detail = await Task.Run(() => _orders.GetOrderDetail(order.OrderId));
                 var dialog = new ContentDialog
                 {
-                    Title = $"Chi tiết Đơn hàng #{order.OrderId}",
+                    Title = $"Chi tiết Đơn hàng #{detail.Order.OrderId}",
                     Content = new ScrollViewer
                     {
-                        Content = BuildOrderDetailView(order, lines),
+                        Content = BuildOrderDetailView(detail.Order, detail.Lines),
                         MaxHeight = 520,
                         VerticalScrollBarVisibility = ScrollBarVisibility.Auto
                     },
@@ -538,9 +547,13 @@ namespace catstume.Orders
             {
                 await DialogHelper.ShowErrorAsync(GetUserError(ex), "Không tải được chi tiết đơn", XamlRoot);
             }
+            finally
+            {
+                if (button != null) button.IsEnabled = true;
+            }
         }
 
-        private UIElement BuildOrderDetailView(OrderSummary order, List<OrderDetailLine> lines)
+        private UIElement BuildOrderDetailView(OrderSummary order, IReadOnlyList<OrderDetailLine> lines)
         {
             var root = new StackPanel { Spacing = 12, Width = 520 };
 
@@ -569,6 +582,14 @@ namespace catstume.Orders
             {
                 Text = $"Thời gian: {order.OrderDate:dd/MM/yyyy HH:mm} · Phương thức: {PaymentLabel(order.PaymentMethod)}",
                 FontSize = 12,
+                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"]
+            });
+            metaStack.Children.Add(new TextBlock
+            {
+                Text = "Nhân viên lập đơn: " + order.CreatedByDisplay +
+                       (string.IsNullOrWhiteSpace(order.CreatedByUsername) ? string.Empty : $" (@{order.CreatedByUsername})"),
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
                 Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"]
             });
             Grid.SetColumn(metaStack, 0);

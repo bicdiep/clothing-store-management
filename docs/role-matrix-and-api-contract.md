@@ -59,7 +59,7 @@ Hệ thống định nghĩa 4 vai trò độc lập theo đúng yêu cầu đề
 * `POST /api/auth/login` (Public) - Đăng nhập, trả về JWT Token và thông tin User.
 * `POST /api/auth/change-password` (Authenticated) - Đổi mật khẩu.
 * `GET  /api/orders` (Admin, Manager, Warehouse, Sales) - Danh sách đơn (Sales tự động lọc theo đơn của mình).
-* `GET  /api/orders/{id}` (Admin, Manager, Warehouse, Sales) - Chi tiết đơn hàng.
+* `GET  /api/orders/{id}` (Admin, Manager, Warehouse, Sales) - Chi tiết đơn hàng. Cả danh sách và chi tiết có `createdByName`, `createdByUsername` (nhân viên lập đơn, `null` với đơn cũ) dùng cho hóa đơn: `docs/task-u14-invoice-api-guide.md`.
 * `POST /api/orders` (Admin, Manager, Sales) - Lập đơn hàng mới tại quầy (bọc transaction).
 * `PUT  /api/orders/{id}/status` (Admin, Manager, Sales) - Cập nhật trạng thái đơn (Pending $\rightarrow$ Confirmed $\rightarrow$ Shipping $\rightarrow$ Completed).
 * `POST /api/orders/{id}/cancel` (Admin, Manager) - Hủy đơn và hoàn tồn kho.

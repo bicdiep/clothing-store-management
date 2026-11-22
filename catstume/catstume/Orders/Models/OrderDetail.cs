@@ -29,6 +29,10 @@ namespace catstume.Orders.Models
             if (Lines.Count == 0)
                 return $"Đơn hàng #{Order.OrderId} không có dòng sản phẩm nào.";
 
+            // Kiểm từng dòng trước khi so tổng: dòng sai (SL <= 0, giá âm) có thể bù trừ nhau mà tổng vẫn khớp
+            if (Lines.Any(l => l.Quantity <= 0 || l.UnitPrice < 0))
+                return $"Đơn hàng #{Order.OrderId} có dòng sản phẩm chứa số lượng hoặc đơn giá không hợp lệ.";
+
             decimal linesTotal = Lines.Sum(l => l.LineTotal);
             if (linesTotal != Order.TotalAmount)
                 return $"Tổng tiền các dòng ({Money.Format(linesTotal)}) không khớp tổng đơn #{Order.OrderId} ({Money.Format(Order.TotalAmount)}).";

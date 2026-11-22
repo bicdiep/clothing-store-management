@@ -522,6 +522,8 @@ namespace catstume.Orders
         private async void Details_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.Tag is not OrderSummary order) return;
+            var button = sender as Button;
+            if (button != null) button.IsEnabled = false; // chống bấm nhiều lần: WinUI chỉ cho mở một ContentDialog một lúc
             try
             {
                 OrderDetail detail = await Task.Run(() => _orders.GetOrderDetail(order.OrderId));
@@ -543,6 +545,10 @@ namespace catstume.Orders
             catch (Exception ex)
             {
                 await DialogHelper.ShowErrorAsync(GetUserError(ex), "Không tải được chi tiết đơn", XamlRoot);
+            }
+            finally
+            {
+                if (button != null) button.IsEnabled = true;
             }
         }
 

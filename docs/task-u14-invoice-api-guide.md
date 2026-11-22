@@ -43,12 +43,13 @@ Từ U14:
 1. Bấm **Xuất hóa đơn** → client gọi lại `GET /api/orders/{id}`; phần đầu, người lập đơn và các dòng cùng lấy từ response đó.
 2. Client kiểm tra trùng mã đơn trả về và `FindMismatch()`:
    - đơn phải có ít nhất 1 dòng;
+   - mỗi dòng có SL > 0 và đơn giá ≥ 0 (dòng sai có thể bù trừ nhau mà tổng vẫn khớp);
    - `Σ(đơn giá × SL)` của các dòng = `total_amount` do server lưu;
    - `Σ SL` = `itemCount`.
    Sai bất kỳ điều nào → **không** mở hộp thoại lưu file, báo *"Không xuất hóa đơn vì dữ liệu không khớp đơn hàng…"*. Server vốn tự tính tổng từ chính các dòng lúc tạo đơn (T16), nên lệch chỉ xảy ra khi dữ liệu bị sửa tay trong DB; khi đó không in hóa đơn sai cho khách.
 3. Đơn **Đã hủy** vẫn xuất được (để lưu hồ sơ) nhưng có dải đỏ *"ĐƠN HÀNG ĐÃ HỦY – HÓA ĐƠN KHÔNG CÓ GIÁ TRỊ THANH TOÁN"*.
 4. Hóa đơn chỉ in **họ tên** nhân viên; tên đăng nhập chỉ hiện trong hộp thoại Chi tiết nội bộ, không đưa cho khách. Đơn cũ không có người lập in *"Không rõ (đơn cũ)"*.
-5. Nút Xuất hóa đơn bị tắt trong lúc đang tải để tránh bấm nhiều lần mở nhiều hộp thoại lưu.
+5. Nút **Xuất hóa đơn** và **Chi tiết** bị tắt trong lúc đang tải. Bấm nhiều lần sẽ mở nhiều hộp thoại cùng lúc; với Chi tiết, WinUI chỉ cho mở một `ContentDialog` tại một thời điểm, cái thứ hai ném ngoại lệ.
 
 ## 4. Kết quả kiểm thử API (21/11/2026, Supabase dùng chung, chỉ đọc)
 

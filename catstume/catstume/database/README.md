@@ -5,8 +5,9 @@ Thư mục này gồm:
 
 | File | Nội dung |
 |---|---|
-| `schema.sql` | Tạo 7 bảng, khóa chính/ngoại, ràng buộc, index, bật RLS |
-| `seed.sql` | Dữ liệu demo (bổ sung sau) |
+| `schema.sql` | Tạo 9 bảng (7 bảng nghiệp vụ + `users`, `ai_audit_logs`), khóa chính/ngoại, ràng buộc, index, bật RLS |
+| `seed.sql` | Dữ liệu demo: 5 tài khoản, 10 danh mục, 25 sản phẩm, 14 khách hàng, 25 đơn do 4 nhân viên lập |
+| `migrations/002_final.sql` | Nâng cấp DB giữa kỳ lên cuối kỳ (chạy trước `seed.sql`) |
 
 ## 1. Tạo project Supabase
 
@@ -19,14 +20,26 @@ Thư mục này gồm:
 
 1. Vào **SQL Editor** → **New query**.
 2. Dán toàn bộ nội dung `database/schema.sql` → **Run**.
-3. Vào **Table Editor**, kiểm tra có đủ 7 bảng: `categories`, `products`,
-   `product_variants`, `customers`, `orders`, `order_items`, `stock_movements`.
+3. Vào **Table Editor**, kiểm tra có đủ 9 bảng: `categories`, `products`,
+   `product_variants`, `customers`, `orders`, `order_items`, `stock_movements`,
+   `users`, `ai_audit_logs`.
 
 Script chạy lại nhiều lần được (xóa bảng cũ rồi tạo lại), nên **chạy lại sẽ mất toàn bộ dữ liệu**.
 
 ## 3. Nạp dữ liệu demo
 
-Mở New query, dán `database/seed.sql` → Run.
+Mở New query, dán `database/seed.sql` → Run. Script xóa dữ liệu 7 bảng nghiệp vụ rồi nạp lại,
+và đặt lại 5 tài khoản demo:
+
+| Tài khoản | Mật khẩu | Vai trò |
+|---|---|---|
+| `admin` | `Admin@123` | Admin |
+| `manager` | `Manager@123` | Manager |
+| `staff` | `Staff@123` | Sales |
+| `staff2` | `Staff2@123` | Sales |
+| `warehouse` | `Warehouse@123` | Warehouse |
+
+DB tạo từ giai đoạn giữa kỳ (chưa có bảng `users`): chạy `migrations/002_final.sql` trước, seed sẽ báo lỗi nếu quên.
 
 ## 4. Lấy thông tin kết nối
 

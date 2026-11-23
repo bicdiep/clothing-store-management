@@ -4,9 +4,9 @@
 -- Chạy lại nhiều lần được: script xóa bảng cũ rồi tạo lại (MẤT DỮ LIỆU).
 -- Không cần CREATE DATABASE: Supabase đã tạo sẵn database "postgres".
 --
--- Dựng DB từ đầu: schema.sql -> seed.sql -> migrations/002_final.sql
--- (002 chỉ còn tác dụng tạo 4 tài khoản demo + gán đơn cũ cho admin,
---  phần cấu trúc trong 002 đã có ở đây nên sẽ được bỏ qua).
+-- Dựng DB từ đầu: schema.sql -> seed.sql (seed tạo luôn 5 tài khoản demo
+-- và người lập cho từng đơn). migrations/002_final.sql chỉ dùng để nâng cấp
+-- DB giữa kỳ (7 bảng); chạy thêm sau seed cũng không ảnh hưởng gì.
 -- ============================================================
 
 -- Xóa bảng theo thứ tự (bảng con xóa trước, bảng cha xóa sau)

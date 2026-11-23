@@ -1,10 +1,52 @@
--- seed.sql – Catstume: dữ liệu demo đầy đủ, giữ nguyên schema.
--- MỖI LẦN CHẠY SẼ XÓA TOÀN BỘ DỮ LIỆU trong 7 bảng rồi nạp lại.
+-- seed.sql – Catstume: dữ liệu demo cuối kỳ (U15), giữ nguyên schema.
+-- MỖI LẦN CHẠY SẼ XÓA TOÀN BỘ DỮ LIỆU trong 7 bảng nghiệp vụ rồi nạp lại,
+-- đồng thời ĐẶT LẠI 5 tài khoản demo về mật khẩu mặc định (tài khoản khác giữ nguyên).
 -- Chỉ chạy trên database demo sau khi cả nhóm đồng ý; KHÔNG chạy schema.sql ở đây.
+-- Yêu cầu: đã có bảng users (schema.sql bản cuối kỳ, hoặc DB giữa kỳ đã chạy migrations/002_final.sql).
 -- Chạy trong Supabase: SQL Editor -> New query -> dán toàn bộ -> Run.
+--
+-- Tài khoản demo (mật khẩu băm BCrypt cost 11 = $2a$11$, khớp BCrypt.Verify của API - T14):
+--   admin     / Admin@123      Admin
+--   manager   / Manager@123    Manager
+--   staff     / Staff@123      Sales
+--   staff2    / Staff2@123     Sales      (nhân viên bán hàng thứ 2 để demo "Sales chỉ thấy đơn mình")
+--   warehouse / Warehouse@123  Warehouse  (không lập đơn)
 
 BEGIN;
+-- crypt()/gen_salt() của pgcrypto: Supabase đặt ở schema "extensions"
+SET LOCAL search_path = public, extensions;
+
+DO $$ BEGIN
+ IF to_regclass('public.users') IS NULL OR NOT EXISTS (
+   SELECT 1 FROM information_schema.columns
+   WHERE table_schema='public' AND table_name='orders' AND column_name='created_by'
+ ) THEN
+   RAISE EXCEPTION 'Thiếu bảng users hoặc cột orders.created_by: chạy schema.sql (DB mới) hoặc migrations/002_final.sql (DB giữa kỳ) trước';
+ END IF;
+END $$;
+
 TRUNCATE TABLE stock_movements, order_items, orders, product_variants, products, customers, categories RESTART IDENTITY;
+
+-- 0) Tài khoản demo: tạo mới hoặc đặt lại mật khẩu/vai trò/trạng thái về mặc định.
+-- Không TRUNCATE users vì ai_audit_logs tham chiếu users (RESTRICT) và để giữ tài khoản nhóm tự tạo.
+INSERT INTO users (username, full_name, email, password_hash, role, is_active)
+VALUES
+  ('admin',     'Quản trị viên',        'admin@catstume.local',     crypt('Admin@123',     gen_salt('bf', 11)), 'Admin',     true),
+  ('manager',   'Quản lý cửa hàng',     'manager@catstume.local',   crypt('Manager@123',   gen_salt('bf', 11)), 'Manager',   true),
+  ('staff',     'Nhân viên bán hàng',   'staff@catstume.local',     crypt('Staff@123',     gen_salt('bf', 11)), 'Sales',     true),
+  ('staff2',    'Nhân viên bán hàng 2', 'staff2@catstume.local',    crypt('Staff2@123',    gen_salt('bf', 11)), 'Sales',     true),
+  ('warehouse', 'Nhân viên kho',        'warehouse@catstume.local', crypt('Warehouse@123', gen_salt('bf', 11)), 'Warehouse', true)
+ON CONFLICT ((LOWER(username))) DO UPDATE
+SET full_name     = EXCLUDED.full_name,
+    email         = EXCLUDED.email,
+    password_hash = EXCLUDED.password_hash,
+    role          = EXCLUDED.role,
+    is_active     = true;
+
+-- Dọn tài khoản test còn sót lại từ U13 (orders đã bị TRUNCATE; giữ lại nếu đã có nhật ký AI)
+DELETE FROM users u
+WHERE u.username LIKE 'u13\_test\_%'
+  AND NOT EXISTS (SELECT 1 FROM ai_audit_logs a WHERE a.user_id = u.id);
 
 -- 1) Danh mục (name là unique)
 INSERT INTO categories (name, is_active)
@@ -438,32 +480,38 @@ INSERT INTO customers (full_name, phone, email, address, is_active) VALUES
 ('Trương Bảo Châu','0900000013','baochau.demo@example.com','Quận 6, TP.HCM',true),
 ('Mai Quốc Việt','0900000014','quocviet.demo@example.com','Quận 12, TP.HCM',false);
 
--- 5) Hai bảng tạm dùng để dựng 20 đơn và 40 dòng chi tiết; tự mất sau COMMIT.
+-- 5) Hai bảng tạm dùng để dựng 25 đơn và 50 dòng chi tiết; tự mất sau COMMIT.
+-- created_by_username: nhân viên lập đơn (staff 9 đơn, staff2 7, manager 5, admin 4; warehouse không lập đơn).
 CREATE TEMP TABLE _seed_orders (
  order_code text PRIMARY KEY, customer_phone varchar(15), order_date timestamp NOT NULL,
- status varchar(20) NOT NULL, payment_method varchar(20) NOT NULL
+ status varchar(20) NOT NULL, payment_method varchar(20) NOT NULL, created_by_username varchar(50) NOT NULL
 ) ON COMMIT DROP;
 INSERT INTO _seed_orders VALUES
-('D001','0900000001','2026-09-05 09:15','Completed','Cash'),
-('D002','0900000002','2026-09-12 11:20','Completed','Transfer'),
-('D003','0900000003','2026-09-19 14:05','Completed','Card'),
-('D004','0900000004','2026-09-26 10:30','Completed','Cash'),
-('D005','0900000005','2026-10-05 16:45','Completed','Transfer'),
-('D006','0900000006','2026-10-06 13:00','Completed','Card'),
-('D007','0900000007','2026-10-07 08:40','Shipping','Cash'),
-('D008','0900000008','2026-10-08 12:10','Cancelled','Transfer'),
-('D009','0900000009','2026-10-09 15:25','Shipping','Card'),
-('D010','0900000010','2026-10-10 17:35','Shipping','Cash'),
-('D011','0900000011','2026-10-11 10:10','Confirmed','Transfer'),
-('D012','0900000012','2026-10-12 09:00','Confirmed','Card'),
-('D013','0900000001','2026-10-12 14:20','Confirmed','Cash'),
-('D014','0900000002','2026-10-13 11:30','Cancelled','Transfer'),
-('D015','0900000003','2026-10-13 16:00','Pending','Cash'),
-('D016','0900000004','2026-10-14 09:10','Pending','Card'),
-('D017','0900000005','2026-10-14 10:35','Pending','Transfer'),
-('D018',NULL,'2026-10-14 11:05','Completed','Cash'),
-('D019',NULL,'2026-10-14 12:15','Shipping','Card'),
-('D020','0900000012','2026-10-14 13:30','Confirmed','Transfer');
+('D001','0900000001','2026-09-05 09:15','Completed','Cash','staff'),
+('D002','0900000002','2026-09-12 11:20','Completed','Transfer','staff2'),
+('D003','0900000003','2026-09-19 14:05','Completed','Card','manager'),
+('D004','0900000004','2026-09-26 10:30','Completed','Cash','staff'),
+('D005','0900000005','2026-10-05 16:45','Completed','Transfer','staff2'),
+('D006','0900000006','2026-10-06 13:00','Completed','Card','admin'),
+('D007','0900000007','2026-10-07 08:40','Shipping','Cash','staff'),
+('D008','0900000008','2026-10-08 12:10','Cancelled','Transfer','staff2'),
+('D009','0900000009','2026-10-09 15:25','Shipping','Card','manager'),
+('D010','0900000010','2026-10-10 17:35','Shipping','Cash','staff'),
+('D011','0900000011','2026-10-11 10:10','Confirmed','Transfer','staff2'),
+('D012','0900000012','2026-10-12 09:00','Confirmed','Card','admin'),
+('D013','0900000001','2026-10-12 14:20','Confirmed','Cash','staff'),
+('D014','0900000002','2026-10-13 11:30','Cancelled','Transfer','manager'),
+('D015','0900000003','2026-10-13 16:00','Pending','Cash','staff'),
+('D016','0900000004','2026-10-14 09:10','Pending','Card','staff2'),
+('D017','0900000005','2026-10-14 10:35','Pending','Transfer','admin'),
+('D018',NULL,'2026-10-14 11:05','Completed','Cash','staff'),
+('D019',NULL,'2026-10-14 12:15','Shipping','Card','staff2'),
+('D020','0900000012','2026-10-14 13:30','Confirmed','Transfer','manager'),
+('D021','0900000006','2026-11-03 10:20','Completed','Cash','staff'),
+('D022','0900000009','2026-11-08 15:40','Completed','Transfer','staff2'),
+('D023','0900000011','2026-11-14 18:05','Shipping','Card','manager'),
+('D024','0900000007','2026-11-19 09:30','Confirmed','Cash','staff'),
+('D025',NULL,'2026-11-21 16:50','Pending','Transfer','admin');
 
 CREATE TEMP TABLE _seed_order_lines (
  order_code text NOT NULL REFERENCES _seed_orders(order_code), sku varchar(40) NOT NULL,
@@ -483,33 +531,47 @@ INSERT INTO _seed_order_lines VALUES
 ('D011','QTO-BE-30',1),('D011','DMH-TRANG-L',1),
 ('D012','LCD-XAM-S',1),('D012','PML-BE-FREESIZE',1),
 ('D013','ATB-XAM-L',1),('D013','ATO-DEN-L',1),
-('D014','APP-NAVY-S',1),('D014','SML-BE-L',1),
+('D014','APP-NAVY-M',1),('D014','SML-BE-L',1),
 ('D015','JSF-DEN-31',1),('D015','QTS-XAM-30',1),
 ('D016','KBB-NAVY-L',1),('D016','KDN-XDUONG-M',1),
 ('D017','VXL-HONG-M',1),('D017','DSC-HONG-S',1),
 ('D018','PTC-DEN-FREESIZE',1),('D018','PML-NAVY-FREESIZE',1),
 ('D019','JOR-XDUONG-32',1),('D019','SJN-XDUONG-32',1),
-('D020','SPT-XAM-L',1),('D020','QTO-DEN-32',1);
+('D020','SPT-XAM-L',1),('D020','QTO-DEN-32',1),
+('D021','ATB-TRANG-S',2),('D021','SKK-NAVY-30',1),
+('D022','KGW-DEN-L',1),('D022','LCT-XAM-M',1),
+('D023','DMH-XDUONG-S',1),('D023','VXL-DEN-M',1),
+('D024','SMO-XDUONG-L',1),('D024','JSF-XDUONG-31',1),
+('D025','APP-TRANG-L',1),('D025','PML-NAVY-FREESIZE',2);
 
 DO $$ BEGIN
  IF EXISTS (SELECT 1 FROM _seed_order_lines l LEFT JOIN product_variants pv ON pv.sku=l.sku WHERE pv.variant_id IS NULL) THEN
    RAISE EXCEPTION 'Có SKU trong đơn demo không tồn tại trong product_variants';
  END IF;
- IF (SELECT COUNT(*) FROM _seed_orders) <> 20 OR (SELECT COUNT(*) FROM _seed_order_lines) <> 40 THEN
-   RAISE EXCEPTION 'Số lượng fixture demo không đúng: cần 20 đơn và 40 dòng chi tiết';
+ IF (SELECT COUNT(*) FROM _seed_orders) <> 25 OR (SELECT COUNT(*) FROM _seed_order_lines) <> 50 THEN
+   RAISE EXCEPTION 'Số lượng fixture demo không đúng: cần 25 đơn và 50 dòng chi tiết';
+ END IF;
+ IF EXISTS (
+   SELECT 1 FROM _seed_orders f LEFT JOIN users u ON LOWER(u.username)=LOWER(f.created_by_username)
+   WHERE u.id IS NULL OR u.role NOT IN ('Admin','Manager','Sales')
+ ) THEN
+   RAISE EXCEPTION 'Người lập đơn demo không tồn tại hoặc không có quyền lập đơn';
  END IF;
 END $$;
 
 -- 6) Tạo đơn; total_amount được tính tự động từ sản phẩm và số lượng.
-INSERT INTO orders (customer_id,order_date,status,payment_method,total_amount,note)
+-- ORDER BY order_code để order_id khớp số thứ tự D001..D025.
+INSERT INTO orders (customer_id,order_date,status,payment_method,total_amount,note,created_by)
 SELECT c.customer_id,f.order_date,f.status,f.payment_method,
-       SUM(p.price*l.quantity)::numeric(14,0),'Seed demo '||f.order_code
+       SUM(p.price*l.quantity)::numeric(14,0),'Seed demo '||f.order_code,u.id
 FROM _seed_orders f
 JOIN _seed_order_lines l ON l.order_code=f.order_code
 JOIN product_variants pv ON pv.sku=l.sku
 JOIN products p ON p.product_id=pv.product_id
+JOIN users u ON LOWER(u.username)=LOWER(f.created_by_username)
 LEFT JOIN customers c ON c.phone=f.customer_phone
-GROUP BY c.customer_id,f.order_code,f.order_date,f.status,f.payment_method;
+GROUP BY c.customer_id,f.order_code,f.order_date,f.status,f.payment_method,u.id
+ORDER BY f.order_code;
 
 -- 7) Chi tiết đơn, lưu giá tại thời điểm mua.
 INSERT INTO order_items (order_id,variant_id,quantity,unit_price)
@@ -521,8 +583,10 @@ JOIN orders o ON o.note='Seed demo '||l.order_code;
 
 -- 8) Lịch sử kho: tồn trong danh sách biến thể được hiểu là tồn CUỐI.
 -- Nhập đầu kỳ = tồn cuối + lượng bán ở đơn chưa hủy. Đơn hủy có Sale và CancelOrder.
+-- Ngày nhập đầu kỳ: 08:00 một ngày trước đơn demo đầu tiên (2026-09-04), để lịch sử kho đúng trình tự thời gian.
 INSERT INTO stock_movements (variant_id,order_id,change_qty,reason,note,created_at)
-SELECT pv.variant_id,NULL,pv.stock_qty+COALESCE(a.qty,0),'Import','Tồn đầu kỳ cho dữ liệu demo',NOW()
+SELECT pv.variant_id,NULL,pv.stock_qty+COALESCE(a.qty,0),'Import','Tồn đầu kỳ cho dữ liệu demo',
+       (SELECT date_trunc('day',MIN(order_date)) - INTERVAL '1 day' + INTERVAL '8 hours' FROM _seed_orders)
 FROM product_variants pv
 LEFT JOIN (
  SELECT l.sku,SUM(l.quantity)::int AS qty
@@ -559,9 +623,45 @@ DO $$ BEGIN
    GROUP BY pv.variant_id,pv.stock_qty
    HAVING COALESCE(SUM(sm.change_qty),0)<>pv.stock_qty
  ) THEN RAISE EXCEPTION 'Lịch sử biến động không khớp tồn cuối'; END IF;
+ -- Tồn lũy kế theo thời gian không được âm ở bất kỳ thời điểm nào (không bán khi chưa nhập hàng)
+ IF EXISTS (
+   SELECT 1 FROM (
+     SELECT SUM(change_qty) OVER (PARTITION BY variant_id ORDER BY created_at, movement_id) AS running_qty
+     FROM stock_movements
+   ) t WHERE t.running_qty < 0
+ ) THEN RAISE EXCEPTION 'Có biến thể bị tồn âm trong lịch sử kho (bán trước khi nhập hàng)'; END IF;
+ IF EXISTS (
+   SELECT 1 FROM stock_movements
+   WHERE reason='Import' AND created_at >= (SELECT MIN(order_date) FROM orders)
+ ) THEN RAISE EXCEPTION 'Dòng nhập đầu kỳ phải trước đơn demo đầu tiên'; END IF;
+ -- Ngưỡng tối thiểu U15
+ IF (SELECT COUNT(*) FROM categories) < 5 OR (SELECT COUNT(*) FROM products) < 20
+    OR (SELECT COUNT(*) FROM customers) < 10 OR (SELECT COUNT(*) FROM orders) < 20 THEN
+   RAISE EXCEPTION 'Chưa đạt tối thiểu: 5 danh mục, 20 sản phẩm, 10 khách hàng, 20 đơn';
+ END IF;
+ IF (SELECT COUNT(DISTINCT status) FROM orders) < 5 THEN
+   RAISE EXCEPTION 'Đơn demo phải có đủ 5 trạng thái';
+ END IF;
+ -- Mọi đơn đều có người lập, ít nhất 3 người lập khác nhau, không có đơn do Warehouse lập
+ IF EXISTS (SELECT 1 FROM orders WHERE created_by IS NULL)
+    OR (SELECT COUNT(DISTINCT created_by) FROM orders) < 3
+    OR EXISTS (SELECT 1 FROM orders o JOIN users u ON u.id=o.created_by WHERE u.role='Warehouse') THEN
+   RAISE EXCEPTION 'Người lập đơn demo không hợp lệ';
+ END IF;
+ -- 5 tài khoản demo tồn tại, đang mở, đúng vai trò và đăng nhập được bằng mật khẩu mặc định
+ IF (SELECT COUNT(*) FROM users u
+     JOIN (VALUES ('admin','Admin@123','Admin'), ('manager','Manager@123','Manager'),
+                  ('staff','Staff@123','Sales'), ('staff2','Staff2@123','Sales'),
+                  ('warehouse','Warehouse@123','Warehouse')) AS d(username,pwd,role)
+       ON LOWER(u.username)=d.username
+     WHERE u.is_active AND u.role=d.role AND u.password_hash LIKE '$2a$11$%'
+       AND crypt(d.pwd,u.password_hash)=u.password_hash) <> 5 THEN
+   RAISE EXCEPTION 'Tài khoản demo chưa đúng (thiếu, bị khóa, sai vai trò hoặc sai mật khẩu)';
+ END IF;
 END $$;
 
 SELECT
+ (SELECT COUNT(*) FROM users) AS users,
  (SELECT COUNT(*) FROM categories) AS categories,
  (SELECT COUNT(*) FROM products) AS products,
  (SELECT COUNT(*) FROM product_variants) AS variants,
@@ -569,5 +669,12 @@ SELECT
  (SELECT COUNT(*) FROM orders) AS orders,
  (SELECT COUNT(*) FROM order_items) AS order_items,
  (SELECT COUNT(*) FROM stock_movements) AS stock_movements;
+
+-- Số đơn theo người lập (để soát nhanh sau khi chạy)
+SELECT u.username, u.role, COUNT(o.order_id) AS so_don
+FROM users u LEFT JOIN orders o ON o.created_by=u.id
+WHERE LOWER(u.username) IN ('admin','manager','staff','staff2','warehouse')
+GROUP BY u.username, u.role
+ORDER BY so_don DESC;
 
 COMMIT;

@@ -76,7 +76,7 @@ clothing-store-management/
 │   │   ├── Customers/             # Quản lý Khách hàng và Lịch sử mua hàng (Uyên)
 │   │   ├── Orders/                # Quản lý Đơn hàng, Bán hàng, Trạng thái (Thư)
 │   │   ├── Reports/               # Thống kê doanh thu, Báo cáo và Dashboard (Diệp)
-│   │   └── database/              # Scripts CSDL: schema.sql (7 bảng), seed.sql (5 tài khoản, 25 SP, 10 DM, 14 KH, 25 đơn)
+│   │   └── database/              # Scripts CSDL: schema.sql (9 bảng), seed.sql (5 tài khoản, 25 SP, 10 DM, 14 KH, 25 đơn)
 │   └── catstume.sln               # Visual Studio Solution
 └── docs/                          # Tài liệu phân tích, đặc tả và test cases
     ├── system-analysis-and-design.md  # Tài liệu phân tích nghiệp vụ & thiết kế hệ thống (T9)

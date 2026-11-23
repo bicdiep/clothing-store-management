@@ -78,18 +78,21 @@ xin thong tin ket noi tu truong nhom va di thang toi muc 4.
   - Supabase -> SQL Editor -> New query.
   - Mo file catstume/catstume/database/schema.sql, sao chep TOAN BO noi
     dung, dan vao editor, bam Run.
-  - Vao Table Editor, kiem tra du 7 bang nhu tren.
+  - Vao Table Editor, kiem tra du 9 bang nhu tren.
 
 3.3 Nap du lieu demo
   - New query moi, dan TOAN BO noi dung seed.sql, bam Run.
   - Script chay trong 1 transaction va tu kiem tra du lieu o cuoi; neu
     loi thi tu rollback, khong nap do dang.
-  - Kiem tra bang cau lenh sau, ket qua dung la 10 - 25 - 14 - 25:
+  - Kiem tra bang cau lenh sau, ket qua dung la 10 - 25 - 14 - 25 - 5:
 
       SELECT (SELECT COUNT(*) FROM categories) AS danh_muc,
              (SELECT COUNT(*) FROM products)   AS san_pham,
              (SELECT COUNT(*) FROM customers)  AS khach_hang,
-             (SELECT COUNT(*) FROM orders)     AS don_hang;
+             (SELECT COUNT(*) FROM orders)     AS don_hang,
+             (SELECT COUNT(*) FROM users
+               WHERE username IN ('admin','manager','staff',
+                                  'staff2','warehouse')) AS tai_khoan_demo;
 
   !!! CANH BAO MAT DU LIEU !!!
     - schema.sql XOA TOAN BO bang cu roi tao lai.

@@ -55,11 +55,13 @@ Cau truc chinh:
 3. CAI DAT DATABASE
 ---------------------------------------------------------------------
 Hai script nam o catstume/catstume/database/ :
-  schema.sql  Tao 7 bang (categories, products, product_variants,
-              customers, orders, order_items, stock_movements),
-              khoa chinh/ngoai, rang buoc CHECK/UNIQUE, index, bat RLS.
-  seed.sql    Nap du lieu demo: 10 danh muc, 24 san pham kem bien the,
-              14 khach hang, 20 don hang, lich su kho.
+  schema.sql  Tao 9 bang (categories, products, product_variants,
+              customers, orders, order_items, stock_movements, users,
+              ai_audit_logs), khoa chinh/ngoai, rang buoc CHECK/UNIQUE,
+              index, bat RLS.
+  seed.sql    Nap du lieu demo: 5 tai khoan demo, 10 danh muc,
+              25 san pham kem bien the, 14 khach hang, 25 don hang
+              (du 5 trang thai, do 4 nhan vien lap), lich su kho.
 
 Neu da co san project Supabase dung chung: BO QUA buoc 3.1 - 3.3,
 xin thong tin ket noi tu truong nhom va di thang toi muc 4.
@@ -82,7 +84,7 @@ xin thong tin ket noi tu truong nhom va di thang toi muc 4.
   - New query moi, dan TOAN BO noi dung seed.sql, bam Run.
   - Script chay trong 1 transaction va tu kiem tra du lieu o cuoi; neu
     loi thi tu rollback, khong nap do dang.
-  - Kiem tra bang cau lenh sau, ket qua dung la 10 - 24 - 14 - 20:
+  - Kiem tra bang cau lenh sau, ket qua dung la 10 - 25 - 14 - 25:
 
       SELECT (SELECT COUNT(*) FROM categories) AS danh_muc,
              (SELECT COUNT(*) FROM products)   AS san_pham,
@@ -91,9 +93,13 @@ xin thong tin ket noi tu truong nhom va di thang toi muc 4.
 
   !!! CANH BAO MAT DU LIEU !!!
     - schema.sql XOA TOAN BO bang cu roi tao lai.
-    - seed.sql  XOA SACH du lieu trong 7 bang (TRUNCATE) roi nap lai.
+    - seed.sql  XOA SACH du lieu trong 7 bang nghiep vu (TRUNCATE) roi
+                nap lai; dat lai 5 tai khoan demo ve mat khau mac dinh
+                (admin/Admin@123, manager/Manager@123, staff/Staff@123,
+                staff2/Staff2@123, warehouse/Warehouse@123).
     Chi chay tren database demo/ca nhan. Thu tu khi cai moi:
-    schema.sql truoc, seed.sql sau.
+    schema.sql truoc, seed.sql sau. DB giai doan giua ky: chay
+    migrations/002_final.sql truoc roi moi chay seed.sql.
 
 3.4 Lay thong tin ket noi
   - Bam nut "Connect" o dau trang project Supabase.

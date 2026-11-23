@@ -7,7 +7,7 @@
 --   2. orders.created_by -> users.id (đơn cũ gán cho admin)
 --   3. Bảng ai_audit_logs (nhật ký lệnh AI được phép / bị từ chối)
 --   4. RLS + thu hồi quyền anon/authenticated (chỉ API được truy cập DB)
---   5. 4 tài khoản demo TẠM (thay bằng seed chính thức ở U15)
+--   5. 4 tài khoản demo tối thiểu (seed.sql - U15 - tạo đủ 5 tài khoản và đặt lại mật khẩu)
 --
 -- Idempotent: chạy lại nhiều lần không lỗi, không mất dữ liệu.
 -- Không chứa secret: connection string nằm trong .env của API.
@@ -88,8 +88,9 @@ CREATE TRIGGER trg_users_set_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION public.set_updated_at();
 
--- 2. Tài khoản demo TẠM THỜI ----------------------------------
--- !!! MẬT KHẨU TẠM, chỉ dùng demo; sẽ được thay bằng seed chính thức ở U15 !!!
+-- 2. Tài khoản demo tối thiểu ----------------------------------
+-- Mật khẩu demo, trùng với seed.sql (U15). Chạy seed.sql sau migration này
+-- để có thêm staff2 và gán người lập cho toàn bộ đơn demo.
 --   admin     / Admin@123      (Admin)
 --   manager   / Manager@123    (Manager)
 --   staff     / Staff@123      (Sales)

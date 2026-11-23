@@ -76,7 +76,7 @@ clothing-store-management/
 │   │   ├── Customers/             # Quản lý Khách hàng và Lịch sử mua hàng (Uyên)
 │   │   ├── Orders/                # Quản lý Đơn hàng, Bán hàng, Trạng thái (Thư)
 │   │   ├── Reports/               # Thống kê doanh thu, Báo cáo và Dashboard (Diệp)
-│   │   └── database/              # Scripts CSDL: schema.sql (7 bảng), seed.sql (24 SP, 10 DM, 14 KH, 20 đơn)
+│   │   └── database/              # Scripts CSDL: schema.sql (7 bảng), seed.sql (5 tài khoản, 25 SP, 10 DM, 14 KH, 25 đơn)
 │   └── catstume.sln               # Visual Studio Solution
 └── docs/                          # Tài liệu phân tích, đặc tả và test cases
     ├── system-analysis-and-design.md  # Tài liệu phân tích nghiệp vụ & thiết kế hệ thống (T9)
@@ -166,8 +166,9 @@ clothing-store-management/
 
 | File | Nội dung |
 |---|---|
-| [`schema.sql`](catstume/catstume/database/schema.sql) | Tạo 7 bảng, khóa chính/khóa ngoại, ràng buộc `CHECK`/`UNIQUE`, index và bật RLS |
-| [`seed.sql`](catstume/catstume/database/seed.sql) | Nạp dữ liệu demo: 10 danh mục, 24 sản phẩm kèm biến thể, 14 khách hàng, 20 đơn hàng, lịch sử kho |
+| [`schema.sql`](catstume/catstume/database/schema.sql) | Tạo 9 bảng (7 bảng nghiệp vụ + `users`, `ai_audit_logs`), khóa chính/khóa ngoại, ràng buộc `CHECK`/`UNIQUE`, index và bật RLS |
+| [`seed.sql`](catstume/catstume/database/seed.sql) | Nạp dữ liệu demo: 5 tài khoản demo, 10 danh mục, 25 sản phẩm kèm biến thể, 14 khách hàng, 25 đơn hàng (đủ 5 trạng thái, do 4 nhân viên lập), lịch sử kho |
+| [`migrations/002_final.sql`](catstume/catstume/database/migrations/002_final.sql) | Chỉ dùng để nâng cấp DB giữa kỳ (7 bảng) lên cuối kỳ; chạy trước `seed.sql` |
 
 ### 1. Tạo project Supabase
 
@@ -182,26 +183,27 @@ clothing-store-management/
 
 1. Trong Supabase mở **SQL Editor** → **New query**.
 2. Mở file `catstume/catstume/database/schema.sql`, sao chép toàn bộ nội dung, dán vào editor rồi bấm **Run**.
-3. Vào **Table Editor** và kiểm tra có đủ 7 bảng: `categories`, `products`, `product_variants`, `customers`, `orders`, `order_items`, `stock_movements`.
+3. Vào **Table Editor** và kiểm tra có đủ 9 bảng: `categories`, `products`, `product_variants`, `customers`, `orders`, `order_items`, `stock_movements`, `users`, `ai_audit_logs`.
 
 ### 3. Nạp dữ liệu demo (`seed.sql`)
 
 1. **New query** mới, dán toàn bộ nội dung `catstume/catstume/database/seed.sql`, bấm **Run**.
 2. Script chạy trong một transaction và tự kiểm tra dữ liệu ở cuối. Nếu có lỗi, toàn bộ bị rollback và không có dữ liệu nào được nạp dở.
-3. Kiểm tra nhanh bằng query sau, kết quả đúng là **10 – 24 – 14 – 20**:
+3. Kiểm tra nhanh bằng query sau, kết quả đúng là **10 – 25 – 14 – 25 – 5**:
 
 ```sql
 SELECT (SELECT COUNT(*) FROM categories) AS danh_muc,
        (SELECT COUNT(*) FROM products)   AS san_pham,
        (SELECT COUNT(*) FROM customers)  AS khach_hang,
-       (SELECT COUNT(*) FROM orders)     AS don_hang;
+       (SELECT COUNT(*) FROM orders)     AS don_hang,
+       (SELECT COUNT(*) FROM users WHERE username IN ('admin','manager','staff','staff2','warehouse')) AS tai_khoan_demo;
 ```
 
 > ⚠️ **Cảnh báo mất dữ liệu:**
 > - `schema.sql` **xóa toàn bộ bảng cũ rồi tạo lại**.
-> - `seed.sql` **xóa sạch dữ liệu** trong 7 bảng (`TRUNCATE`) rồi nạp lại.
+> - `seed.sql` **xóa sạch dữ liệu** trong 7 bảng nghiệp vụ (`TRUNCATE`) rồi nạp lại, đồng thời **đặt lại 5 tài khoản demo** về mật khẩu mặc định (tài khoản khác giữ nguyên).
 >
-> Chỉ chạy trên database demo/cá nhân. Thứ tự đúng khi cài mới: `schema.sql` trước, `seed.sql` sau (không cần chạy lại `schema.sql` khi chỉ muốn nạp lại dữ liệu mẫu).
+> Chỉ chạy trên database demo/cá nhân. Thứ tự đúng khi cài mới: `schema.sql` trước, `seed.sql` sau (không cần chạy lại `schema.sql` khi chỉ muốn nạp lại dữ liệu mẫu). DB tạo từ giai đoạn giữa kỳ: chạy `migrations/002_final.sql` trước rồi mới chạy `seed.sql`.
 
 ### 4. Lấy thông tin kết nối
 
@@ -258,6 +260,7 @@ Chạy ứng dụng (`F5`), vào mục **Khách hàng** hoặc **Sản phẩm**:
   - Lý do biến động tồn kho: `Import`, `Sale`, `CancelOrder`, `Adjustment`.
   - Phương thức thanh toán: `Cash`, `Transfer`, `Card`.
 - Khách hàng demo số 13 chưa có đơn hàng (dùng để thử xóa hẳn), số 14 đang ở trạng thái ngưng.
+- Đơn demo D001–D025 (`order_id` 1–25): `staff` lập 9 đơn, `staff2` 7, `manager` 5, `admin` 4; `warehouse` không lập đơn. 5 đơn tháng 11/2026 để báo cáo tháng hiện tại có dữ liệu.
 
 ---
 
@@ -273,6 +276,7 @@ Chạy ứng dụng (`F5`), vào mục **Khách hàng** hoặc **Sản phẩm**:
 | **Admin** | `admin` | `Admin@123` | Toàn quyền cấu hình hệ thống, quản lý tài khoản người dùng, xem toàn bộ dữ liệu |
 | **Quản lý (Manager)** | `manager` | `Manager@123` | Quản lý bán hàng, duyệt đơn, xem toàn bộ báo cáo doanh thu & Dashboard KPI |
 | **Nhân viên bán hàng (Staff)** | `staff` | `Staff@123` | Tạo đơn hàng tại quầy, tra cứu biến thể, quản lý thông tin khách hàng (Không xem doanh thu tổng) |
+| **Nhân viên bán hàng 2 (Staff)** | `staff2` | `Staff2@123` | Như `staff`; dùng để demo Sales chỉ thấy đơn do chính mình lập |
 | **Nhân viên kho (Warehouse)** | `warehouse` | `Warehouse@123` | Nhập hàng, điều chỉnh kiểm kê, theo dõi biến động tồn kho (Không sửa giá sản phẩm) |
 
 ---

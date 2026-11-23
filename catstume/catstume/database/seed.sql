@@ -531,7 +531,7 @@ INSERT INTO _seed_order_lines VALUES
 ('D011','QTO-BE-30',1),('D011','DMH-TRANG-L',1),
 ('D012','LCD-XAM-S',1),('D012','PML-BE-FREESIZE',1),
 ('D013','ATB-XAM-L',1),('D013','ATO-DEN-L',1),
-('D014','APP-NAVY-S',1),('D014','SML-BE-L',1),
+('D014','APP-NAVY-M',1),('D014','SML-BE-L',1),
 ('D015','JSF-DEN-31',1),('D015','QTS-XAM-30',1),
 ('D016','KBB-NAVY-L',1),('D016','KDN-XDUONG-M',1),
 ('D017','VXL-HONG-M',1),('D017','DSC-HONG-S',1),
@@ -583,8 +583,10 @@ JOIN orders o ON o.note='Seed demo '||l.order_code;
 
 -- 8) Lịch sử kho: tồn trong danh sách biến thể được hiểu là tồn CUỐI.
 -- Nhập đầu kỳ = tồn cuối + lượng bán ở đơn chưa hủy. Đơn hủy có Sale và CancelOrder.
+-- Ngày nhập đầu kỳ: 08:00 một ngày trước đơn demo đầu tiên (2026-09-04), để lịch sử kho đúng trình tự thời gian.
 INSERT INTO stock_movements (variant_id,order_id,change_qty,reason,note,created_at)
-SELECT pv.variant_id,NULL,pv.stock_qty+COALESCE(a.qty,0),'Import','Tồn đầu kỳ cho dữ liệu demo',NOW()
+SELECT pv.variant_id,NULL,pv.stock_qty+COALESCE(a.qty,0),'Import','Tồn đầu kỳ cho dữ liệu demo',
+       (SELECT date_trunc('day',MIN(order_date)) - INTERVAL '1 day' + INTERVAL '8 hours' FROM _seed_orders)
 FROM product_variants pv
 LEFT JOIN (
  SELECT l.sku,SUM(l.quantity)::int AS qty
@@ -621,6 +623,17 @@ DO $$ BEGIN
    GROUP BY pv.variant_id,pv.stock_qty
    HAVING COALESCE(SUM(sm.change_qty),0)<>pv.stock_qty
  ) THEN RAISE EXCEPTION 'Lịch sử biến động không khớp tồn cuối'; END IF;
+ -- Tồn lũy kế theo thời gian không được âm ở bất kỳ thời điểm nào (không bán khi chưa nhập hàng)
+ IF EXISTS (
+   SELECT 1 FROM (
+     SELECT SUM(change_qty) OVER (PARTITION BY variant_id ORDER BY created_at, movement_id) AS running_qty
+     FROM stock_movements
+   ) t WHERE t.running_qty < 0
+ ) THEN RAISE EXCEPTION 'Có biến thể bị tồn âm trong lịch sử kho (bán trước khi nhập hàng)'; END IF;
+ IF EXISTS (
+   SELECT 1 FROM stock_movements
+   WHERE reason='Import' AND created_at >= (SELECT MIN(order_date) FROM orders)
+ ) THEN RAISE EXCEPTION 'Dòng nhập đầu kỳ phải trước đơn demo đầu tiên'; END IF;
  -- Ngưỡng tối thiểu U15
  IF (SELECT COUNT(*) FROM categories) < 5 OR (SELECT COUNT(*) FROM products) < 20
     OR (SELECT COUNT(*) FROM customers) < 10 OR (SELECT COUNT(*) FROM orders) < 20 THEN

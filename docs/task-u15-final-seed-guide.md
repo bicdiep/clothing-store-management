@@ -49,6 +49,7 @@ Toàn bộ seed chạy trong một transaction. Nếu một trong các điều k
 
 - mọi SKU khai báo đều vào được `product_variants`, mọi SKU trong đơn đều tồn tại;
 - đủ 25 đơn / 50 dòng chi tiết; tổng tiền đơn khớp chi tiết; lịch sử kho khớp tồn cuối;
+- tồn lũy kế của mọi biến thể không âm ở bất kỳ thời điểm nào, và dòng nhập đầu kỳ nằm trước đơn đầu tiên (2026-09-04 08:00);
 - đạt ngưỡng tối thiểu (5 danh mục, 20 sản phẩm, 10 khách, 20 đơn) và có đủ 5 trạng thái đơn;
 - mọi đơn có người lập, ít nhất 3 người lập khác nhau, không có đơn do Warehouse lập;
 - 5 tài khoản demo tồn tại, đang mở, đúng vai trò và đăng nhập được bằng mật khẩu mặc định.
@@ -69,3 +70,13 @@ Chạy trên PostgreSQL trong bộ nhớ (PGlite 0.5, có pgcrypto):
 | 6 | `staff` bị đổi mật khẩu + khóa + đổi vai trò, có `u13_test_1` và một tài khoản khác → chạy seed | `staff` về lại Sales, mở khóa, `Staff@123` đúng; `u13_test_1` bị xóa; tài khoản khác giữ nguyên |
 
 Test T18 `Sales_SeesOnlyOwnOrders` vẫn đúng: `staff` chỉ thấy 9 đơn của mình, không thấy đơn của `staff2`.
+
+## 7. Sửa theo review PR #55 (Kiên)
+
+| Góp ý | Cách sửa |
+|---|---|
+| 2.1, 2.2 – README và instructions.txt chưa đồng bộ | Ghi 9 bảng; query kiểm tra đếm thêm 5 tài khoản demo |
+| 2.3 – Dòng `Import` đầu kỳ có `created_at = NOW()`, nằm sau các đơn | Đặt 08:00 một ngày trước đơn đầu tiên (2026-09-04) |
+| 2.4 – `APP-NAVY-S` (tồn 0) nằm trong đơn hủy D014 nên bị tồn âm 1 trong 1 giờ | D014 đổi dòng này sang `APP-NAVY-M` (cùng giá, tổng đơn không đổi). `APP-NAVY-S` vẫn tồn 0 cho TC-ORD-05 và AI-LIVE-02 |
+
+Thêm kiểm tra tồn lũy kế không âm vào cuối seed. Trước khi sửa D014, kiểm tra này báo lỗi đúng ở `APP-NAVY-S`; sau khi sửa thì seed chạy qua ở mọi kịch bản trong mục 6.

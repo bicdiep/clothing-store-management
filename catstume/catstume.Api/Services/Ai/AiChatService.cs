@@ -205,6 +205,8 @@ namespace catstume.Api.Services.Ai
             if (!argsValid)
             {
                 string invalidMsg = $"Tham số gọi công cụ '{tool.Name}' không hợp lệ: {parseError}";
+                // U16: tool không được chạy vì tham số sai -> vẫn ghi nhật ký (denied kèm lý do)
+                await SafeAuditAsync(AiAuditEntry.Denied(user, tool.Name, normalizedArgsJson, invalidMsg), ct);
                 var invalidTrace = new AiToolTraceDto
                 {
                     ToolName = tool.Name,

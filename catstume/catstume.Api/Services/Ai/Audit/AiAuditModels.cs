@@ -77,7 +77,8 @@ namespace catstume.Api.Services.Ai.Audit
 
     /// <summary>
     /// Hook ghi nhật ký gọi tool AI.
-    /// K14 cung cấp mặc định LoggingAiAuditLogger; U16 (Uyên) chỉ cần implement PgAiAuditLogger ghi xuống bảng ai_audit_logs.
+    /// Mặc định dùng PgAiAuditLogger (U16) ghi xuống bảng ai_audit_logs;
+    /// LoggingAiAuditLogger (K14) chỉ ghi ra log console, giữ lại để chạy thử khi không có DB.
     /// </summary>
     public interface IAiAuditLogger
     {

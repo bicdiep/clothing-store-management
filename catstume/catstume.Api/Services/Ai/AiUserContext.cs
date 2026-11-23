@@ -33,6 +33,12 @@ namespace catstume.Api.Services.Ai
 
         public bool CanViewAllData => Role is UserRole.Admin or UserRole.Manager;
 
+        /// <summary>
+        /// Phạm vi xem đơn hàng (khớp OrdersController/CustomersController): Sales chỉ đơn do mình lập (trả UserId),
+        /// Admin/Manager/Warehouse không lọc (null). Warehouse không có quyền khách hàng nên bị chặn ở RBAC Gate trước đó.
+        /// </summary>
+        public Guid? OrderScopeUserId => Role == UserRole.Sales ? UserId : null;
+
         public static AiUserContext? FromPrincipal(ClaimsPrincipal user)
         {
             Guid? userId = user.GetUserId();

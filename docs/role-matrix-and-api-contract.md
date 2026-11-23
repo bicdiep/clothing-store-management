@@ -112,6 +112,9 @@ Hệ thống định nghĩa 4 vai trò độc lập theo đúng yêu cầu đề
   * `get_products` (`AllRoles`) - Tra cứu/lọc sản phẩm và chi tiết biến thể qua `IProductRepository`.
   * `get_inventory` (`AllRoles`) - Tra cứu tồn kho biến thể qua `IInventoryRepository`.
   * `get_low_stock` (`InventoryStaff` – Admin, Manager, Warehouse; **Sales bị từ chối `denied`**) - Cảnh báo mặt hàng sắp hết tồn kho qua `IInventoryRepository`.
+  * `search_orders` (`AllRoles`; **Sales chỉ thấy đơn do mình lập**) - Tra cứu/xem chi tiết đơn hàng qua `IOrderRepository` (U16).
+  * `get_customer_orders` (`OrderStaff` – Admin, Manager, Sales; **Warehouse bị từ chối `denied`**) - Lịch sử mua và tổng chi tiêu của khách qua `ICustomerRepository`; Sales chỉ thấy đơn mình lập (U16).
+  * Mọi lần gọi tool (allowed/denied) được ghi vào bảng `ai_audit_logs` qua `PgAiAuditLogger` (U16). Chi tiết: `docs/task-u16-ai-audit-order-tools-guide.md`.
 * Hướng dẫn cấu hình `.env` (Gemini / Mock) và cách gắn tool mới (U16, D13, K15): xem `docs/ai-core-guide.md`.
 
 ---

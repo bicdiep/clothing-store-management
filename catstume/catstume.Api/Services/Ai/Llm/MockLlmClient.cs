@@ -21,6 +21,7 @@ namespace catstume.Api.Services.Ai.Llm
         private static readonly Regex ThresholdRegex = new(@"(?:dưới|<=|nhỏ hơn|ngưỡng)\s*(\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex MaxPriceKRegex = new(@"(?:dưới|<=|tối đa)\s*(\d+)\s*k\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex MaxPriceVndRegex = new(@"(?:dưới|<=|tối đa)\s*(\d{5,9})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex PhoneRegex = new(@"\b0\d{9}\b", RegexOptions.Compiled);
 
         public Task<LlmCompletionResult> CompleteAsync(
             IReadOnlyList<LlmMessage> messages,
@@ -58,6 +59,51 @@ namespace catstume.Api.Services.Ai.Llm
                 }
                 return Task.FromResult(TextResult(
                     "Hiện tại công cụ báo cáo doanh thu (get_sales_report) chưa được đăng ký trên máy chủ AI. Tôi không thể cung cấp số liệu nếu chưa có dữ liệu thật từ hệ thống."));
+            }
+
+            // U16-a. Lịch sử mua / chi tiêu của khách -> get_customer_orders (Warehouse bị RBAC Gate chặn thật)
+            if (HasTool(tools, "get_customer_orders") && lower.Contains("khách") &&
+                (lower.Contains("đơn") || lower.Contains("lịch sử mua") || lower.Contains("chi tiêu") || lower.Contains("mua hàng")))
+            {
+                var args = new Dictionary<string, object?>();
+                var phone = PhoneRegex.Match(userText);
+                var idMatch = ProductIdRegex.Match(userText);
+                if (phone.Success)
+                {
+                    args["keyword"] = phone.Value;
+                }
+                else if (idMatch.Success && int.TryParse(idMatch.Groups[1].Value, out int cid))
+                {
+                    args["customerId"] = cid;
+                }
+                else
+                {
+                    string? kw = ExtractKeyword(userText, "lịch sử mua hàng", "lịch sử mua", "tổng chi tiêu", "chi tiêu",
+                        "mua hàng", "đơn hàng", "khách hàng", "khách", "đơn", "của", "các", "cho tôi", "giúp tôi", "xem");
+                    if (!string.IsNullOrWhiteSpace(kw)) args["keyword"] = kw;
+                }
+                return Task.FromResult(SingleToolCall("get_customer_orders", args));
+            }
+
+            // U16-b. Tra cứu đơn hàng -> search_orders (máy chủ tự giới hạn Sales chỉ thấy đơn của mình)
+            if (HasTool(tools, "search_orders") && lower.Contains("đơn"))
+            {
+                var args = new Dictionary<string, object?>();
+                var phone = PhoneRegex.Match(userText);
+                var idMatch = ProductIdRegex.Match(userText);
+                if (phone.Success)
+                {
+                    args["keyword"] = phone.Value;
+                }
+                else if (idMatch.Success && int.TryParse(idMatch.Groups[1].Value, out int oid))
+                {
+                    args["orderId"] = oid;
+                }
+
+                string? status = DetectOrderStatus(lower);
+                if (status != null) args["status"] = status;
+
+                return Task.FromResult(SingleToolCall("search_orders", args));
             }
 
             // 3. Ý định cảnh báo tồn thấp -> gọi get_low_stock (để Server RBAC Gate kiểm quyền thật!)
@@ -121,6 +167,16 @@ namespace catstume.Api.Services.Ai.Llm
                 "Xin chào! Tôi là Trợ lý AI Catstume (chế độ Mock). Tôi có thể giúp bạn tra cứu sản phẩm, tồn kho và cảnh báo hàng sắp hết theo quyền tài khoản của bạn."));
         }
 
+        private static string? DetectOrderStatus(string lower)
+        {
+            if (lower.Contains("đã hủy") || lower.Contains("bị hủy") || lower.Contains("cancelled")) return "Cancelled";
+            if (lower.Contains("hoàn thành") || lower.Contains("completed")) return "Completed";
+            if (lower.Contains("đang giao") || lower.Contains("shipping")) return "Shipping";
+            if (lower.Contains("đã xác nhận") || lower.Contains("confirmed")) return "Confirmed";
+            if (lower.Contains("chờ xác nhận") || lower.Contains("chờ xử lý") || lower.Contains("pending")) return "Pending";
+            return null;
+        }
+
         private static bool HasTool(IReadOnlyList<LlmToolDefinition> tools, string name) =>
             tools.Any(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
 
@@ -176,6 +232,68 @@ namespace catstume.Api.Services.Ai.Llm
                     continue;
                 }
 
+                bool ownScope = root.TryGetProperty("scope", out var scopeEl) && scopeEl.GetString() == "own";
+                string scopeNote = ownScope ? " (trong các đơn do bạn lập)" : string.Empty;
+
+                if (root.TryGetProperty("needsClarification", out var clarEl) && clarEl.ValueKind == JsonValueKind.True)
+                {
+                    sb.AppendLine("Có nhiều khách hàng khớp, bạn muốn xem khách nào?");
+                    if (root.TryGetProperty("candidates", out var candEl) && candEl.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var c in candEl.EnumerateArray())
+                        {
+                            int cid = c.TryGetProperty("customerId", out var ci) && ci.TryGetInt32(out var civ) ? civ : 0;
+                            string cName = c.TryGetProperty("fullName", out var cn) ? cn.GetString() ?? "" : "";
+                            string cPhone = c.TryGetProperty("phone", out var cp) ? cp.GetString() ?? "" : "";
+                            sb.AppendLine($"- [#{cid}] {cName} - {cPhone}");
+                        }
+                    }
+                    continue;
+                }
+
+                if (root.TryGetProperty("found", out var foundEl) && foundEl.ValueKind == JsonValueKind.False &&
+                    root.TryGetProperty("message", out var nfEl))
+                {
+                    sb.AppendLine(nfEl.GetString());
+                    continue;
+                }
+
+                if (root.TryGetProperty("order", out var orderEl) && orderEl.ValueKind == JsonValueKind.Object)
+                {
+                    int oid = orderEl.TryGetProperty("orderId", out var oi) && oi.TryGetInt32(out var oiv) ? oiv : 0;
+                    string oStatus = orderEl.TryGetProperty("status", out var os) ? os.GetString() ?? "" : "";
+                    decimal oTotal = orderEl.TryGetProperty("totalAmount", out var ot) && ot.TryGetDecimal(out var otv) ? otv : 0;
+                    sb.AppendLine($"Đơn #{oid} ({oStatus}) - Tổng: {oTotal:N0}đ{scopeNote}:");
+                    if (orderEl.TryGetProperty("lines", out var linesEl) && linesEl.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var l in linesEl.EnumerateArray())
+                        {
+                            string lName = l.TryGetProperty("productName", out var ln) ? ln.GetString() ?? "" : "";
+                            string lSku = l.TryGetProperty("sku", out var ls) ? ls.GetString() ?? "" : "";
+                            int lQty = l.TryGetProperty("quantity", out var lq) && lq.TryGetInt32(out var lqv) ? lqv : 0;
+                            sb.AppendLine($"- {lName} ({lSku}) x {lQty}");
+                        }
+                    }
+                    continue;
+                }
+
+                if (root.TryGetProperty("customer", out var custEl) && custEl.ValueKind == JsonValueKind.Object)
+                {
+                    string cName = custEl.TryGetProperty("fullName", out var cn) ? cn.GetString() ?? "" : "";
+                    int totalOrders = root.TryGetProperty("totalOrders", out var to) && to.TryGetInt32(out var tov) ? tov : 0;
+                    decimal spent = root.TryGetProperty("spending", out var spEl) &&
+                                    spEl.TryGetProperty("totalSpent", out var ts) && ts.TryGetDecimal(out var tsv) ? tsv : 0;
+                    sb.AppendLine($"Khách hàng **{cName}** có {totalOrders} đơn, tổng chi tiêu {spent:N0}đ{scopeNote}.");
+                    if (root.TryGetProperty("orders", out var cOrders) && cOrders.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var o in cOrders.EnumerateArray().Take(10))
+                        {
+                            AppendOrderLine(sb, o);
+                        }
+                    }
+                    continue;
+                }
+
                 if (root.TryGetProperty("product", out var prodEl) && prodEl.ValueKind == JsonValueKind.Object)
                 {
                     string name = prodEl.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
@@ -207,13 +325,17 @@ namespace catstume.Api.Services.Ai.Llm
                         continue;
                     }
 
-                    sb.AppendLine($"Tìm thấy {total} kết quả từ hệ thống:");
+                    sb.AppendLine($"Tìm thấy {total} kết quả từ hệ thống{scopeNote}:");
                     int shown = 0;
                     foreach (var item in itemsEl.EnumerateArray())
                     {
                         if (shown >= 10) break;
                         shown++;
-                        if (item.TryGetProperty("sku", out var skuEl))
+                        if (item.TryGetProperty("orderId", out _))
+                        {
+                            AppendOrderLine(sb, item);
+                        }
+                        else if (item.TryGetProperty("sku", out var skuEl))
                         {
                             string pName = item.TryGetProperty("productName", out var pn) ? pn.GetString() ?? "" : "";
                             string sku = skuEl.GetString() ?? "";
@@ -237,6 +359,17 @@ namespace catstume.Api.Services.Ai.Llm
             return TextResult(string.IsNullOrEmpty(finalReply)
                 ? "Không có dữ liệu phù hợp được trả về từ hệ thống."
                 : finalReply);
+        }
+
+        private static void AppendOrderLine(StringBuilder sb, JsonElement order)
+        {
+            int id = order.TryGetProperty("orderId", out var idEl) && idEl.TryGetInt32(out var idv) ? idv : 0;
+            string status = order.TryGetProperty("status", out var st) ? st.GetString() ?? "" : "";
+            decimal total = order.TryGetProperty("totalAmount", out var tt) && tt.TryGetDecimal(out var ttv) ? ttv : 0;
+            string customer = order.TryGetProperty("customerName", out var cn) && cn.ValueKind == JsonValueKind.String
+                ? $" - {cn.GetString()}"
+                : string.Empty;
+            sb.AppendLine($"- Đơn #{id} ({status}){customer}: {total:N0}đ");
         }
 
         private static string? ExtractKeyword(string input, params string[] stopPhrases)

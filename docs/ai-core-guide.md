@@ -111,6 +111,8 @@ Trả về `List<AiToolInfoDto>` gồm `name`, `description`, `allowedRoles`, `i
 | `get_products` | Admin, Manager, Sales, Warehouse (`AllRoles`) | `IProductRepository.SearchAsync`, `GetByIdAsync`, `GetCategoriesAsync` | Hỗ trợ lọc tên/danh mục/giá/size/màu hoặc xem chi tiết biến thể theo `productId` |
 | `get_inventory` | Admin, Manager, Sales, Warehouse (`AllRoles`) | `IInventoryRepository.GetItemsAsync` | Tra cứu tồn kho theo sản phẩm/SKU/size/màu |
 | `get_low_stock` | Admin, Manager, Warehouse (`InventoryStaff`) | `IInventoryRepository.GetLowStockAsync` | **Sales bị chặn (`status = "denied"`) tại Server RBAC Gate**, khớp `GET /api/products/low-stock` |
+| `search_orders` (U16) | Admin, Manager, Sales, Warehouse (`AllRoles`) | `IOrderRepository.SearchAsync`, `GetByIdAsync` | **Sales chỉ thấy đơn do mình lập** (`scope = "own"`), khớp `GET /api/orders` |
+| `get_customer_orders` (U16) | Admin, Manager, Sales (`OrderStaff`) | `ICustomerRepository.GetOrdersAsync`, `GetSpendingAsync` | Warehouse bị `denied`; Sales chỉ thấy đơn mình lập, khớp `GET /api/customers/{id}/orders` |
 
 ---
 
@@ -147,6 +149,8 @@ builder.Services.AddScoped<IAiTool, GetSalesReportTool>();
 - `ParametersJson` luôn là JSON object hợp lệ (`jsonb_typeof(parameters) = 'object'`).
 - `Status` chỉ nhận `"allowed"` hoặc `"denied"`.
 - `DenyReason` khác rỗng (`<= 500` ký tự) khi `denied` và `null` khi `allowed`.
+
+> **Đã làm xong ở U16:** `PgAiAuditLogger` đã được đăng ký mặc định. Chi tiết và câu SQL xem nhật ký: [`task-u16-ai-audit-order-tools-guide.md`](task-u16-ai-audit-order-tools-guide.md).
 
 Trong U16, chỉ cần tạo `PgAiAuditLogger : IAiAuditLogger` thực thi câu lệnh `INSERT INTO ai_audit_logs (user_id, user_role, tool_name, parameters, status, deny_reason) VALUES (@userId, @role, @tool, @params::jsonb, @status, @denyReason)` và thay dòng đăng ký DI trong `Program.cs`:
 ```csharp

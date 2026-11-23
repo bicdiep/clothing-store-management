@@ -60,11 +60,14 @@ else
 {
     builder.Services.AddScoped<ILlmClient, OpenAiCompatibleLlmClient>();
 }
-builder.Services.AddScoped<IAiAuditLogger, LoggingAiAuditLogger>();
+// U16: ghi mọi lần AI gọi tool (allowed/denied) xuống bảng ai_audit_logs
+builder.Services.AddScoped<IAiAuditLogger, PgAiAuditLogger>();
 // Đăng ký các AI Tool (K14: sản phẩm, tồn kho, low-stock; U16/D13/K15 thêm tool bằng AddScoped<IAiTool, ...>)
 builder.Services.AddScoped<IAiTool, GetProductsTool>();
 builder.Services.AddScoped<IAiTool, GetInventoryTool>();
 builder.Services.AddScoped<IAiTool, GetLowStockTool>();
+builder.Services.AddScoped<IAiTool, SearchOrdersTool>();      // U16: AllRoles, Sales chỉ đơn của mình
+builder.Services.AddScoped<IAiTool, GetCustomerOrdersTool>(); // U16: Admin, Manager, Sales (Warehouse bị chặn)
 builder.Services.AddScoped<AiToolRegistry>();
 builder.Services.AddScoped<IAiChatService, AiChatService>();
 

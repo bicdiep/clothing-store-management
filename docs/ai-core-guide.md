@@ -113,6 +113,7 @@ Trả về `List<AiToolInfoDto>` gồm `name`, `description`, `allowedRoles`, `i
 | `get_low_stock` | Admin, Manager, Warehouse (`InventoryStaff`) | `IInventoryRepository.GetLowStockAsync` | **Sales bị chặn (`status = "denied"`) tại Server RBAC Gate**, khớp `GET /api/products/low-stock` |
 | `search_orders` (U16) | Admin, Manager, Sales, Warehouse (`AllRoles`) | `IOrderRepository.SearchAsync`, `GetByIdAsync` | **Sales chỉ thấy đơn do mình lập** (`scope = "own"`), khớp `GET /api/orders` |
 | `get_customer_orders` (U16) | Admin, Manager, Sales (`OrderStaff`) | `ICustomerRepository.GetOrdersAsync`, `GetSpendingAsync` | Warehouse bị `denied`; Sales chỉ thấy đơn mình lập, khớp `GET /api/customers/{id}/orders` |
+| `create_order` (K15) | Admin, Manager, Sales (`OrderStaff`) | `IDbConnectionFactory`, `IProductRepository`, `IInventoryRepository`, `ICustomerRepository` | **Chỉ đề xuất (`isProposalOnly = true`)**, sinh `pendingAction` để người dùng xác nhận trên UI. **Warehouse bị `denied`**; **AI tuyệt đối không ghi DB nếu chưa xác nhận**. |
 
 ---
 
@@ -152,7 +153,53 @@ builder.Services.AddScoped<IAiTool, GetSalesReportTool>();
 
 > **Đã làm xong ở U16:** `PgAiAuditLogger` đã được đăng ký mặc định. Chi tiết và câu SQL xem nhật ký: [`task-u16-ai-audit-order-tools-guide.md`](task-u16-ai-audit-order-tools-guide.md).
 
-Trong U16, chỉ cần tạo `PgAiAuditLogger : IAiAuditLogger` thực thi câu lệnh `INSERT INTO ai_audit_logs (user_id, user_role, tool_name, parameters, status, deny_reason) VALUES (@userId, @role, @tool, @params::jsonb, @status, @denyReason)` và thay dòng đăng ký DI trong `Program.cs`:
-```csharp
-builder.Services.AddScoped<IAiAuditLogger, PgAiAuditLogger>();
+### 5.3. Hướng dẫn tích hợp K15 `create_order` cho WinUI Client (Diệp – D13)
+
+Khi người dùng (Admin, Manager, Sales) yêu cầu AI tạo đơn hàng tại quầy:
+1. Tool `create_order` được gọi với cờ `isProposalOnly = true`. Hệ thống **KHÔNG** tự ý ghi đơn vào database.
+2. `AiChatResponse.PendingAction` sẽ trả về đối tượng có cấu trúc:
+```json
+{
+  "actionType": "create_order",
+  "title": "Xác nhận tạo đơn hàng mới",
+  "summary": "Tạo đơn cho khách Nguyễn Văn A (0901234567): 1x Túi tote canvas (F/Đen). Tổng tiền tạm tính: 149.000đ (Tiền mặt).",
+  "payload": {
+    "customerId": 1,
+    "customerName": "Nguyễn Văn A",
+    "customerPhone": "0901234567",
+    "paymentMethod": "Cash",
+    "note": "Khách mua tại quầy qua AI",
+    "totalAmount": 149000,
+    "lines": [
+      {
+        "variantId": 12,
+        "productName": "Túi tote canvas",
+        "sku": "PTC-DEN-F",
+        "size": "F",
+        "color": "Đen",
+        "quantity": 1,
+        "unitPrice": 149000,
+        "subtotal": 149000
+      }
+    ],
+    "createOrderRequest": {
+      "customerId": 1,
+      "paymentMethod": "Cash",
+      "note": "Khách mua tại quầy qua AI",
+      "lines": [
+        { "variantId": 12, "quantity": 1 }
+      ]
+    }
+  }
+}
 ```
+3. **Thao tác trên UI (D13):**
+   - Khi `PendingAction != null && PendingAction.ActionType == "create_order"`:
+     - Hiển thị thẻ tóm tắt với `PendingAction.Title`, `PendingAction.Summary` kèm 2 nút bấm: **"Xác nhận tạo đơn"** (Primary Button) và **"Hủy"** (Secondary Button).
+   - Khi người dùng bấm **"Xác nhận tạo đơn"**:
+     - Lấy đối tượng `payload.createOrderRequest` gửi tới endpoint `POST /api/orders` bằng `OrderApiService.CreateOrderAsync(request)`.
+     - Nhận `201 Created` trả về `CreateOrderResponse` (gồm `orderId`, `totalAmount`, `status`).
+     - Hiển thị thông báo thành công: `await DialogHelper.ShowSuccessAsync($"Đã tạo thành công đơn hàng #{res.OrderId}!", "Thành công", XamlRoot);` và ẩn thẻ đề xuất.
+   - Khi người dùng bấm **"Hủy"**:
+     - Ẩn thẻ đề xuất, không gọi API tạo đơn.
+

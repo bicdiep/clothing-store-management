@@ -68,6 +68,7 @@ builder.Services.AddScoped<IAiTool, GetInventoryTool>();
 builder.Services.AddScoped<IAiTool, GetLowStockTool>();
 builder.Services.AddScoped<IAiTool, SearchOrdersTool>();      // U16: AllRoles, Sales chỉ đơn của mình
 builder.Services.AddScoped<IAiTool, GetCustomerOrdersTool>(); // U16: Admin, Manager, Sales (Warehouse bị chặn)
+builder.Services.AddScoped<IAiTool, CreateOrderTool>();        // K15: Admin, Manager, Sales (Warehouse bị chặn, proposal only)
 builder.Services.AddScoped<AiToolRegistry>();
 builder.Services.AddScoped<IAiChatService, AiChatService>();
 

@@ -152,14 +152,10 @@ namespace catstume.Api.Repositories
             if (note.Length > MaxNoteLength)
                 throw new InvalidOperationException($"Ghi chú tối đa {MaxNoteLength} ký tự.");
 
-            string paymentMethod = NormalizePaymentMethod(request.PaymentMethod);
+            string paymentMethod = OrderPricing.NormalizePaymentMethod(request.PaymentMethod);
 
             // Gộp các dòng trùng biến thể (order_items có UNIQUE(order_id, variant_id)); sắp theo id để khóa dòng cùng thứ tự, tránh deadlock
-            var lines = request.Lines
-                .GroupBy(l => l.VariantId)
-                .Select(g => (VariantId: g.Key, Quantity: checked(g.Sum(x => x.Quantity))))
-                .OrderBy(l => l.VariantId)
-                .ToList();
+            var lines = OrderPricing.MergeLines(request.Lines);
 
             await using var conn = await _factory.OpenConnectionAsync();
             await using var tx = await conn.BeginTransactionAsync(ct);
@@ -193,7 +189,7 @@ namespace catstume.Api.Repositories
                     throw new InvalidOperationException("Sản phẩm đã ngưng bán, không thể tạo đơn hàng.");
                 priced.Add((variantId, quantity, price));
             }
-            decimal total = priced.Sum(l => l.UnitPrice * l.Quantity);
+            decimal total = OrderPricing.CalculateTotal(priced.Select(l => (l.Quantity, l.UnitPrice)));
 
             // 4. Lưu đơn, người tạo lấy từ JWT
             int orderId;
@@ -228,18 +224,6 @@ namespace catstume.Api.Repositories
 
             await tx.CommitAsync(ct);   // lỗi ở bất kỳ bước nào ở trên -> ném ngoại lệ, tx bị hủy (rollback) khi Dispose
             return new CreateOrderResponse { OrderId = orderId, TotalAmount = total, Status = nameof(OrderStatus.Pending) };
-        }
-
-        private static string NormalizePaymentMethod(string? value)
-        {
-            if (string.IsNullOrWhiteSpace(value)) return "Cash";
-            return value.Trim().ToLowerInvariant() switch
-            {
-                "cash" => "Cash",
-                "transfer" => "Transfer",
-                "card" => "Card",
-                _ => throw new InvalidOperationException("Phương thức thanh toán không hợp lệ (Cash, Transfer hoặc Card).")
-            };
         }
 
         // ---------------------------------------------------------------- Đổi trạng thái / hủy

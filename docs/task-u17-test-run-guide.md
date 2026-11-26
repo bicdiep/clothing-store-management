@@ -34,7 +34,7 @@ cd catstume
 dotnet test catstume.Api.Tests
 ```
 
-**Kết quả đúng:** `Passed!  - Failed: 0, Passed: 128` (35 test cũ của T18/U16 + 93 test U17).
+**Kết quả đúng:** `Passed!  - Failed: 0, Passed: 137` (35 test cũ của T18/U16 + 102 test U17).
 
 Chỉ chạy phần U17:
 
@@ -42,7 +42,7 @@ Chỉ chạy phần U17:
 dotnet test catstume.Api.Tests --filter "FullyQualifiedName~CustomerApiTests|FullyQualifiedName~UserManagementApiTests|FullyQualifiedName~DbConstraintTests"
 ```
 
-Kết quả đúng: `Passed: 93`. Chạy riêng một test case, ví dụ `TC-CUS-08`:
+Kết quả đúng: `Passed: 102`. Chạy riêng một test case, ví dụ `TC-CUS-08`:
 
 ```bash
 dotnet test catstume.Api.Tests --filter "FullyQualifiedName~TC_CUS_08"
@@ -56,7 +56,7 @@ Không cần bật API: test tự khởi động API trong bộ nhớ (`WebAppli
 
 ## 3. Cách B – Postman collection
 
-File: [postman/catstume-u17-customers-users.postman_collection.json](postman/catstume-u17-customers-users.postman_collection.json) (65 request).
+File: [postman/catstume-u17-customers-users.postman_collection.json](postman/catstume-u17-customers-users.postman_collection.json) (91 request).
 
 ### 3.1 Bật API
 
@@ -81,13 +81,13 @@ Postman → **Import** → chọn file collection ở trên. Collection có sẵ
 
 1. Chuột phải collection **Catstume – U17 Khách hàng & Người dùng** → **Run collection**.
 2. Giữ **thứ tự mặc định**, tick tất cả request, Iterations = 1 → **Run**.
-3. **Kết quả đúng:** 65 request, tất cả test màu xanh, `Failed: 0`.
+3. **Kết quả đúng:** 91 request, tất cả test màu xanh, `Failed: 0`.
 
 Thứ tự quan trọng vì các request dùng lại biến của request trước (ví dụ: thêm khách → lưu `customerId` → sửa → xóa). Muốn gửi lẻ một request: chạy thư mục `0. Đăng nhập` trước (token sống 8 giờ).
 
 ### 3.4 Chụp minh chứng cho báo cáo
 
-- Màn hình Runner tổng: **65 passed, 0 failed**.
+- Màn hình Runner tổng: **91 request, 0 failed**.
 - Một vài request tiêu biểu (tab **Body** + **Test Results**): `TC-CUS-08` (409 trùng SĐT), `TC-CUS-16` (403 Warehouse), `TC-USR-08` (401 tài khoản bị khóa), `TC-USR-09` (400 Admin tự khóa mình).
 
 ### 3.5 Chạy bằng dòng lệnh (tùy chọn)
@@ -97,7 +97,7 @@ npm install -g newman
 newman run docs/postman/catstume-u17-customers-users.postman_collection.json
 ```
 
-Kết quả đúng: bảng cuối có `requests 65`, cột `failed` = 0.
+Kết quả đúng: bảng cuối có `requests 91`, cột `failed` = 0.
 
 ---
 
@@ -168,17 +168,18 @@ Muốn đưa DB về đúng dữ liệu demo ban đầu: chạy lại `seed.sql`
 | Postman bản web gọi `localhost` lỗi | Trình duyệt không gọi được máy cục bộ | Dùng Postman Desktop hoặc cài Postman Agent |
 | `dotnet test`: `Failed to connect to 127.0.0.1:5432` | Không tìm thấy `.env` → rơi về localhost | Đặt `.env` ở thư mục gốc repo, kiểm tra tên file đúng `.env` (không phải `.env.txt`) |
 | `dotnet test`: lỗi timeout / `No such host` | Mạng chặn Supabase, hoặc dùng Direct connection (IPv6) | Dùng host **Session pooler** (`aws-0-...pooler.supabase.com`, cổng 5432) |
-| `TC-CUS-11` fail `Assert.Single()`; `TC-CUS-12`, `TC-CUS-13` fail "Sequence contains no elements" | DB không có khách seed `0900000001` | Chạy `seed.sql` |
+| `TC-CUS-11` fail `Assert.Single()`; `TC-CUS-12` fail "Sequence contains no elements" | DB không có khách seed `0900000001` | Chạy `seed.sql` |
+| `TC-CUS-13a` / `13b` fail ở dòng kiểm điều kiện dữ liệu ("phải có đơn của staff và của người khác", "phải có đơn Cancelled") | Đơn của khách `0900000003` / `0900000002` khác seed U15 | Chạy `seed.sql`. Nếu fail ở dòng so sánh Admin/Sales thì đó là **lỗi thật** của lọc `created_by` |
 | `TC-DB-10` fail | DB chưa seed cuối kỳ (U15) | Chạy `seed.sql` |
 | `TC-USR-05` / `TC-DB-07` fail | Email `admin@catstume.local` / `staff@catstume.local` bị đổi | Chạy lại `seed.sql` |
-| `TC-CUS-09` (Postman) trả `404` thay vì `409` | DB không có khách mã `#3` | Chạy `seed.sql`, hoặc đổi mã trong request thành một khách đang có |
+| Postman `TC-CUS-09` / `TC-CUS-13` lỗi `Cannot read properties of undefined`, hoặc URL thành `/api/customers//orders` | Không tìm thấy khách `0900000003` / `0900000002` nên chưa lưu được `mixedCustomerId` / `noOwnCustomerId` | Chạy `seed.sql`; chạy thư mục `1.1` trước `1.2` |
 | Build lỗi "file is being used by another process" | API đang chạy giữ file `.dll` | Tắt API (`Ctrl + C`) rồi chạy lại `dotnet test` |
 
 ---
 
 ## 6. Checklist trước khi nộp
 
-- [ ] `dotnet test catstume.Api.Tests` → `Passed: 128, Failed: 0`
-- [ ] Postman Run collection → 65 passed, có ảnh chụp màn hình
+- [ ] `dotnet test catstume.Api.Tests` → `Passed: 137, Failed: 0`
+- [ ] Postman Run collection → 91 request pass, có ảnh chụp màn hình
 - [ ] Câu kiểm tra 4.2 → `0`, `0`, `true`
 - [ ] Không commit `.env` (`git status` không có `.env`)

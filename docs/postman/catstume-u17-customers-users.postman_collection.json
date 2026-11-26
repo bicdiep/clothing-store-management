@@ -38,6 +38,26 @@
       "value": ""
     },
     {
+      "key": "mixedCustomerId",
+      "value": ""
+    },
+    {
+      "key": "noOwnCustomerId",
+      "value": ""
+    },
+    {
+      "key": "adminOrderIds",
+      "value": ""
+    },
+    {
+      "key": "adminSpent",
+      "value": ""
+    },
+    {
+      "key": "expectedSpent",
+      "value": ""
+    },
+    {
       "key": "testUsername",
       "value": ""
     },
@@ -542,42 +562,7 @@
               }
             },
             {
-              "name": "TC-CUS-13 Lịch sử mua (Sales chỉ thấy đơn mình lập)",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{salesToken}}"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/api/customers/1/orders",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "customers",
-                    "1",
-                    "orders"
-                  ]
-                }
-              }
-            },
-            {
-              "name": "TC-CUS-13 Tổng chi tiêu (Sales)",
+              "name": "TC-CUS-11 Tìm theo tên, viết hoa (MINH ANH)",
               "event": [
                 {
                   "listen": "test",
@@ -585,7 +570,7 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                      "pm.test(\"Có totalSpent\", () => pm.expect(pm.response.json()).to.have.property(\"totalSpent\"));"
+                      "pm.test(\"Có Nguyễn Minh Anh\", () => pm.expect(pm.response.json().map(c => c.phone)).to.include(\"0900000001\"));"
                     ]
                   }
                 }
@@ -599,14 +584,476 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/customers/1/spending",
+                  "raw": "{{baseUrl}}/api/customers?keyword=MINH%20ANH",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "MINH%20ANH"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-11 limit quá lớn bị giới hạn 500",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"≤ 500 dòng\", () => pm.expect(pm.response.json().length).to.be.at.most(500));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{salesToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers?limit=100000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "100000"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Lấy id khách 0900000003 (đơn của manager + staff)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Đúng 1 khách\", () => pm.expect(pm.response.json()).to.have.lengthOf(1));",
+                      "pm.collectionVariables.set(\"mixedCustomerId\", pm.response.json()[0].customerId);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers?keyword=0900000003",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "0900000003"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-11 Tìm theo mã khách",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Có khách đúng mã\", () => pm.expect(pm.response.json().map(c => c.customerId)).to.include(Number(pm.collectionVariables.get(\"mixedCustomerId\"))));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{salesToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers?keyword={{mixedCustomerId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "{{mixedCustomerId}}"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Admin xem lịch sử mua (tất cả đơn)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.collectionVariables.set(\"adminOrderIds\", JSON.stringify(pm.response.json().map(o => o.orderId)));",
+                      "pm.test(\"Có ≥ 2 đơn\", () => pm.expect(pm.response.json().length).to.be.at.least(2));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers/{{mixedCustomerId}}/orders",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "api",
                     "customers",
-                    "1",
+                    "{{mixedCustomerId}}",
+                    "orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Sales xem lịch sử mua (chỉ đơn mình lập)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const adminIds = JSON.parse(pm.collectionVariables.get(\"adminOrderIds\"));",
+                      "const own = pm.response.json().map(o => o.orderId);",
+                      "pm.test(\"Sales thấy ít đơn hơn Admin\", () => pm.expect(own.length).to.be.above(0).and.below(adminIds.length));",
+                      "pm.test(\"Mọi đơn Sales thấy đều nằm trong danh sách của Admin\", () => own.forEach(id => pm.expect(adminIds).to.include(id)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{salesToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers/{{mixedCustomerId}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{mixedCustomerId}}",
+                    "orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Admin xem tổng chi tiêu",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.collectionVariables.set(\"adminSpent\", pm.response.json().totalSpent);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers/{{mixedCustomerId}}/spending",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{mixedCustomerId}}",
+                    "spending"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Sales xem tổng chi tiêu (nhỏ hơn Admin)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"totalSpent của Sales < của Admin\", () => pm.expect(pm.response.json().totalSpent).to.be.below(Number(pm.collectionVariables.get(\"adminSpent\"))));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{salesToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers/{{mixedCustomerId}}/spending",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{mixedCustomerId}}",
+                    "spending"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Lấy id khách 0900000002 (không có đơn của staff, có đơn hủy)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.collectionVariables.set(\"noOwnCustomerId\", pm.response.json()[0].customerId);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers?keyword=0900000002",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "0900000002"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Sales không thấy đơn nào",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Rỗng\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{salesToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers/{{noOwnCustomerId}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{noOwnCustomerId}}",
+                    "orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Sales: tổng chi tiêu = 0",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"totalSpent = 0\", () => pm.expect(pm.response.json().totalSpent).to.eql(0));",
+                      "pm.test(\"validOrderCount = 0\", () => pm.expect(pm.response.json().validOrderCount).to.eql(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{salesToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers/{{noOwnCustomerId}}/spending",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{noOwnCustomerId}}",
+                    "spending"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Admin: đơn hủy không cộng vào chi tiêu",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const orders = pm.response.json();",
+                      "pm.collectionVariables.set(\"expectedSpent\", orders.filter(o => o.status !== \"Cancelled\").reduce((s, o) => s + o.totalAmount, 0));",
+                      "pm.test(\"Có đơn Cancelled trong lịch sử\", () => pm.expect(orders.map(o => o.status)).to.include(\"Cancelled\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers/{{noOwnCustomerId}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{noOwnCustomerId}}",
+                    "orders"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-CUS-13 Admin: totalSpent = tổng đơn không hủy",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const s = pm.response.json();",
+                      "pm.test(\"totalSpent khớp\", () => pm.expect(s.totalSpent).to.eql(Number(pm.collectionVariables.get(\"expectedSpent\"))));",
+                      "pm.test(\"cancelledOrderCount ≥ 1\", () => pm.expect(s.cancelledOrderCount).to.be.at.least(1));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers/{{noOwnCustomerId}}/spending",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{noOwnCustomerId}}",
                     "spending"
                   ]
                 }
@@ -656,7 +1103,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Không tìm thấy khách hàng với mã #\", () => pm.expect(pm.response.json().detail).to.include(\"Không tìm thấy khách hàng với mã #\"));"
                     ]
                   }
                 }
@@ -1051,14 +1499,14 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/customers/3",
+                  "raw": "{{baseUrl}}/api/customers/{{mixedCustomerId}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "api",
                     "customers",
-                    "3"
+                    "{{mixedCustomerId}}"
                   ]
                 },
                 "body": {
@@ -1070,7 +1518,42 @@
                     }
                   }
                 },
-                "description": "Bị chặn 409 nên dữ liệu khách #3 không đổi."
+                "description": "Sửa khách 0900000003 (id lấy ở thư mục 1.1) sang SĐT của khách 0900000002. Bị chặn 409 nên dữ liệu không đổi."
+              }
+            },
+            {
+              "name": "TC-CUS-09 SĐT của khách vẫn giữ nguyên",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Vẫn là 0900000003\", () => pm.expect(pm.response.json().phone).to.eql(\"0900000003\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers/{{mixedCustomerId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{mixedCustomerId}}"
+                  ]
+                }
               }
             },
             {
@@ -1082,7 +1565,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Không tìm thấy khách hàng với mã #999999.\", () => pm.expect(pm.response.json().detail).to.include(\"Không tìm thấy khách hàng với mã #999999.\"));"
                     ]
                   }
                 }
@@ -1163,7 +1647,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn cần gửi kèm JWT Bearer Token hợp lệ\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn cần gửi kèm JWT Bearer Token hợp lệ\"));"
                     ]
                   }
                 }
@@ -1192,7 +1677,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn cần gửi kèm JWT Bearer Token hợp lệ\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn cần gửi kèm JWT Bearer Token hợp lệ\"));"
                     ]
                   }
                 }
@@ -1226,7 +1712,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\"));"
                     ]
                   }
                 }
@@ -1260,7 +1747,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\"));"
                     ]
                   }
                 }
@@ -1307,7 +1795,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\"));"
                     ]
                   }
                 }
@@ -1342,7 +1831,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\"));"
                     ]
                   }
                 }
@@ -1356,14 +1846,14 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/customers/1/spending",
+                  "raw": "{{baseUrl}}/api/customers/{{mixedCustomerId}}/spending",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "api",
                     "customers",
-                    "1",
+                    "{{mixedCustomerId}}",
                     "spending"
                   ]
                 }
@@ -1656,7 +2146,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Tài khoản của bạn đã bị khóa bởi Quản trị viên.\", () => pm.expect(pm.response.json().detail).to.include(\"Tài khoản của bạn đã bị khóa bởi Quản trị viên.\"));"
                     ]
                   }
                 }
@@ -1777,6 +2268,90 @@
               }
             },
             {
+              "name": "TC-USR-08 Đăng nhập lại sau mở khóa (vai trò Sales)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.collectionVariables.set(\"testUserToken\", pm.response.json().token);",
+                      "pm.test(\"Sales\", () => pm.expect(pm.response.json().user.role).to.eql(\"Sales\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"password\": \"U17Test@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "TC-USR-10 Token Sales xem khách hàng được",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{testUserToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers?limit=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "1"
+                    }
+                  ]
+                }
+              }
+            },
+            {
               "name": "TC-USR-10 Đổi vai trò sang Warehouse",
               "event": [
                 {
@@ -1826,6 +2401,333 @@
               }
             },
             {
+              "name": "TC-USR-10 Token cũ (Sales) bị từ chối ngay => 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Vai trò của bạn vừa được thay đổi. Vui lòng đăng nhập lại.\", () => pm.expect(pm.response.json().detail).to.include(\"Vai trò của bạn vừa được thay đổi. Vui lòng đăng nhập lại.\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{testUserToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers?limit=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "1"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-USR-10 Đăng nhập lại có vai trò Warehouse",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.collectionVariables.set(\"testUserToken\", pm.response.json().token);",
+                      "pm.test(\"Warehouse\", () => pm.expect(pm.response.json().user.role).to.eql(\"Warehouse\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{testUsername}}\",\n  \"password\": \"U17Test@123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "TC-USR-10 Token mới (Warehouse) xem khách hàng => 403",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{testUserToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/customers?limit=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "1"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-USR-10 Vai trò không hợp lệ",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Vai trò phải là một trong: Admin, Manager, Sales, Warehouse.\", () => pm.expect(pm.response.json().detail).to.include(\"Vai trò phải là một trong: Admin, Manager, Sales, Warehouse.\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}/role",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "role"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"Boss\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "TC-USR-11 Mật khẩu mới toàn khoảng trắng",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Mật khẩu không được để trống.\", () => pm.expect(pm.response.json().detail).to.include(\"Mật khẩu không được để trống.\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "reset-password"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"newPassword\": \"        \"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "TC-USR-11 Mật khẩu mới 73 byte",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Mật khẩu quá dài\", () => pm.expect(pm.response.json().detail).to.include(\"Mật khẩu quá dài\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "reset-password"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"newPassword\": \"ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "TC-USR-11 Mật khẩu mới 25 ký tự có dấu (75 byte)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Mật khẩu quá dài\", () => pm.expect(pm.response.json().detail).to.include(\"Mật khẩu quá dài\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "reset-password"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"newPassword\": \"ữữữữữữữữữữữữữữữữữữữữữữữữữ\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
               "name": "TC-USR-11 Đặt lại mật khẩu",
               "event": [
                 {
@@ -1833,7 +2735,8 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"message\", () => pm.expect(pm.response.json().message).to.eql(\"Đã đặt lại mật khẩu.\"));"
                     ]
                   }
                 }
@@ -1882,7 +2785,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Tên đăng nhập hoặc mật khẩu không chính xác.\", () => pm.expect(pm.response.json().detail).to.include(\"Tên đăng nhập hoặc mật khẩu không chính xác.\"));"
                     ]
                   }
                 }
@@ -2352,6 +3256,102 @@
               }
             },
             {
+              "name": "TC-USR-06 Email sai định dạng",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Email không đúng định dạng.\", () => pm.expect(pm.response.json().detail).to.include(\"Email không đúng định dạng.\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"u17pm_badmail\",\n  \"fullName\": \"Nhân viên\",\n  \"email\": \"khongphaimail\",\n  \"password\": \"U17Test@123\",\n  \"role\": \"Sales\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "TC-USR-06 Email 101 ký tự",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Email tối đa 100 ký tự.\", () => pm.expect(pm.response.json().detail).to.include(\"Email tối đa 100 ký tự.\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"u17pm_longmail\",\n  \"fullName\": \"Nhân viên\",\n  \"email\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.com\",\n  \"password\": \"U17Test@123\",\n  \"role\": \"Sales\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
               "name": "TC-USR-06 Vai trò không hợp lệ",
               "event": [
                 {
@@ -2508,7 +3508,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Hãy dùng chức năng Đổi mật khẩu cho tài khoản của chính bạn.\", () => pm.expect(pm.response.json().detail).to.include(\"Hãy dùng chức năng Đổi mật khẩu cho tài khoản của chính bạn.\"));"
                     ]
                   }
                 }
@@ -2607,7 +3608,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Không tìm thấy tài khoản người dùng.\", () => pm.expect(pm.response.json().detail).to.include(\"Không tìm thấy tài khoản người dùng.\"));"
                     ]
                   }
                 }
@@ -2642,7 +3644,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Vai trò phải là một trong: Admin, Manager, Sales, Warehouse.\", () => pm.expect(pm.response.json().detail).to.include(\"Vai trò phải là một trong: Admin, Manager, Sales, Warehouse.\"));"
                     ]
                   }
                 }
@@ -2672,6 +3675,132 @@
                   ]
                 }
               }
+            },
+            {
+              "name": "TC-USR-13 Tìm theo họ tên, viết hoa (KHO)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Có tài khoản warehouse\", () => pm.expect(pm.response.json().map(u => u.username)).to.include(\"warehouse\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users?keyword=KHO",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "KHO"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-USR-13 Tìm theo email + lọc vai trò",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "const list = pm.response.json();",
+                      "pm.test(\"Có staff\", () => pm.expect(list.map(u => u.username)).to.include(\"staff\"));",
+                      "pm.test(\"Toàn Sales\", () => list.forEach(u => pm.expect(u.role).to.eql(\"Sales\")));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users?keyword=%40catstume.local&role=Sales",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "%40catstume.local"
+                    },
+                    {
+                      "key": "role",
+                      "value": "Sales"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TC-USR-13 Ký tự % không khớp tất cả",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Rỗng\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users?keyword=%25",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ],
+                  "query": [
+                    {
+                      "key": "keyword",
+                      "value": "%25"
+                    }
+                  ]
+                }
+              }
             }
           ]
         },
@@ -2687,7 +3816,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn cần gửi kèm JWT Bearer Token hợp lệ\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn cần gửi kèm JWT Bearer Token hợp lệ\"));"
                     ]
                   }
                 }
@@ -2716,7 +3846,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn cần gửi kèm JWT Bearer Token hợp lệ\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn cần gửi kèm JWT Bearer Token hợp lệ\"));"
                     ]
                   }
                 }
@@ -2750,7 +3881,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\"));"
                     ]
                   }
                 }
@@ -2784,7 +3916,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\"));"
                     ]
                   }
                 }
@@ -2831,7 +3964,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\"));"
                     ]
                   }
                 }
@@ -2880,7 +4014,8 @@
                     "type": "text/javascript",
                     "exec": [
                       "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                      "pm.test(\"Trả ProblemDetails\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                      "pm.test(\"detail: Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\", () => pm.expect(pm.response.json().detail).to.include(\"Bạn không có quyền hạn cần thiết để thực hiện thao tác này.\"));"
                     ]
                   }
                 }

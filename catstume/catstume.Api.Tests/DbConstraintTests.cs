@@ -97,14 +97,34 @@ public class DbConstraintTests
     [InlineData("'Sales'", "'Admin@123'", "'u17test_db'", "ck_users_password_hash_bcrypt")]   // mật khẩu thô
     [InlineData("'Sales'", "'" + FakeBcrypt + "'", "'ab'", "ck_users_username_format")]
     [InlineData("'Sales'", "'" + FakeBcrypt + "'", "'nhân viên'", "ck_users_username_format")]
-    public Task TC_DB_08_Users_BadRolePasswordOrUsername_CheckViolation(string role, string hash, string username, string constraint)
+    [InlineData("'Sales'", "'" + FakeBcrypt + "'", "'u17test_db'", "ck_users_full_name_not_blank", "'   '")]
+    [InlineData("'Sales'", "'" + FakeBcrypt + "'", "'u17test_db'", "ck_users_email_format", "'Test'", "'khongphaimail'")]
+    [InlineData("'Sales'", "'" + FakeBcrypt + "'", "'u17test_db'", "ck_users_email_format", "'Test'", "'a b@c.com'")]
+    public Task TC_DB_08_Users_BadRolePasswordUsernameNameOrEmail_CheckViolation(
+        string role, string hash, string username, string constraint, string fullName = "'Test'", string email = "NULL")
         => AssertViolates(
-            $"INSERT INTO users (username, full_name, password_hash, role) VALUES ({username}, 'Test', {hash}, {role})",
+            $"INSERT INTO users (username, full_name, email, password_hash, role) VALUES ({username}, {fullName}, {email}, {hash}, {role})",
             PostgresErrorCodes.CheckViolation, constraint);
 
     [Fact]
-    public Task TC_DB_09_Users_DeleteUserWhoCreatedOrders_ForeignKeyViolation()
-        => AssertViolates("DELETE FROM users WHERE username = 'staff'", PostgresErrorCodes.ForeignKeyViolation);
+    public Task TC_DB_09a_Users_DeleteUserWhoCreatedOrders_ForeignKeyViolation()
+        => AssertViolates("DELETE FROM users WHERE username = 'staff'",
+                          PostgresErrorCodes.ForeignKeyViolation, "fk_orders_created_by");
+
+    /// <summary>
+    /// FK ai_audit_logs.user_id (ON DELETE RESTRICT): tự dựng dữ liệu trong transaction
+    /// (tài khoản chưa lập đơn + 1 dòng nhật ký AI) để chắc chắn lỗi đến từ đúng FK này, rồi rollback.
+    /// </summary>
+    [Fact]
+    public Task TC_DB_09b_Users_DeleteUserWithAiAuditLogs_ForeignKeyViolation()
+        => AssertViolates(
+            $@"WITH u AS (
+                   INSERT INTO users (username, full_name, password_hash, role)
+                   VALUES ('u17test_audit', 'Test Audit', '{FakeBcrypt}', 'Warehouse') RETURNING id)
+               INSERT INTO ai_audit_logs (user_id, user_role, tool_name, parameters, status)
+               SELECT id, 'Warehouse', 'get_inventory', '{{}}'::jsonb, 'allowed' FROM u;
+               DELETE FROM users WHERE username = 'u17test_audit';",
+            PostgresErrorCodes.ForeignKeyViolation, "fk_ai_audit_logs_user");
 
     // ---------- seed ----------
     [Fact]

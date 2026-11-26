@@ -221,7 +221,23 @@ public class CustomerApiTests : ApiTestBase
         var inactive = (await c.GetFromJsonAsync<List<CustomerDto>>("/api/customers?isActive=false"))!;
         Assert.All(inactive, x => Assert.False(x.IsActive));
 
+        // Theo tên, không phân biệt hoa thường (ILIKE)
+        var byName = (await c.GetFromJsonAsync<List<CustomerDto>>("/api/customers?keyword=MINH%20ANH"))!;
+        Assert.Contains(byName, x => x.Phone == "0900000001");
+        Assert.All(byName, x => Assert.Contains("minh anh", x.FullName.ToLowerInvariant()));
+
+        // Theo mã khách: từ khóa là số thì khớp cả customer_id
+        int id = byPhone[0].CustomerId;
+        var byId = (await c.GetFromJsonAsync<List<CustomerDto>>($"/api/customers?keyword={id}"))!;
+        Assert.Contains(byId, x => x.CustomerId == id);
+
         Assert.Single((await c.GetFromJsonAsync<List<CustomerDto>>("/api/customers?limit=1"))!);
+
+        // limit lớn hơn 500 không bị từ chối mà bị giới hạn về MaxLimit
+        var huge = await c.GetAsync("/api/customers?limit=100000");
+        Assert.Equal(HttpStatusCode.OK, huge.StatusCode);
+        Assert.True((await huge.Content.ReadFromJsonAsync<List<CustomerDto>>())!.Count <= 500);
+
         var zero = await c.GetAsync("/api/customers?limit=0");
         Assert.Equal(HttpStatusCode.BadRequest, zero.StatusCode);
         Assert.Contains("limit phải lớn hơn 0", await U17TestData.DetailAsync(zero));
@@ -254,25 +270,82 @@ public class CustomerApiTests : ApiTestBase
     }
 
     // ---------- TC-CUS-13: Sales chỉ thấy lịch sử / chi tiêu từ đơn mình lập ----------
+    // Dùng khách có đơn do NHIỀU người lập (không dùng khách #1 vì cả 2 đơn của khách đó đều do staff lập:
+    // khi đó Sales và Admin thấy giống nhau, test không phân biệt được có lọc created_by hay không).
+    //   0900000003: D3 (manager, Completed) + D15 (staff, Pending)  -> Admin 2 đơn, staff 1 đơn
+    //   0900000002: D2 (staff2, Completed) + D14 (manager, Cancelled) -> staff 0 đơn; đơn hủy không cộng chi tiêu
+    // Số kỳ vọng tính từ DB (không ghi cứng) nên vẫn đúng nếu test khác tạo thêm đơn.
+
+    private static async Task<int> CustomerIdByPhoneAsync(string phone)
+        => await U17TestData.ScalarIntAsync("SELECT customer_id FROM customers WHERE phone = @p", ("p", phone));
+
+    private static Task<int> CountOrdersAsync(int customerId, string where)
+        => U17TestData.ScalarIntAsync(
+            $@"SELECT COUNT(*) FROM orders o LEFT JOIN users u ON u.id = o.created_by
+               WHERE o.customer_id = @id AND {where}", ("id", customerId));
+
+    private static async Task<decimal> SumSpentAsync(int customerId, string where)
+    {
+        await using var conn = await U17TestData.OpenDbAsync();
+        await using var cmd = new Npgsql.NpgsqlCommand(
+            $@"SELECT COALESCE(SUM(o.total_amount), 0) FROM orders o LEFT JOIN users u ON u.id = o.created_by
+               WHERE o.customer_id = @id AND o.status <> 'Cancelled' AND {where}", conn);
+        cmd.Parameters.AddWithValue("id", customerId);
+        return Convert.ToDecimal(await cmd.ExecuteScalarAsync());
+    }
+
     [Fact]
-    public async Task TC_CUS_13_Sales_SeesOnlyOwnOrdersOfCustomer()
+    public async Task TC_CUS_13a_Sales_SeesOnlyOwnOrders_OfCustomerWithMixedCreators()
     {
         var admin = await AsAdmin();
         var sales = await AsSales();
-        var seed = (await admin.GetFromJsonAsync<List<CustomerDto>>("/api/customers?keyword=0900000001"))!.Single();
+        int id = await CustomerIdByPhoneAsync("0900000003");
 
-        var allOrders = (await admin.GetFromJsonAsync<List<CustomerOrderDto>>($"/api/customers/{seed.CustomerId}/orders"))!;
-        var ownOrders = (await sales.GetFromJsonAsync<List<CustomerOrderDto>>($"/api/customers/{seed.CustomerId}/orders"))!;
+        // Điều kiện dữ liệu: khách phải có cả đơn của staff lẫn đơn của người khác
+        int ownInDb = await CountOrdersAsync(id, "u.username = 'staff'");
+        int othersInDb = await CountOrdersAsync(id, "u.username IS DISTINCT FROM 'staff'");
+        Assert.True(ownInDb > 0 && othersInDb > 0, "Khách 0900000003 phải có đơn của staff và của người khác (seed U15)");
 
-        int expectedOwn = await U17TestData.ScalarIntAsync(
-            @"SELECT COUNT(*) FROM orders o JOIN users u ON u.id = o.created_by
-              WHERE o.customer_id = @id AND u.username = 'staff'", ("id", seed.CustomerId));
-        Assert.Equal(expectedOwn, ownOrders.Count);
-        Assert.True(allOrders.Count >= ownOrders.Count);
+        var all = (await admin.GetFromJsonAsync<List<CustomerOrderDto>>($"/api/customers/{id}/orders"))!;
+        var own = (await sales.GetFromJsonAsync<List<CustomerOrderDto>>($"/api/customers/{id}/orders"))!;
 
-        var ownSpending = (await sales.GetFromJsonAsync<CustomerSpendingDto>($"/api/customers/{seed.CustomerId}/spending"))!;
-        decimal expectedSpent = ownOrders.Where(o => o.Status != "Cancelled").Sum(o => o.TotalAmount);
-        Assert.Equal(expectedSpent, ownSpending.TotalSpent);
+        Assert.Equal(ownInDb + othersInDb, all.Count);
+        Assert.Equal(ownInDb, own.Count);
+        Assert.True(all.Count > own.Count, "Admin phải thấy nhiều đơn hơn Sales");
+        Assert.All(own, o => Assert.Contains(o.OrderId, all.Select(a => a.OrderId)));
+
+        var allSpent = (await admin.GetFromJsonAsync<CustomerSpendingDto>($"/api/customers/{id}/spending"))!;
+        var ownSpent = (await sales.GetFromJsonAsync<CustomerSpendingDto>($"/api/customers/{id}/spending"))!;
+        Assert.Equal(await SumSpentAsync(id, "TRUE"), allSpent.TotalSpent);
+        Assert.Equal(await SumSpentAsync(id, "u.username = 'staff'"), ownSpent.TotalSpent);
+        Assert.True(allSpent.TotalSpent > ownSpent.TotalSpent);
+    }
+
+    [Fact]
+    public async Task TC_CUS_13b_Sales_SeesNothing_WhenNoOwnOrders_AndCancelledNotCounted()
+    {
+        var admin = await AsAdmin();
+        var sales = await AsSales();
+        int id = await CustomerIdByPhoneAsync("0900000002");
+
+        Assert.Equal(0, await CountOrdersAsync(id, "u.username = 'staff'"));
+        int cancelledInDb = await CountOrdersAsync(id, "o.status = 'Cancelled'");
+        Assert.True(cancelledInDb > 0, "Khách 0900000002 phải có đơn Cancelled (seed U15)");
+
+        var own = (await sales.GetFromJsonAsync<List<CustomerOrderDto>>($"/api/customers/{id}/orders"))!;
+        Assert.Empty(own);
+        var ownSpent = (await sales.GetFromJsonAsync<CustomerSpendingDto>($"/api/customers/{id}/spending"))!;
+        Assert.Equal(0m, ownSpent.TotalSpent);
+        Assert.Equal(0, ownSpent.ValidOrderCount);
+        Assert.Null(ownSpent.LastOrderDate);
+
+        // Admin thấy đơn hủy trong lịch sử nhưng tổng chi tiêu không cộng đơn hủy
+        var all = (await admin.GetFromJsonAsync<List<CustomerOrderDto>>($"/api/customers/{id}/orders"))!;
+        Assert.Contains(all, o => o.Status == "Cancelled");
+        var allSpent = (await admin.GetFromJsonAsync<CustomerSpendingDto>($"/api/customers/{id}/spending"))!;
+        Assert.Equal(cancelledInDb, allSpent.CancelledOrderCount);
+        Assert.Equal(all.Where(o => o.Status != "Cancelled").Sum(o => o.TotalAmount), allSpent.TotalSpent);
+        Assert.True(allSpent.TotalSpent < all.Sum(o => o.TotalAmount), "Đơn hủy không được cộng vào totalSpent");
     }
 
     // ---------- TC-CUS-14..16: 401 / 403 theo ma trận quyền ----------

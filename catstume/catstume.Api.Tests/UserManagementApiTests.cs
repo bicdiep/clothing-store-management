@@ -146,14 +146,19 @@ public class UserManagementApiTests : ApiTestBase, IAsyncLifetime
     [InlineData("u17test_ok", "Nhân viên", "LONG_UNICODE_PASSWORD", "Sales", "Mật khẩu quá dài")]      // 25 ký tự có dấu = 75 byte
     [InlineData("u17test_ok", "Nhân viên", TestPassword, "SuperAdmin", "Vai trò phải là một trong")]
     [InlineData("u17test_ok", "Nhân viên", TestPassword, null, "Vai trò phải là một trong")]
-    public async Task TC_USR_06_Create_InvalidData_Returns400(string username, string fullName, string password, string? role, string expected)
+    [InlineData("u17test_ok", "Nhân viên", TestPassword, "Sales", "Email không đúng định dạng.", "khongphaimail")]
+    [InlineData("u17test_ok", "Nhân viên", TestPassword, "Sales", "Email không đúng định dạng.", "a b@c.com")]
+    [InlineData("u17test_ok", "Nhân viên", TestPassword, "Sales", "Email tối đa 100 ký tự.", "LONG_EMAIL")]  // 101 ký tự
+    public async Task TC_USR_06_Create_InvalidData_Returns400(string username, string fullName, string password, string? role,
+                                                              string expected, string? email = null)
     {
         if (username == "LONG_USERNAME") username = new string('a', 51);
         if (fullName == "LONG_NAME") fullName = new string('Ữ', 101);
         if (password == "LONG_PASSWORD") password = new string('p', 73);
         if (password == "LONG_UNICODE_PASSWORD") password = new string('ữ', 25);
+        if (email == "LONG_EMAIL") email = new string('a', 95) + "@b.com";
 
-        var res = await (await AsAdmin()).PostAsJsonAsync("/api/users", NewUser(username, fullName, null, password, role));
+        var res = await (await AsAdmin()).PostAsJsonAsync("/api/users", NewUser(username, fullName, email, password, role));
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
         Assert.Contains(expected, await U17TestData.DetailAsync(res));
     }
@@ -245,8 +250,23 @@ public class UserManagementApiTests : ApiTestBase, IAsyncLifetime
         var admin = await AsAdmin();
         var user = await CreateTestUserAsync(admin);
 
-        var weak = await admin.PostAsJsonAsync($"/api/users/{user.Id}/reset-password", new { newPassword = "123" });
-        Assert.Equal(HttpStatusCode.BadRequest, weak.StatusCode);
+        // Mật khẩu mới không hợp lệ: ngắn, toàn khoảng trắng, null, quá 72 byte (ASCII và có dấu)
+        var invalid = new (string? Password, string Expected)[]
+        {
+            ("123", "ít nhất 6 ký tự"),
+            ("        ", "Mật khẩu không được để trống."),
+            (null, "Mật khẩu không được để trống."),
+            (new string('p', 73), "Mật khẩu quá dài"),
+            (new string('ữ', 25), "Mật khẩu quá dài"),   // 25 ký tự nhưng 75 byte UTF-8
+        };
+        foreach (var (pw, expected) in invalid)
+        {
+            var bad = await admin.PostAsJsonAsync($"/api/users/{user.Id}/reset-password", new { newPassword = pw });
+            Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+            Assert.Contains(expected, await U17TestData.DetailAsync(bad));
+        }
+        // Các lần bị từ chối không làm đổi mật khẩu
+        Assert.Equal(HttpStatusCode.OK, (await RawLoginAsync(user.Username, TestPassword)).StatusCode);
 
         var ok = await admin.PostAsJsonAsync($"/api/users/{user.Id}/reset-password", new { newPassword = "DatLai@456" });
         Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
@@ -278,5 +298,37 @@ public class UserManagementApiTests : ApiTestBase, IAsyncLifetime
         var sales = (await admin.GetFromJsonAsync<List<UserDto>>("/api/users?role=sales&isActive=true"))!;
         Assert.NotEmpty(sales);
         Assert.All(sales, u => { Assert.Equal("Sales", u.Role); Assert.True(u.IsActive); });
+    }
+
+    // ---------- TC-USR-13: tìm theo từ khóa (username / họ tên / email, không phân biệt hoa thường) ----------
+    [Fact]
+    public async Task TC_USR_13_Search_ByKeyword()
+    {
+        var admin = await AsAdmin();
+        var user = await CreateTestUserAsync(admin);
+
+        // Theo username, viết hoa
+        var byUsername = (await admin.GetFromJsonAsync<List<UserDto>>($"/api/users?keyword={user.Username.ToUpperInvariant()}"))!;
+        Assert.Single(byUsername);
+        Assert.Equal(user.Id, byUsername[0].Id);
+
+        // Theo họ tên (một phần, viết hoa): "KHO" chỉ có trong họ tên "Nhân viên kho", không có trong username/email
+        var byName = (await admin.GetFromJsonAsync<List<UserDto>>("/api/users?keyword=KHO"))!;
+        Assert.Contains(byName, u => u.Username == "warehouse");
+        Assert.All(byName, u => Assert.Contains("kho", (u.Username + u.FullName + u.Email).ToLowerInvariant()));
+
+        // Theo email: đủ 5 tài khoản demo có đuôi @catstume.local
+        var byEmail = (await admin.GetFromJsonAsync<List<UserDto>>("/api/users?keyword=%40catstume.local"))!;
+        Assert.True(byEmail.Count >= 5);
+        Assert.All(byEmail, u => Assert.EndsWith("@catstume.local", u.Email!, StringComparison.OrdinalIgnoreCase));
+
+        // Kết hợp từ khóa + vai trò
+        var combined = (await admin.GetFromJsonAsync<List<UserDto>>("/api/users?keyword=staff&role=Sales"))!;
+        Assert.Contains(combined, u => u.Username == "staff");
+        Assert.All(combined, u => Assert.Equal("Sales", u.Role));
+
+        // "%" là ký tự thường (đã escape LIKE), không phải "khớp tất cả"; từ khóa không tồn tại => rỗng
+        Assert.Empty((await admin.GetFromJsonAsync<List<UserDto>>("/api/users?keyword=%25"))!);
+        Assert.Empty((await admin.GetFromJsonAsync<List<UserDto>>("/api/users?keyword=khongcotaikhoannay9999"))!);
     }
 }

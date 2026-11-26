@@ -8,6 +8,8 @@
 - **Ngày kiểm thử:** 26/11/2026
 - **Môi trường:** `catstume.Api` (.NET 8) kết nối Supabase PostgreSQL chung (đã chạy `002_final.sql` + `seed.sql` của U15). Gọi HTTP trực tiếp (không qua UI) bằng 4 tài khoản demo: `admin` (Admin), `manager` (Manager), `staff` (Sales), `warehouse` (Warehouse).
 
+> **Hướng dẫn chạy lại từ đầu đến dọn dữ liệu, kèm lỗi thường gặp:** [task-u17-test-run-guide.md](../task-u17-test-run-guide.md)
+
 Mỗi test case trong bảng có **test tự động tương ứng** (tên hàm bắt đầu bằng mã test case), nên cột *Actual result* là kết quả chạy thật, không phải điền tay:
 
 | Phạm vi | File test tự động | Postman |

@@ -36,7 +36,7 @@ namespace catstume.Customers
         // ---------- Hộp thoại (qua DialogHelper) ----------
 
         private Task ShowMessageAsync(string title, string message) =>
-            DialogHelper.ShowInfoAsync(message, title, XamlRoot);
+            DialogHelper.ShowSuccessAsync(message, title, XamlRoot);
 
         private Task<bool> ConfirmAsync(string title, string message) =>
             DialogHelper.ShowConfirmAsync(message, title, "Đồng ý", "Hủy", XamlRoot);

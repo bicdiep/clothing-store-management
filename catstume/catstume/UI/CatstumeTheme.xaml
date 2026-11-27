@@ -591,6 +591,13 @@
     <Style TargetType="TextBox">
         <Setter Property="FontFamily" Value="{StaticResource CatstumeBodyFont}"/>
         <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="Padding" Value="12,8,12,8"/>
+    </Style>
+
+    <Style TargetType="PasswordBox">
+        <Setter Property="FontFamily" Value="{StaticResource CatstumeBodyFont}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="Padding" Value="12,8,12,8"/>
     </Style>
 
     <Style TargetType="AutoSuggestBox">

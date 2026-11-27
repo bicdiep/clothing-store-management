@@ -18,6 +18,8 @@ namespace catstume.Api.Services.Ai.Tools
         public string PayloadJson { get; init; } = "{}";
         public string Summary { get; init; } = string.Empty;
         public AiPendingActionDto? PendingAction { get; init; }
+        public string Status { get; init; } = "allowed";
+        public string? DenyReason { get; init; }
 
         public static AiToolExecutionResult Ok(object payload, string summary, AiPendingActionDto? pendingAction = null) =>
             new()
@@ -27,7 +29,19 @@ namespace catstume.Api.Services.Ai.Tools
                     PropertyNamingPolicy = JsonNamingPolicy.CamelCase
                 }),
                 Summary = summary,
-                PendingAction = pendingAction
+                PendingAction = pendingAction,
+                Status = "allowed"
+            };
+
+        public static AiToolExecutionResult Denied(string reason, object? payload = null) =>
+            new()
+            {
+                PayloadJson = payload != null
+                    ? JsonSerializer.Serialize(payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })
+                    : JsonSerializer.Serialize(new { status = "denied", error = "FORBIDDEN", message = reason }),
+                Summary = reason,
+                Status = "denied",
+                DenyReason = reason
             };
     }
 

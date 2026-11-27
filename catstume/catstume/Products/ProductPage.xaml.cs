@@ -139,37 +139,47 @@ namespace catstume.Products
         /// <summary>Tải danh sách theo bộ lọc và danh sách đầy đủ cho bộ chọn sản phẩm/biến thể.</summary>
         private async Task ReloadProductsAsync()
         {
-            int? selectedVariantProductId = (VariantProductBox.SelectedItem as ProductListItem)?.Product.ProductId;
-            var filter = BuildProductFilter();
-            var results = await Task.Run(() => (
-                Filtered: _service.SearchProducts(filter),
-                All: _service.SearchProducts(new ProductFilter())));
-
-            _suppressVariantSelection = true;
-            bool canEdit = CanManageProducts;
-            bool canToggle = CanToggleProductStatus;
-            _productItems.Clear();
-            foreach (Product product in results.Filtered)
-                _productItems.Add(new ProductListItem(product, canEdit, canToggle));
-            _variantProductItems.Clear();
-            foreach (Product product in results.All)
-                _variantProductItems.Add(new ProductListItem(product, canEdit, canToggle));
-            VariantProductBox.SelectedItem = selectedVariantProductId.HasValue
-                ? _variantProductItems.FirstOrDefault(item => item.Product.ProductId == selectedVariantProductId.Value)
-                : null;
-            _suppressVariantSelection = false;
-            CountText.Text = $"({results.Filtered.Count})";
-            ProductResultsInfoBar.Message = results.Filtered.Count == 0
-                ? BuildNoResultsMessage(filter)
-                : string.Empty;
-            ProductResultsInfoBar.IsOpen = results.Filtered.Count == 0;
-
-            if (VariantProductBox.SelectedItem is ProductListItem selectedItem)
-                ShowVariantEditor(selectedItem.Product);
-            else
+            ProductListLoadingRing.Visibility = Visibility.Visible;
+            ProductListLoadingRing.IsActive = true;
+            try
             {
-                VariantEditorHost.Content = null;
-                VariantPromptText.Visibility = Visibility.Visible;
+                int? selectedVariantProductId = (VariantProductBox.SelectedItem as ProductListItem)?.Product.ProductId;
+                var filter = BuildProductFilter();
+                var results = await Task.Run(() => (
+                    Filtered: _service.SearchProducts(filter),
+                    All: _service.SearchProducts(new ProductFilter())));
+
+                _suppressVariantSelection = true;
+                bool canEdit = CanManageProducts;
+                bool canToggle = CanToggleProductStatus;
+                _productItems.Clear();
+                foreach (Product product in results.Filtered)
+                    _productItems.Add(new ProductListItem(product, canEdit, canToggle));
+                _variantProductItems.Clear();
+                foreach (Product product in results.All)
+                    _variantProductItems.Add(new ProductListItem(product, canEdit, canToggle));
+                VariantProductBox.SelectedItem = selectedVariantProductId.HasValue
+                    ? _variantProductItems.FirstOrDefault(item => item.Product.ProductId == selectedVariantProductId.Value)
+                    : null;
+                _suppressVariantSelection = false;
+                CountText.Text = $"({results.Filtered.Count})";
+                ProductResultsInfoBar.Message = results.Filtered.Count == 0
+                    ? BuildNoResultsMessage(filter)
+                    : string.Empty;
+                ProductResultsInfoBar.IsOpen = results.Filtered.Count == 0;
+
+                if (VariantProductBox.SelectedItem is ProductListItem selectedItem)
+                    ShowVariantEditor(selectedItem.Product);
+                else
+                {
+                    VariantEditorHost.Content = null;
+                    VariantPromptText.Visibility = Visibility.Visible;
+                }
+            }
+            finally
+            {
+                ProductListLoadingRing.Visibility = Visibility.Collapsed;
+                ProductListLoadingRing.IsActive = false;
             }
         }
 
@@ -430,7 +440,7 @@ namespace catstume.Products
         /// <param name="message">Thông tin hoặc lỗi cần hiển thị.</param>
         private async Task ShowMessageAsync(string title, string message)
         {
-            await DialogHelper.ShowInfoAsync(message, title, XamlRoot);
+            await DialogHelper.ShowSuccessAsync(message, title, XamlRoot);
         }
 
         /// <summary>Yêu cầu xác nhận thao tác có ảnh hưởng đến trạng thái dữ liệu.</summary>

@@ -165,7 +165,7 @@
                                  Grid.Column="1"
                                  Background="Transparent"
                                  BorderThickness="0"
-                                 Padding="2,6,4,6"
+                                 Padding="4,6,4,6"
                                  FontSize="13.5"
                                  Foreground="{ThemeResource TextPrimaryBrush}"
                                  PlaceholderText="Tìm áo, váy, phụ kiện..."
@@ -295,6 +295,26 @@
                                 </StackPanel>
                             </Flyout>
                         </Button.Flyout>
+                    </Button>
+
+                    <!-- 2.5 AI Assistant Button (D13) with Cat Mascot -->
+                    <Button x:Name="HeaderAiButton"
+                            Background="{ThemeResource SecondarySoftBrush}"
+                            BorderBrush="{ThemeResource BorderSubtleBrush}"
+                            BorderThickness="1,1,1,2"
+                            CornerRadius="21"
+                            Height="42"
+                            Padding="12,0,15,0"
+                            Click="AiChatToggle_Click"
+                            ToolTipService.ToolTip="Mở Trợ lý Catstume AI">
+                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                            <Image Source="ms-appx:///Assets/Icons/lucky_cat_mascot.svg" Width="22" Height="22" VerticalAlignment="Center"/>
+                            <TextBlock Text="Trợ lý AI"
+                                       FontSize="13"
+                                       FontWeight="ExtraBold"
+                                       Foreground="{ThemeResource SecondaryDarkBrush}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Button>
 
                     <!-- 3. Shopping Cart Candy-Pink Pill Button (Matches Reference: Cart Icon + Total + >) -->
@@ -494,8 +514,8 @@
 
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Spacing="6" Padding="0,0,4,0">
-                            <!-- Nhãn phân hệ Quản trị (Admin) -->
-                            <TextBlock Text="QUẢN TRỊ VIÊN" FontSize="10.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextMutedBrush}" Margin="8,2,0,4"/>
+                            <!-- Nhãn phân hệ Quản trị theo vai trò -->
+                            <TextBlock x:Name="SidebarAdminSectionTitle" Text="QUẢN TRỊ VIÊN" FontSize="10.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextMutedBrush}" Margin="8,2,0,4"/>
 
                             <!-- 0. Dashboard Tổng quan (Diệp phụ trách) -->
                             <Button x:Name="NavDashboard"
@@ -746,13 +766,12 @@
 
                 <InfoBar x:Name="GlobalNotificationBar"
                          IsOpen="False"
-                         IsClosable="False"
-                         Severity="Error"
-                         Title="Thao tác chưa hoàn tất"
+                         IsClosable="True"
+                         Severity="Informational"
+                         Title="Thông báo"
                          HorizontalAlignment="Stretch"
                          VerticalAlignment="Top"
-                         Margin="14"
-                         Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
+                         Margin="14" />
 
                 <!-- Slide-Over Shopping Cart Drawer (Frosted iOS Glass) -->
                 <Grid x:Name="CartDrawerOverlay"
@@ -858,6 +877,160 @@
                             </Border>
                         </Grid>
                     </Border>
+                </Grid>
+
+                <!-- D13: Slide-Over AI Chat Assistant Drawer -->
+                <Grid x:Name="AiChatDrawerOverlay"
+                      Visibility="Collapsed"
+                      Background="#40181826">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="430"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Backdrop click to close -->
+                    <Border Grid.Column="0"
+                            Background="Transparent"
+                            PointerReleased="AiChatBackdrop_PointerReleased"/>
+
+                    <!-- AI Chat Drawer Container with Cloud Background Artwork (Matches Navigation Bar) -->
+                    <Grid Grid.Column="1">
+                        <!-- Cloud Background Artwork Layer -->
+                        <Image Source="ms-appx:///Assets/Elements/background_for_header_homepage.png"
+                               Stretch="UniformToFill"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Stretch"
+                               Opacity="0.95"/>
+
+                        <!-- Soft Dreamy Pastel Cloud Tint Overlay (Matches Top Header Sky Bar) -->
+                        <Border Background="{StaticResource TranslucentSkyHeaderBrush}"/>
+
+                        <!-- AI Chat Drawer Glass Panel -->
+                        <Border x:Name="AiChatDrawerGlassPanel"
+                                Background="#8AFFFFFF"
+                                BorderBrush="{ThemeResource Glass3DBorderBrush}"
+                                BorderThickness="2,0,0,0"
+                                Padding="20,18">
+                            <Grid RowSpacing="12">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Drawer Header -->
+                                <Grid Grid.Row="0">
+                                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <Border Width="42" Height="42" CornerRadius="15" Background="{ThemeResource PrimarySoftBrush}" BorderBrush="{ThemeResource PrimaryPaleBrush}" BorderThickness="1.5">
+                                            <Image Source="ms-appx:///Assets/Icons/lucky_cat_mascot.svg" Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="Trợ lý Catstume AI" FontSize="15" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                                <Border Background="{ThemeResource PrimarySoftBrush}" CornerRadius="6" Padding="6,2">
+                                                    <TextBlock x:Name="AiDrawerRoleBadge" Text="Online" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="Hỏi đáp doanh thu, sản phẩm, tồn kho..." FontSize="11.5" Foreground="{ThemeResource TextMutedBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+                                        <Button x:Name="AiClearHistoryBtn"
+                                                Width="32" Height="32"
+                                                CornerRadius="16"
+                                                Padding="0"
+                                                Background="{ThemeResource SecondarySoftBrush}"
+                                                BorderThickness="0"
+                                                ToolTipService.ToolTip="Xóa lịch sử chat"
+                                                Click="AiClearHistory_Click">
+                                            <Image Source="ms-appx:///Assets/Icons/ai_trash.svg" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Button>
+                                        <Button x:Name="AiDrawerCloseBtn"
+                                                Width="32" Height="32"
+                                                CornerRadius="16"
+                                                Padding="0"
+                                                Background="{ThemeResource PrimaryPaleBrush}"
+                                                BorderThickness="0"
+                                                Click="AiChatClose_Click">
+                                            <Image Source="ms-appx:///Assets/Icons/ai_close.svg" Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Chat Messages Scroll Area -->
+                                <ScrollViewer x:Name="AiChatScrollViewer"
+                                              Grid.Row="1"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel x:Name="AiChatMessagesPanel" Spacing="14">
+                                        <!-- Messages rendered dynamically -->
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <!-- Drawer Footer: Input Box & Send Button -->
+                                <Grid Grid.Row="2" RowSpacing="6">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Denied Alert / Notice Bar -->
+                                    <InfoBar x:Name="AiDeniedNoticeBar"
+                                             Grid.Row="0"
+                                             IsOpen="False"
+                                             Severity="Warning"
+                                             IsClosable="True"
+                                             FontSize="11.5"
+                                             Margin="0,0,0,4"/>
+
+                                    <Border Grid.Row="1"
+                                            Background="{ThemeResource GlassCardBrush}"
+                                            BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                            BorderThickness="1,1,1,2"
+                                            CornerRadius="16"
+                                            Padding="6,4">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBox x:Name="AiChatInputBox"
+                                                     Grid.Column="0"
+                                                     PlaceholderText="Nhập câu hỏi... (Enter để gửi)"
+                                                     BorderThickness="0"
+                                                     Background="Transparent"
+                                                     FontSize="13"
+                                                     VerticalAlignment="Center"
+                                                     Padding="8,6,8,6"
+                                                     KeyDown="AiChatInputBox_KeyDown"/>
+
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <ProgressRing x:Name="AiChatLoadingRing"
+                                                              Width="22" Height="22"
+                                                              IsActive="False"
+                                                              Visibility="Collapsed"
+                                                              Foreground="{ThemeResource PrimaryBrush}"/>
+
+                                                <Button x:Name="AiChatSendBtn"
+                                                        Width="36" Height="36"
+                                                        CornerRadius="18"
+                                                        Padding="0"
+                                                        Background="{StaticResource PrimaryGradientBrush}"
+                                                        BorderBrush="{StaticResource Primary3DLipBrush}"
+                                                        BorderThickness="1,1,1,2"
+                                                        Click="AiChatSend_Click"
+                                                        ToolTipService.ToolTip="Gửi tin nhắn">
+                                                    <Image Source="ms-appx:///Assets/Icons/ai_send.svg" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
             </Grid>
         </Grid>

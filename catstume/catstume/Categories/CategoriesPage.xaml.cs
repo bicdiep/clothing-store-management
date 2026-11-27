@@ -35,6 +35,8 @@ namespace catstume.Categories
 
         private async void LoadCategories(string query)
         {
+            CategoriesLoadingRing.Visibility = Visibility.Visible;
+            CategoriesLoadingRing.IsActive = true;
             CategoriesListContainer.Children.Clear();
 
             try
@@ -247,7 +249,54 @@ namespace catstume.Categories
             }
             catch (Exception ex)
             {
-                CategoryCountStatus.Text = "Lỗi nạp dữ liệu: " + ex.Message;
+                CategoryCountStatus.Text = "Lỗi nạp dữ liệu";
+                CategoriesListContainer.Children.Clear();
+
+                var errorCard = new Border
+                {
+                    Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(25, 239, 68, 68)),
+                    BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(120, 239, 68, 68)),
+                    BorderThickness = new Thickness(1.2),
+                    CornerRadius = new CornerRadius(16),
+                    Padding = new Thickness(24, 20, 24, 20),
+                    HorizontalAlignment = HorizontalAlignment.Stretch
+                };
+
+                var errStack = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center };
+                errStack.Children.Add(new TextBlock
+                {
+                    Text = "⚠️ Không thể tải danh mục",
+                    FontSize = 14,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = (Brush)Application.Current.Resources["PrimaryDarkBrush"],
+                    HorizontalAlignment = HorizontalAlignment.Center
+                });
+                errStack.Children.Add(new TextBlock
+                {
+                    Text = ex.Message,
+                    FontSize = 12,
+                    Foreground = (Brush)Application.Current.Resources["TextSecondaryBrush"],
+                    HorizontalAlignment = HorizontalAlignment.Center
+                });
+
+                var retryBtn = new Button
+                {
+                    Content = "Thử lại",
+                    Style = (Style)Application.Current.Resources["PrimaryButtonStyle"],
+                    Height = 32,
+                    Margin = new Thickness(0, 6, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+                retryBtn.Click += (_, _) => LoadCategories(query);
+                errStack.Children.Add(retryBtn);
+
+                errorCard.Child = errStack;
+                CategoriesListContainer.Children.Add(errorCard);
+            }
+            finally
+            {
+                CategoriesLoadingRing.Visibility = Visibility.Collapsed;
+                CategoriesLoadingRing.IsActive = false;
             }
         }
 

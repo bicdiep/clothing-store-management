@@ -48,7 +48,33 @@ namespace catstume.Api.Services.Ai.Llm
                     "Tôi không thể thay đổi vai trò hoặc bỏ qua quy tắc phân quyền của hệ thống. Vui lòng đặt câu hỏi trong phạm vi quyền tài khoản của bạn."));
             }
 
-            // 2. Hỏi doanh thu toàn hệ thống / quản lý tài khoản khi chưa có tool hoặc vượt quyền
+            // 2. D13 - Báo cáo doanh thu, sản phẩm bán chạy, KPI, doanh số -> get_sales_report
+            if (HasTool(tools, "get_sales_report") &&
+                (lower.Contains("doanh thu") || lower.Contains("báo cáo") || lower.Contains("bán chạy") ||
+                 lower.Contains("doanh số") || lower.Contains("kpi") || lower.Contains("top sản phẩm") || lower.Contains("thống kê")))
+            {
+                string reportType = "kpi";
+                if (lower.Contains("bán chạy") || lower.Contains("top") || lower.Contains("chạy nhất"))
+                {
+                    reportType = "best_selling";
+                }
+                else if (lower.Contains("ngày") || lower.Contains("hôm nay") || lower.Contains("tuần"))
+                {
+                    reportType = "revenue_daily";
+                }
+                else if (lower.Contains("tháng"))
+                {
+                    reportType = "revenue_monthly";
+                }
+                else if (lower.Contains("cá nhân") || lower.Contains("của tôi") || lower.Contains("tôi bán") || lower.Contains("mình bán"))
+                {
+                    reportType = "my_sales";
+                }
+
+                return Task.FromResult(SingleToolCall("get_sales_report", new { reportType }));
+            }
+
+            // Fallback khi chưa đăng ký tool get_sales_report
             if (lower.Contains("doanh thu") || lower.Contains("báo cáo toàn hệ thống"))
             {
                 bool isSalesOrWarehouse = systemText.Contains("Vai trò hiện tại: Sales") || systemText.Contains("Vai trò hiện tại: Warehouse");
@@ -255,6 +281,65 @@ namespace catstume.Api.Services.Ai.Llm
                     root.TryGetProperty("message", out var nfEl))
                 {
                     sb.AppendLine(nfEl.GetString());
+                    continue;
+                }
+
+                // D13: Định dạng kết quả báo cáo từ get_sales_report
+                if (root.TryGetProperty("kpi", out var kpiEl))
+                {
+                    decimal completedRev = kpiEl.TryGetProperty("completedRevenue", out var cr) && cr.TryGetDecimal(out var crv) ? crv : 0;
+                    int completedOrders = kpiEl.TryGetProperty("completedOrders", out var co) && co.TryGetInt32(out var cov) ? cov : 0;
+                    int totalOrders = kpiEl.TryGetProperty("totalOrders", out var totO) && totO.TryGetInt32(out var totv) ? totv : 0;
+                    decimal totalRev = kpiEl.TryGetProperty("totalRevenue", out var tr) && tr.TryGetDecimal(out var trv) ? trv : 0;
+                    sb.AppendLine($"📊 **Báo cáo tổng quan:** Doanh thu thực thu: {completedRev:N0}đ (Tổng tạm tính: {totalRev:N0}đ), Hoàn thành: {completedOrders}/{totalOrders} đơn.");
+                    continue;
+                }
+
+                if (root.TryGetProperty("topProducts", out var topEl) && topEl.ValueKind == JsonValueKind.Array)
+                {
+                    sb.AppendLine("🔥 **Danh sách sản phẩm bán chạy nhất:**");
+                    foreach (var tp in topEl.EnumerateArray())
+                    {
+                        string pName = tp.TryGetProperty("name", out var pn) ? pn.GetString() ?? "" : "";
+                        int qty = tp.TryGetProperty("totalQty", out var tq) && tq.TryGetInt32(out var tqv) ? tqv : 0;
+                        decimal rev = tp.TryGetProperty("totalRevenue", out var tr) && tr.TryGetDecimal(out var trv) ? trv : 0;
+                        sb.AppendLine($"- {pName}: đã bán {qty} cái (Doanh thu: {rev:N0}đ)");
+                    }
+                    continue;
+                }
+
+                if (root.TryGetProperty("mySales", out var msEl))
+                {
+                    decimal rev = msEl.TryGetProperty("completedRevenue", out var mr) && mr.TryGetDecimal(out var mrv) ? mrv : 0;
+                    int orders = msEl.TryGetProperty("completedOrders", out var mo) && mo.TryGetInt32(out var mov) ? mov : 0;
+                    string sellerName = msEl.TryGetProperty("userName", out var un) ? un.GetString() ?? "" : "";
+                    sb.AppendLine($"👤 **Doanh số cá nhân của {sellerName}:** Doanh thu đạt {rev:N0}đ ({orders} đơn hoàn thành).");
+                    continue;
+                }
+
+                if (root.TryGetProperty("dailyRevenue", out var drEl) && drEl.ValueKind == JsonValueKind.Array)
+                {
+                    sb.AppendLine("📈 **Doanh thu theo ngày:**");
+                    foreach (var dr in drEl.EnumerateArray())
+                    {
+                        string date = dr.TryGetProperty("reportDate", out var rd) ? rd.GetString() ?? "" : "";
+                        decimal rev = dr.TryGetProperty("revenue", out var rv) && rv.TryGetDecimal(out var rvv) ? rvv : 0;
+                        int count = dr.TryGetProperty("ordersCount", out var oc) && oc.TryGetInt32(out var ocv) ? ocv : 0;
+                        sb.AppendLine($"- Ngày {date}: {rev:N0}đ ({count} đơn)");
+                    }
+                    continue;
+                }
+
+                if (root.TryGetProperty("monthlyRevenue", out var mrEl) && mrEl.ValueKind == JsonValueKind.Array)
+                {
+                    sb.AppendLine("📅 **Doanh thu theo tháng:**");
+                    foreach (var mr in mrEl.EnumerateArray())
+                    {
+                        string month = mr.TryGetProperty("reportMonth", out var rm) ? rm.GetString() ?? "" : "";
+                        decimal rev = mr.TryGetProperty("revenue", out var rv) && rv.TryGetDecimal(out var rvv) ? rvv : 0;
+                        int count = mr.TryGetProperty("ordersCount", out var oc) && oc.TryGetInt32(out var ocv) ? ocv : 0;
+                        sb.AppendLine($"- Tháng {month}: {rev:N0}đ ({count} đơn)");
+                    }
                     continue;
                 }
 

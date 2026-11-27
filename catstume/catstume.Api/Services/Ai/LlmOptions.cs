@@ -23,7 +23,9 @@ namespace catstume.Api.Services.Ai
         public int MaxToolIterations { get; set; } = 5;
 
         public bool IsMockProvider =>
-            string.Equals(Provider, ProviderMock, StringComparison.OrdinalIgnoreCase);
+            string.Equals(Provider, ProviderMock, StringComparison.OrdinalIgnoreCase) ||
+            string.IsNullOrWhiteSpace(ApiKey) ||
+            ApiKey.Equals("your_llm_api_key_here", StringComparison.OrdinalIgnoreCase);
 
         public static LlmOptions FromEnvironment()
         {

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46">
+  <!-- Circular container background -->
+  <circle cx="23" cy="23" r="21.5" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2"/>
+  
+  <!-- Body -->
+  <ellipse cx="23" cy="33" rx="14" ry="10" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2"/>
+
+  <!-- Left Ear -->
+  <polygon points="10,16 7,4 18,10" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="11,14 9,8 16,11" fill="#F43F6E"/>
+
+  <!-- Right Ear -->
+  <polygon points="36,16 39,4 28,10" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="35,14 37,8 30,11" fill="#F43F6E"/>
+
+  <!-- Head -->
+  <ellipse cx="23" cy="19" rx="15" ry="12" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2"/>
+
+  <!-- Happy closed eyes -->
+  <path d="M 14,17 Q 16.5,14 19,17" stroke="#181826" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <path d="M 27,17 Q 29.5,14 32,17" stroke="#181826" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+  <!-- Blush cheeks -->
+  <ellipse cx="14.25" cy="21.5" rx="2.75" ry="1.5" fill="#FF94B8" opacity="0.85"/>
+  <ellipse cx="31.75" cy="21.5" rx="2.75" ry="1.5" fill="#FF94B8" opacity="0.85"/>
+
+  <!-- Nose & Smile -->
+  <polygon points="23,19.5 21.5,18 24.5,18" fill="#D81B60"/>
+  <path d="M 20,21 Q 23,23.5 23,21 Q 23,23.5 26,21" stroke="#181826" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+
+  <!-- Raspberry Collar & Golden Bell -->
+  <path d="M 14,28 Q 23,32 32,28" stroke="#D81B60" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  <circle cx="23" cy="31" r="3" fill="#FBBF24" stroke="#D97706" stroke-width="0.8"/>
+
+  <!-- Waving Paw (Left) -->
+  <g transform="translate(3, 16) rotate(-20 7.6 12)">
+    <rect x="0" y="0" width="9.5" height="15" rx="4.75" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2"/>
+    <ellipse cx="4.75" cy="4" rx="2" ry="1.5" fill="#FF94B8"/>
+  </g>
+</svg>

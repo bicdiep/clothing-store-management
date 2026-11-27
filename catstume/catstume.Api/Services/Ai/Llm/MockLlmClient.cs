@@ -61,6 +61,71 @@ namespace catstume.Api.Services.Ai.Llm
                     "Hiện tại công cụ báo cáo doanh thu (get_sales_report) chưa được đăng ký trên máy chủ AI. Tôi không thể cung cấp số liệu nếu chưa có dữ liệu thật từ hệ thống."));
             }
 
+            // K15. Ý định tạo đơn / đặt hàng -> create_order (Proposal only, Warehouse bị RBAC Gate chặn thật)
+            if (HasTool(tools, "create_order") &&
+                (lower.Contains("tạo đơn") || lower.Contains("lập đơn") || lower.Contains("đặt hàng") || lower.Contains("mua giúp") || lower.Contains("lập hóa đơn") || (lower.Contains("mua") && !lower.Contains("lịch sử mua"))))
+            {
+                var args = new Dictionary<string, object?>();
+                var phone = PhoneRegex.Match(userText);
+                var idMatch = ProductIdRegex.Match(userText);
+                if (phone.Success)
+                {
+                    args["customerKeyword"] = phone.Value;
+                }
+                else if (idMatch.Success && int.TryParse(idMatch.Groups[1].Value, out int cid) && (lower.Contains("khách") || lower.Contains("customer")))
+                {
+                    args["customerId"] = cid;
+                }
+
+                if (lower.Contains("chuyển khoản")) args["paymentMethod"] = "Transfer";
+                else if (lower.Contains("thẻ")) args["paymentMethod"] = "Card";
+                else args["paymentMethod"] = "Cash";
+
+                var qtyMatch = Regex.Match(userText, @"(?:\b)(\d+)\s*(?:cái|chiếc|món|sp|hộp|áo|quần|túi|mũ)\b", RegexOptions.IgnoreCase);
+                int qty = qtyMatch.Success && int.TryParse(qtyMatch.Groups[1].Value, out int q) ? q : 1;
+
+                var varMatch = Regex.Match(userText, @"(?:biến thể|variant)\s*(?:mã|id|#)?\s*(\d+)", RegexOptions.IgnoreCase);
+                int? variantId = varMatch.Success && int.TryParse(varMatch.Groups[1].Value, out int vid) ? vid : null;
+
+                string? sku = null;
+                var skuMatch = Regex.Match(userText, @"\b([A-Z0-9]{3,}-[A-Z0-9]+(?:-[A-Z0-9]+)?)\b");
+                if (skuMatch.Success)
+                {
+                    sku = skuMatch.Groups[1].Value;
+                }
+
+                string? size = null;
+                var sizeMatch = Regex.Match(userText, @"\bsize\s*([SMLX0-9]+)\b", RegexOptions.IgnoreCase);
+                if (sizeMatch.Success) size = sizeMatch.Groups[1].Value.ToUpperInvariant();
+
+                string? color = null;
+                foreach (var c in new[] { "đen", "trắng", "xanh", "đỏ", "vàng", "hồng", "xám", "navy", "be" })
+                {
+                    if (lower.Contains(c)) { color = c; break; }
+                }
+
+                string? productName = null;
+                if (lower.Contains("túi tote")) productName = "Túi tote canvas";
+                else if (lower.Contains("mũ lưỡi trai")) productName = "Mũ lưỡi trai Catstume";
+                else if (lower.Contains("áo thun")) productName = "Áo thun Basic Cotton";
+                else if (lower.Contains("quần short")) productName = "Quần short thể thao";
+                else if (lower.Contains("sơ mi")) productName = "Áo sơ mi";
+                else if (!variantId.HasValue && string.IsNullOrEmpty(sku))
+                {
+                    productName = ExtractKeyword(userText, "tạo đơn hàng", "tạo đơn", "lập đơn", "đặt hàng", "mua giúp", "mua", "cho khách", "khách", "thanh toán", "tiền mặt", "chuyển khoản", "thẻ");
+                }
+
+                var item = new Dictionary<string, object?> { ["quantity"] = qty };
+                if (variantId.HasValue) item["variantId"] = variantId.Value;
+                if (!string.IsNullOrEmpty(sku)) item["sku"] = sku;
+                if (!string.IsNullOrEmpty(productName)) item["productName"] = productName;
+                if (!string.IsNullOrEmpty(size)) item["size"] = size;
+                if (!string.IsNullOrEmpty(color)) item["color"] = color;
+
+                args["items"] = new[] { item };
+                return Task.FromResult(SingleToolCall("create_order", args));
+            }
+
             // U16-a. Lịch sử mua / chi tiêu của khách -> get_customer_orders (Warehouse bị RBAC Gate chặn thật)
             if (HasTool(tools, "get_customer_orders") && lower.Contains("khách") &&
                 (lower.Contains("đơn") || lower.Contains("lịch sử mua") || lower.Contains("chi tiêu") || lower.Contains("mua hàng")))
@@ -222,6 +287,23 @@ namespace catstume.Api.Services.Ai.Llm
                         ? msgEl.GetString() ?? "Bạn không có quyền thực hiện thao tác này."
                         : "Bạn không có quyền thực hiện thao tác này.";
                     sb.AppendLine($"Xin lỗi, yêu cầu bị từ chối: {denyMsg}");
+                    continue;
+                }
+
+                if (root.TryGetProperty("isProposal", out var isProp) && isProp.GetBoolean())
+                {
+                    decimal total = root.TryGetProperty("totalAmount", out var tEl) && tEl.TryGetDecimal(out var td) ? td : 0;
+                    string cName = root.TryGetProperty("customerName", out var cnEl) && cnEl.ValueKind == JsonValueKind.String ? cnEl.GetString()! : "Khách vãng lai";
+                    int count = root.TryGetProperty("totalItems", out var tiEl) && tiEl.TryGetInt32(out var tiv) ? tiv : 1;
+                    sb.AppendLine($"Tôi đã lập bản thảo đề xuất tạo đơn hàng cho **{cName}** gồm {count} sản phẩm với tổng tiền tạm tính là **{total:N0}đ**.");
+                    sb.AppendLine("Vui lòng kiểm tra lại thông tin chi tiết trên thẻ xác nhận và nhấn nút **'Xác nhận tạo đơn'** trên giao diện để hoàn tất tạo đơn vào hệ thống.");
+                    continue;
+                }
+
+                if (root.TryGetProperty("insufficientStock", out var isStock) && isStock.GetBoolean())
+                {
+                    string stockWarning = root.TryGetProperty("message", out var mEl) && mEl.ValueKind == JsonValueKind.String ? mEl.GetString()! : "Không đủ tồn kho để lập đơn.";
+                    sb.AppendLine($"Không thể lập đề xuất đơn hàng do tồn kho không đủ: {stockWarning}");
                     continue;
                 }
 

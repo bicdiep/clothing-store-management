@@ -1,0 +1,570 @@
+{
+  "info": {
+    "name": "Catstume - K16 Products, Variants & Inventory",
+    "description": "Bộ kiểm thử Postman cho module Sản phẩm, Biến thể và Tồn kho (17 endpoints, gồm kiểm thử hợp lệ, không hợp lệ, biên và ma trận RBAC 401/403 cho 4 vai trò).\n\nCách chạy: bật catstume.Api (http://localhost:5000), import collection và chạy Collection Runner (hoặc newman) theo thứ tự từ mục 0 đến mục 4. Lưu ý: mục 1 tạo 1 sản phẩm tạm (sau đó chuyển Inactive) và mục 3 điều chỉnh lại tồn kho biến thể #174 về đúng giá trị ban đầu.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "adminToken", "value": "" },
+    { "key": "managerToken", "value": "" },
+    { "key": "salesToken", "value": "" },
+    { "key": "warehouseToken", "value": "" },
+    { "key": "tempProductId", "value": "" },
+    { "key": "tempVariantId", "value": "" },
+    { "key": "uniqueSku", "value": "" },
+    { "key": "origVariant174Stock", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Đăng nhập 4 vai trò",
+      "item": [
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"Admin@123\"}" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Login Admin 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('adminToken', pm.response.json().token);"
+            ]}
+          }]
+        },
+        {
+          "name": "Login Manager",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\"username\":\"manager\",\"password\":\"Manager@123\"}" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Login Manager 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('managerToken', pm.response.json().token);"
+            ]}
+          }]
+        },
+        {
+          "name": "Login Sales (staff)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\"username\":\"staff\",\"password\":\"Staff@123\"}" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Login Sales 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('salesToken', pm.response.json().token);"
+            ]}
+          }]
+        },
+        {
+          "name": "Login Warehouse",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\"username\":\"warehouse\",\"password\":\"Warehouse@123\"}" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Login Warehouse 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('warehouseToken', pm.response.json().token);"
+            ]}
+          }]
+        }
+      ]
+    },
+    {
+      "name": "1. Products CRUD, Search & Validation",
+      "item": [
+        {
+          "name": "GET /api/products/categories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{salesToken}}" }],
+            "url": "{{baseUrl}}/api/products/categories"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Có ít nhất 5 danh mục', () => pm.expect(pm.response.json().length).to.be.at.least(5));"
+          ]}}]
+        },
+        {
+          "name": "GET /api/products (Lọc kết hợp giá & trạng thái)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{salesToken}}" }],
+            "url": "{{baseUrl}}/api/products?keyword=tote&minPrice=100000&maxPrice=200000&isActive=true"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "const arr = pm.response.json();",
+            "pm.test('Tìm thấy SP phù hợp', () => pm.expect(arr.length).to.be.above(0));",
+            "pm.test('Đúng khoảng giá và Active', () => arr.forEach(p => { pm.expect(p.price).to.be.within(100000, 200000); pm.expect(p.isActive).to.eql(true); }));"
+          ]}}]
+        },
+        {
+          "name": "GET /api/products (Không tìm thấy trả mảng rỗng)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{salesToken}}" }],
+            "url": "{{baseUrl}}/api/products?keyword=xyzxyz_k16_not_found"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Mảng rỗng', () => pm.expect(pm.response.json()).to.eql([]));"
+          ]}}]
+        },
+        {
+          "name": "GET /api/products/25 (Chi tiết kèm biến thể)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{salesToken}}" }],
+            "url": "{{baseUrl}}/api/products/25"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Có danh sách biến thể', () => pm.expect(pm.response.json().variants).to.be.an('array').and.not.empty);"
+          ]}}]
+        },
+        {
+          "name": "POST /api/products (Invalid: giá = 0 -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products",
+            "body": { "mode": "raw", "raw": "{\"categoryId\":1,\"name\":\"SP Lỗi Giá 0\",\"price\":0,\"isActive\":true}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 400 ProblemDetails', () => pm.response.to.have.status(400));"
+          ]}}]
+        },
+        {
+          "name": "POST /api/products (Valid -> 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products",
+            "body": { "mode": "raw", "raw": "{\"categoryId\":1,\"name\":\"  SP K16 Postman Test  \",\"brand\":\"Catstume\",\"price\":199000,\"isActive\":true}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 201', () => pm.response.to.have.status(201));",
+            "const d = pm.response.json();",
+            "pm.test('Đã trim tên', () => pm.expect(d.name).to.eql('SP K16 Postman Test'));",
+            "pm.collectionVariables.set('tempProductId', String(d.productId));"
+          ]}}]
+        },
+        {
+          "name": "PUT /api/products/{{tempProductId}} (Update -> 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/{{tempProductId}}",
+            "body": { "mode": "raw", "raw": "{\"categoryId\":1,\"name\":\"SP K16 Postman Updated\",\"price\":249000,\"isActive\":true}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Cập nhật đúng giá', () => pm.expect(pm.response.json().price).to.eql(249000));"
+          ]}}]
+        },
+        {
+          "name": "DELETE /api/products/{{tempProductId}} (Soft delete -> 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/products/{{tempProductId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 204', () => pm.response.to.have.status(204));"
+          ]}}]
+        },
+        {
+          "name": "PUT /api/products/{{tempProductId}}/status (Warehouse mở bán lại -> 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{warehouseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/{{tempProductId}}/status",
+            "body": { "mode": "raw", "raw": "{\"isActive\":true}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('isActive = true', () => pm.expect(pm.response.json().isActive).to.eql(true));"
+          ]}}]
+        },
+        {
+          "name": "GET /api/products/9999999 (Not Found -> 404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/products/9999999"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 404', () => pm.response.to.have.status(404));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "2. Variants CRUD & Constraints",
+      "item": [
+        {
+          "name": "POST Variants (Invalid: SKU rỗng -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/{{tempProductId}}/variants",
+            "body": { "mode": "raw", "raw": "{\"sku\":\"\",\"size\":\"M\",\"color\":\"Đen\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));"
+          ]}}]
+        },
+        {
+          "name": "POST Variants (Valid -> 201, tồn đầu = 0)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.collectionVariables.set('uniqueSku', 'K16PM-' + Date.now().toString().slice(-6));"
+              ]}
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                "const v = pm.response.json();",
+                "pm.test('Tồn ban đầu = 0', () => pm.expect(v.stockQuantity).to.eql(0));",
+                "pm.collectionVariables.set('tempVariantId', String(v.variantId));"
+              ]}
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/{{tempProductId}}/variants",
+            "body": { "mode": "raw", "raw": "{\"sku\":\"{{uniqueSku}}\",\"size\":\"M\",\"color\":\"Đen\"}" }
+          }
+        },
+        {
+          "name": "POST Variants (Trùng size+màu không phân biệt hoa thường -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/{{tempProductId}}/variants",
+            "body": { "mode": "raw", "raw": "{\"sku\":\"{{uniqueSku}}-2\",\"size\":\"m\",\"color\":\"đen\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));"
+          ]}}]
+        },
+        {
+          "name": "GET /api/variants/{{tempVariantId}}",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{salesToken}}" }],
+            "url": "{{baseUrl}}/api/variants/{{tempVariantId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));"
+          ]}}]
+        },
+        {
+          "name": "PUT /api/products/{{tempProductId}}/variants/{{tempVariantId}}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/{{tempProductId}}/variants/{{tempVariantId}}",
+            "body": { "mode": "raw", "raw": "{\"sku\":\"{{uniqueSku}}-U\",\"size\":\"L\",\"color\":\"Xanh\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Đổi màu giữ tồn = 0', () => pm.expect(pm.response.json().stockQuantity).to.eql(0));"
+          ]}}]
+        },
+        {
+          "name": "DELETE Variant chưa giao dịch -> 204 & Soft-delete temp Product",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/products/{{tempProductId}}/variants/{{tempVariantId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 204', () => pm.response.to.have.status(204));"
+          ]}}]
+        },
+        {
+          "name": "Cleanup: đặt tempProductId về Inactive",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/{{tempProductId}}/status",
+            "body": { "mode": "raw", "raw": "{\"isActive\":false}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "3. Inventory & Low-Stock",
+      "item": [
+        {
+          "name": "GET /api/inventory",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{warehouseToken}}" }],
+            "url": "{{baseUrl}}/api/inventory"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Có danh sách biến thể kho', () => pm.expect(pm.response.json().length).to.be.above(0));"
+          ]}}]
+        },
+        {
+          "name": "GET /api/variants/174 (Lưu tồn gốc để hoàn trả)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{warehouseToken}}" }],
+            "url": "{{baseUrl}}/api/variants/174"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('origVariant174Stock', String(pm.response.json().stockQuantity));"
+          ]}}]
+        },
+        {
+          "name": "POST /api/inventory/receive (Nhập +1 cho #174 -> 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{warehouseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/inventory/receive",
+            "body": { "mode": "raw", "raw": "{\"variantId\":174,\"quantity\":1,\"note\":\"K16 Postman receive\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "const expected = Number(pm.collectionVariables.get('origVariant174Stock')) + 1;",
+            "pm.test('Tồn tăng thêm 1', () => pm.expect(pm.response.json().newStockQuantity).to.eql(expected));"
+          ]}}]
+        },
+        {
+          "name": "POST /api/inventory/adjust (Trả tồn #174 về gốc -> 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{warehouseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/inventory/adjust",
+            "body": { "mode": "raw", "raw": "{\"variantId\":174,\"targetStock\":{{origVariant174Stock}},\"note\":\"K16 Postman restore\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "const expected = Number(pm.collectionVariables.get('origVariant174Stock'));",
+            "pm.test('Tồn về đúng gốc', () => pm.expect(pm.response.json().newStockQuantity).to.eql(expected));"
+          ]}}]
+        },
+        {
+          "name": "POST /api/inventory/receive (Biên: SL = 0 -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{warehouseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/inventory/receive",
+            "body": { "mode": "raw", "raw": "{\"variantId\":174,\"quantity\":0}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));"
+          ]}}]
+        },
+        {
+          "name": "POST /api/inventory/adjust (Biên: tồn âm -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{warehouseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/inventory/adjust",
+            "body": { "mode": "raw", "raw": "{\"variantId\":174,\"targetStock\":-1}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));"
+          ]}}]
+        },
+        {
+          "name": "GET /api/inventory/movements?variantId=174&limit=5",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{warehouseToken}}" }],
+            "url": "{{baseUrl}}/api/inventory/movements?variantId=174&limit=5"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Có lịch sử biến động', () => pm.expect(pm.response.json().length).to.be.above(0));"
+          ]}}]
+        },
+        {
+          "name": "GET /api/products/low-stock?threshold=10 (Warehouse -> 200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{warehouseToken}}" }],
+            "url": "{{baseUrl}}/api/products/low-stock?threshold=10"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Mọi dòng đều <= 10 và Active', () => pm.response.json().forEach(i => { pm.expect(i.stockQuantity).to.be.at.most(10); pm.expect(i.isActive).to.eql(true); }));"
+          ]}}]
+        },
+        {
+          "name": "GET /api/products/low-stock?threshold=-1 (Biên âm -> 400)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{warehouseToken}}" }],
+            "url": "{{baseUrl}}/api/products/low-stock?threshold=-1"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "4. RBAC Matrix 401/403",
+      "item": [
+        {
+          "name": "NoToken GET /api/products -> 401",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 401', () => pm.response.to.have.status(401));"
+          ]}}]
+        },
+        {
+          "name": "Warehouse DELETE /api/products/25 -> 403",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{warehouseToken}}" }],
+            "url": "{{baseUrl}}/api/products/25"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 403', () => pm.response.to.have.status(403));"
+          ]}}]
+        },
+        {
+          "name": "Warehouse POST /api/products/25/variants -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{warehouseToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/25/variants",
+            "body": { "mode": "raw", "raw": "{\"sku\":\"NO\",\"size\":\"M\",\"color\":\"Đen\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 403', () => pm.response.to.have.status(403));"
+          ]}}]
+        },
+        {
+          "name": "Sales PUT /api/products/25/status -> 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{salesToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/products/25/status",
+            "body": { "mode": "raw", "raw": "{\"isActive\":false}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 403', () => pm.response.to.have.status(403));"
+          ]}}]
+        },
+        {
+          "name": "Sales GET /api/products/low-stock -> 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{salesToken}}" }],
+            "url": "{{baseUrl}}/api/products/low-stock?threshold=10"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 403', () => pm.response.to.have.status(403));"
+          ]}}]
+        },
+        {
+          "name": "Sales POST /api/inventory/receive -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{salesToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/inventory/receive",
+            "body": { "mode": "raw", "raw": "{\"variantId\":174,\"quantity\":1}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 403', () => pm.response.to.have.status(403));"
+          ]}}]
+        },
+        {
+          "name": "Sales POST /api/inventory/adjust -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{salesToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/inventory/adjust",
+            "body": { "mode": "raw", "raw": "{\"variantId\":174,\"targetStock\":5}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 403', () => pm.response.to.have.status(403));"
+          ]}}]
+        }
+      ]
+    }
+  ]
+}

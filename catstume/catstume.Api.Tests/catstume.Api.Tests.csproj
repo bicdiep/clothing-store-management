@@ -25,4 +25,8 @@
     <ProjectReference Include="..\catstume.Api\catstume.Api.csproj" />
   </ItemGroup>
 
+  <Target Name="RemoveTestHostExe" AfterTargets="Build">
+    <Delete Files="$(TargetDir)testhost.exe;$(TargetDir)testhost.x86.exe" />
+  </Target>
+
 </Project>

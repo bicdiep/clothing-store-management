@@ -1,0 +1,1068 @@
+{
+	"info": {
+		"_postman_id": "c8e2b814-7d5a-4933-bf58-9a2cfb8c5f21",
+		"name": "Catstume - Reports & Categories API Test Collection (Task D15)",
+		"description": "Bộ Postman Collection kiểm thử toàn diện module Báo cáo & Thống kê (ReportsController) và Danh mục (CategoriesController) trong đồ án Catstume.\nPhụ trách: Dương Thị Bích Diệp (Task D15).\nBao gồm đầy đủ 8 endpoints Báo cáo, các ca kiểm thử giá trị biên, đối chiếu dữ liệu seed U15, kiểm thử RBAC 4 vai trò (Admin, Manager, Sales, Warehouse) và xử lý không token/token sai.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000/api",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "manager_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "sales_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "sales2_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "warehouse_token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "00. Auth Setup (Lấy Token các vai trò)",
+			"item": [
+				{
+					"name": "0.1 Đăng nhập Admin (admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"admin_token\", jsonData.token);",
+									"pm.test(\"Role is Admin\", function () {",
+									"    pm.expect(jsonData.user.role).to.eql(\"Admin\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"admin\",\n    \"password\": \"Admin@123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "0.2 Đăng nhập Manager (manager)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"manager_token\", jsonData.token);",
+									"pm.test(\"Role is Manager\", function () {",
+									"    pm.expect(jsonData.user.role).to.eql(\"Manager\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"manager\",\n    \"password\": \"Manager@123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "0.3 Đăng nhập Sales 1 (staff)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"sales_token\", jsonData.token);",
+									"pm.test(\"Role is Sales\", function () {",
+									"    pm.expect(jsonData.user.role).to.eql(\"Sales\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"staff\",\n    \"password\": \"Staff@123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "0.4 Đăng nhập Sales 2 (staff2)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"sales2_token\", jsonData.token);",
+									"pm.test(\"Role is Sales\", function () {",
+									"    pm.expect(jsonData.user.role).to.eql(\"Sales\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"staff2\",\n    \"password\": \"Staff2@123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "0.5 Đăng nhập Warehouse (warehouse)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"warehouse_token\", jsonData.token);",
+									"pm.test(\"Role is Warehouse\", function () {",
+									"    pm.expect(jsonData.user.role).to.eql(\"Warehouse\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"warehouse\",\n    \"password\": \"Warehouse@123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "01. Báo cáo Tổng quan (Admin & Manager)",
+			"item": [
+				{
+					"name": "1.1 GET /api/reports/kpi (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var json = pm.response.json();",
+									"pm.test(\"KPI Schema contains required metrics\", function () {",
+									"    pm.expect(json).to.have.property(\"totalRevenue\");",
+									"    pm.expect(json).to.have.property(\"completedRevenue\");",
+									"    pm.expect(json).to.have.property(\"totalOrders\");",
+									"    pm.expect(json).to.have.property(\"completedOrders\");",
+									"    pm.expect(json).to.have.property(\"activeCustomers\");",
+									"    pm.expect(json).to.have.property(\"lowStockVariants\");",
+									"    pm.expect(json.totalRevenue).to.be.at.least(0);",
+									"    pm.expect(json.completedRevenue).to.be.at.least(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/kpi",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"kpi"
+							]
+						}
+					}
+				},
+				{
+					"name": "1.2 GET /api/reports/revenue/daily?days=7 (Manager)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var list = pm.response.json();",
+									"pm.test(\"Returns array of daily revenue\", function () {",
+									"    pm.expect(list).to.be.an(\"array\");",
+									"    if (list.length > 0) {",
+									"        pm.expect(list[0]).to.have.property(\"date\");",
+									"        pm.expect(list[0]).to.have.property(\"revenue\");",
+									"        pm.expect(list[0]).to.have.property(\"orderCount\");",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{manager_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/revenue/daily?days=7",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"revenue",
+								"daily"
+							],
+							"query": [
+								{
+									"key": "days",
+									"value": "7"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "1.3 GET /api/reports/revenue/daily?days=1 (Biên cực tiểu)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var list = pm.response.json();",
+									"pm.test(\"Returns array with at most 1 day\", function () {",
+									"    pm.expect(list).to.be.an(\"array\");",
+									"    pm.expect(list.length).to.be.at.most(1);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/revenue/daily?days=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"revenue",
+								"daily"
+							],
+							"query": [
+								{
+									"key": "days",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "1.4 GET /api/reports/revenue/monthly?months=12 (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var list = pm.response.json();",
+									"pm.test(\"Returns array of monthly revenue\", function () {",
+									"    pm.expect(list).to.be.an(\"array\");",
+									"    if (list.length > 0) {",
+									"        pm.expect(list[0]).to.have.property(\"month\");",
+									"        pm.expect(list[0]).to.have.property(\"revenue\");",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/revenue/monthly?months=12",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"revenue",
+								"monthly"
+							],
+							"query": [
+								{
+									"key": "months",
+									"value": "12"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "1.5 GET /api/reports/best-selling?limit=4 (Top 4)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var list = pm.response.json();",
+									"pm.test(\"List length is at most 4\", function () {",
+									"    pm.expect(list).to.be.an(\"array\");",
+									"    pm.expect(list.length).to.be.at.most(4);",
+									"    if (list.length > 0) {",
+									"        pm.expect(list[0]).to.have.property(\"productName\");",
+									"        pm.expect(list[0]).to.have.property(\"totalQuantitySold\");",
+									"        pm.expect(list[0]).to.have.property(\"totalRevenue\");",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/best-selling?limit=4",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"best-selling"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "4"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "1.6 GET /api/reports/best-selling?limit=50 (Biên cực đại)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var list = pm.response.json();",
+									"pm.test(\"Returns array correctly sorted by quantity\", function () {",
+									"    pm.expect(list).to.be.an(\"array\");",
+									"    for (var i = 0; i < list.length - 1; i++) {",
+									"        pm.expect(list[i].totalQuantitySold).to.be.at.least(list[i+1].totalQuantitySold);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/best-selling?limit=50",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"best-selling"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "50"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "1.7 GET /api/reports/orders/status (Đủ 5 trạng thái)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var list = pm.response.json();",
+									"pm.test(\"Contains all 5 standard order statuses\", function () {",
+									"    pm.expect(list).to.be.an(\"array\");",
+									"    var statuses = list.map(item => item.status);",
+									"    pm.expect(statuses).to.include.members([\"Pending\", \"Confirmed\", \"Shipping\", \"Completed\", \"Cancelled\"]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/orders/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"orders",
+								"status"
+							]
+						}
+					}
+				},
+				{
+					"name": "1.8 GET /api/reports/payment-methods",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var list = pm.response.json();",
+									"pm.test(\"Returns payment methods stat\", function () {",
+									"    pm.expect(list).to.be.an(\"array\");",
+									"    if (list.length > 0) {",
+									"        pm.expect(list[0]).to.have.property(\"paymentMethod\");",
+									"        pm.expect(list[0]).to.have.property(\"orderCount\");",
+									"        pm.expect(list[0]).to.have.property(\"totalRevenue\");",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/payment-methods",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"payment-methods"
+							]
+						}
+					}
+				},
+				{
+					"name": "1.9 GET /api/reports/staff-sales",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var list = pm.response.json();",
+									"pm.test(\"Returns sales grouped by staff members\", function () {",
+									"    pm.expect(list).to.be.an(\"array\");",
+									"    if (list.length > 0) {",
+									"        pm.expect(list[0]).to.have.property(\"staffId\");",
+									"        pm.expect(list[0]).to.have.property(\"staffName\");",
+									"        pm.expect(list[0]).to.have.property(\"totalSales\");",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/staff-sales",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"staff-sales"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "02. Báo cáo Doanh số Cá nhân (Sales)",
+			"item": [
+				{
+					"name": "2.1 GET /api/reports/my-sales (Sales Staff)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK for Sales staff\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var json = pm.response.json();",
+									"pm.test(\"Contains my sales metrics\", function () {",
+									"    pm.expect(json).to.have.property(\"myTotalRevenue\");",
+									"    pm.expect(json).to.have.property(\"myTotalOrders\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{sales_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/my-sales",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"my-sales"
+							]
+						}
+					}
+				},
+				{
+					"name": "2.2 GET /api/reports/my-sales (Sales 2 staff2)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK for Sales staff2\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"var json = pm.response.json();",
+									"pm.test(\"Contains my sales metrics\", function () {",
+									"    pm.expect(json).to.have.property(\"myTotalRevenue\");",
+									"    pm.expect(json).to.have.property(\"myTotalOrders\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{sales2_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/my-sales",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"my-sales"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "03. Kiểm thử Phân quyền (RBAC Authorization)",
+			"item": [
+				{
+					"name": "3.1 Không gửi Token -> 401 Unauthorized",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reports/kpi",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"kpi"
+							]
+						}
+					}
+				},
+				{
+					"name": "3.2 Gửi Token không hợp lệ -> 401 Unauthorized",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid.fake.token"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/kpi",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"kpi"
+							]
+						}
+					}
+				},
+				{
+					"name": "3.3 Sales gọi KPI toàn hệ thống -> 403 Forbidden",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{sales_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/kpi",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"kpi"
+							]
+						}
+					}
+				},
+				{
+					"name": "3.4 Sales gọi Doanh thu ngày toàn hệ thống -> 403 Forbidden",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{sales_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/revenue/daily",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"revenue",
+								"daily"
+							]
+						}
+					}
+				},
+				{
+					"name": "3.5 Warehouse gọi KPI toàn hệ thống -> 403 Forbidden",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{warehouse_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/kpi",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"kpi"
+							]
+						}
+					}
+				},
+				{
+					"name": "3.6 Warehouse gọi My-Sales -> 403 Forbidden",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{warehouse_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reports/my-sales",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reports",
+								"my-sales"
+							]
+						}
+					}
+				},
+				{
+					"name": "3.7 Sales tạo danh mục mới -> 403 Forbidden",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{sales_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Danh mục trái phép Sales\",\n    \"description\": \"Test\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/categories",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"categories"
+							]
+						}
+					}
+				},
+				{
+					"name": "3.8 Warehouse xóa danh mục -> 403 Forbidden",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 403 Forbidden\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{warehouse_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/categories/9999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"categories",
+								"9999"
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}

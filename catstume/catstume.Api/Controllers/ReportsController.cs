@@ -98,6 +98,9 @@ namespace catstume.Api.Controllers
         [HttpGet("revenue/daily")]
         public async Task<ActionResult<List<DailyRevenueDto>>> GetRevenueByDay([FromQuery] int days = 7)
         {
+            if (days <= 0) days = 7;
+            if (days > 365) days = 365;
+
             var list = new List<DailyRevenueDto>();
             await using var conn = await _factory.OpenConnectionAsync();
 
@@ -135,6 +138,9 @@ namespace catstume.Api.Controllers
         [HttpGet("revenue/monthly")]
         public async Task<ActionResult<List<MonthlyRevenueDto>>> GetRevenueByMonth([FromQuery] int months = 12)
         {
+            if (months <= 0) months = 12;
+            if (months > 120) months = 120;
+
             var list = new List<MonthlyRevenueDto>();
             await using var conn = await _factory.OpenConnectionAsync();
 
@@ -173,6 +179,9 @@ namespace catstume.Api.Controllers
         [HttpGet("best-selling")]
         public async Task<ActionResult<List<TopSellingProductDto>>> GetTopProducts([FromQuery] int limit = 4)
         {
+            if (limit <= 0) limit = 4;
+            if (limit > 100) limit = 100;
+
             var list = new List<TopSellingProductDto>();
             await using var conn = await _factory.OpenConnectionAsync();
 

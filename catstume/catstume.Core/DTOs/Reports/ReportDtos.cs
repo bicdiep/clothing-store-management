@@ -27,6 +27,7 @@ namespace catstume.Core.DTOs.Reports
 
         /// <summary>Số khách hàng đang hoạt động</summary>
         public int TotalCustomers { get; set; }
+        public int ActiveCustomers { get => TotalCustomers; set => TotalCustomers = value; }
 
         /// <summary>Số biến thể tồn kho &lt;= 5</summary>
         public int LowStockCount { get; set; }
@@ -124,11 +125,13 @@ namespace catstume.Core.DTOs.Reports
         public Guid UserId { get; set; }
         public string SellerName { get; set; } = string.Empty;
         public int TotalOrders { get; set; }
+        public int MyTotalOrders { get => TotalOrders; set => TotalOrders = value; }
         public int CompletedOrders { get; set; }
         public int ProcessingOrders { get; set; }
         public int CancelledOrders { get; set; }
         public decimal CompletedRevenue { get; set; }
         public decimal TotalRevenue { get; set; }
+        public decimal MyTotalRevenue { get => TotalRevenue; set => TotalRevenue = value; }
         public string CompletedRevenueFormatted => string.Format("{0:N0} đ", CompletedRevenue);
         public string TotalRevenueFormatted => string.Format("{0:N0} đ", TotalRevenue);
         public System.Collections.Generic.List<MyRecentOrderDto> RecentOrders { get; set; } = new();

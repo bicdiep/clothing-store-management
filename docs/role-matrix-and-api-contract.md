@@ -114,7 +114,8 @@ Hệ thống định nghĩa 4 vai trò độc lập theo đúng yêu cầu đề
   * `get_low_stock` (`InventoryStaff` – Admin, Manager, Warehouse; **Sales bị từ chối `denied`**) - Cảnh báo mặt hàng sắp hết tồn kho qua `IInventoryRepository`.
   * `search_orders` (`AllRoles`; **Sales chỉ thấy đơn do mình lập**) - Tra cứu/xem chi tiết đơn hàng qua `IOrderRepository` (U16).
   * `get_customer_orders` (`OrderStaff` – Admin, Manager, Sales; **Warehouse bị từ chối `denied`**) - Lịch sử mua và tổng chi tiêu của khách qua `ICustomerRepository`; Sales chỉ thấy đơn mình lập (U16).
-  * Mọi lần gọi tool (allowed/denied) được ghi vào bảng `ai_audit_logs` qua `PgAiAuditLogger` (U16). Chi tiết: `docs/task-u16-ai-audit-order-tools-guide.md`.
+  * `create_order` (`OrderStaff` – Admin, Manager, Sales; **Warehouse bị từ chối `denied`**) - **Chỉ đề xuất (`isProposalOnly = true`)**, tạo bản thảo và sinh `pendingAction` để người dùng xác nhận trên UI; **AI tuyệt đối không ghi DB khi chưa xác nhận** (K15).
+  * Mọi lần gọi tool (allowed/denied) được ghi vào bảng `ai_audit_logs` qua `PgAiAuditLogger` (U16). Chi tiết: `docs/task-u16-ai-audit-order-tools-guide.md` và `docs/test-cases/k15-ai-create-order-test-cases.md`.
 * Hướng dẫn cấu hình `.env` (Gemini / Mock) và cách gắn tool mới (U16, D13, K15): xem `docs/ai-core-guide.md`.
 
 ---

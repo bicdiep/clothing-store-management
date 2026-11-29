@@ -138,6 +138,17 @@ Ung dung doc cau hinh tu file ".env" - KHONG ghi mat khau trong code.
   DB_PASSWORD Co        Mat khau database
   DB_TIMEOUT  Khong     Thoi gian cho ket noi, giay (mac dinh 5)
 
+  Cac bien cua Web API va tro ly AI:
+  JWT_SECRET_KEY Nen co  Khoa ky token, chuoi ngau nhien >= 32 ky tu.
+                         Tao bang PowerShell:
+                         [Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))
+                         Bo trong thi API dung khoa mac dinh cong khai
+                         va in canh bao khi khoi dong.
+  API_BASE_URL   Khong   Dia chi API cho WinUI
+                         (mac dinh http://localhost:5000/api)
+  LLM_PROVIDER   Khong   openai-compatible (Gemini) hoac mock (offline)
+  LLM_API_KEY    Khi dung Gemini: khoa rieng cua tung nguoi
+
 Quy tac doc cau hinh:
   - Bien moi truong cua Windows (neu da dat) duoc UU TIEN hon .env.
   - Ung dung tim .env bat dau tu thu muc chay (bin\...\) roi di len cac
@@ -152,6 +163,15 @@ Quy tac doc cau hinh:
 ---------------------------------------------------------------------
 5. BIEN DICH VA CHAY
 ---------------------------------------------------------------------
+Buoc 1 - Bat Web API TRUOC (ung dung WinUI chi goi API, khong noi DB):
+      cd catstume
+      dotnet run --project catstume.Api
+  Cho dong "Now listening on: http://localhost:5000", giu nguyen cua so.
+  Kiem tra: mo http://localhost:5000/api/health (Healthy) hoac
+  http://localhost:5000/swagger. Tat API bang Ctrl + C.
+
+Buoc 2 - Chay ung dung WinUI (o cua so terminal thu hai), chon mot cach:
+
 Cach A - Visual Studio 2022
   1. Mo catstume/catstume.sln.
   2. Doi Visual Studio tu khoi phuc cac goi NuGet.
@@ -193,6 +213,12 @@ hay Windows App SDK):
 ---------------------------------------------------------------------
 7. LOI THUONG GAP
 ---------------------------------------------------------------------
+Ung dung bao khong ket noi duoc server / dang nhap khong phan hoi
+    Chua bat Web API (muc 5, Buoc 1) hoac API_BASE_URL sai cong.
+
+Dang nhap tai khoan demo bi tu choi
+    Tai khoan da bi doi mat khau hoac khoa: chay lai seed.sql.
+
 Thieu cau hinh 'DB_...'
     Chua co file .env, hoac thieu bien bat buoc. Kiem tra .env nam o
     thu muc goc repo va da dien du.

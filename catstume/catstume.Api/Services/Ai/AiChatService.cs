@@ -224,14 +224,21 @@ namespace catstume.Api.Services.Ai
             try
             {
                 var result = await tool.ExecuteAsync(parsedArgs!.Value, user, ct);
-                var okTrace = new AiToolTraceDto
+                bool wasDenied = string.Equals(result.Status, AiAuditEntry.StatusDenied, StringComparison.OrdinalIgnoreCase);
+                if (wasDenied)
+                {
+                    await SafeAuditAsync(AiAuditEntry.Denied(user, tool.Name, normalizedArgsJson, result.DenyReason ?? result.Summary), ct);
+                }
+
+                var trace = new AiToolTraceDto
                 {
                     ToolName = tool.Name,
                     Arguments = parsedArgs,
-                    Status = AiAuditEntry.StatusAllowed,
+                    Status = result.Status,
+                    DenyReason = result.DenyReason,
                     Summary = result.Summary
                 };
-                return (result.PayloadJson, okTrace, result.PendingAction, false);
+                return (result.PayloadJson, trace, result.PendingAction, wasDenied);
             }
             catch (ArgumentException ex)
             {

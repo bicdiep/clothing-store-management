@@ -193,6 +193,11 @@
                              Title="Không có sản phẩm phù hợp"
                              Message="Thử nới rộng hoặc xóa bớt điều kiện lọc."
                              Background="{ThemeResource SystemFillColorCautionBackgroundBrush}" />
+                    <ProgressRing x:Name="ProductListLoadingRing" Grid.Row="3"
+                                  Width="32" Height="32"
+                                  IsActive="False" Visibility="Collapsed"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Foreground="{ThemeResource PrimaryBrush}" />
                     <ListView x:Name="ProductsList" Grid.Row="3"
                               ItemTemplate="{StaticResource ProductTemplate}"
                               SelectionMode="None"

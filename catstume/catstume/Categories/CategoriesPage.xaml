@@ -95,6 +95,15 @@
                 </Grid>
             </Border>
 
+            <!-- Categories Loading Indicator (D14 UX) -->
+            <ProgressRing x:Name="CategoriesLoadingRing"
+                          IsActive="False"
+                          Visibility="Collapsed"
+                          Width="32" Height="32"
+                          HorizontalAlignment="Center"
+                          Foreground="{ThemeResource PrimaryBrush}"
+                          Margin="0,16"/>
+
             <!-- Categories List Panel -->
             <StackPanel x:Name="CategoriesListContainer" Spacing="10"/>
 

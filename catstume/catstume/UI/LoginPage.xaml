@@ -92,6 +92,7 @@
                                          PlaceholderText="Nhập username (admin, manager, staff...)"
                                          Height="40"
                                          CornerRadius="10"
+                                         Padding="14,9,14,9"
                                          KeyDown="OnInputKeyDown"/>
                             </StackPanel>
 
@@ -101,12 +102,28 @@
                                            FontSize="12"
                                            FontWeight="SemiBold"
                                            Foreground="{ThemeResource TextPrimaryBrush}"/>
-                                <PasswordBox x:Name="PasswordBox"
-                                             PlaceholderText="Nhập mật khẩu"
-                                             Height="40"
-                                             CornerRadius="10"
-                                             PasswordRevealMode="Peek"
-                                             KeyDown="OnInputKeyDown"/>
+                                <Grid>
+                                    <PasswordBox x:Name="PasswordBox"
+                                                 PlaceholderText="Nhập mật khẩu"
+                                                 Height="40"
+                                                 CornerRadius="10"
+                                                 PasswordRevealMode="Hidden"
+                                                 Padding="14,9,44,9"
+                                                 KeyDown="OnInputKeyDown"/>
+                                    <Button x:Name="TogglePasswordRevealBtn"
+                                            Width="36" Height="36"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,3,0"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            CornerRadius="8"
+                                            Padding="0"
+                                            Click="TogglePasswordReveal_Click"
+                                            ToolTipService.ToolTip="Hiện/ẩn mật khẩu">
+                                        <FontIcon x:Name="PasswordRevealIcon" Glyph="&#xED1A;" FontSize="15" Foreground="{ThemeResource TextMutedBrush}"/>
+                                    </Button>
+                                </Grid>
                             </StackPanel>
 
                             <!-- Remember Me DPAPI -->

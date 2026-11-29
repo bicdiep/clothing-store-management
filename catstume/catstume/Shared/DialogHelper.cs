@@ -23,11 +23,16 @@ namespace catstume.Shared
         }
 
         /// <summary>
-        /// Hiển thị hộp thoại thông báo thành công.
+        /// Hiển thị thông báo thành công (dạng toast trên cửa sổ chính hoặc dialog).
         /// </summary>
-        public static async Task ShowSuccessAsync(string message, string title = "Thành công", XamlRoot? xamlRoot = null)
+        public static Task ShowSuccessAsync(string message, string title = "Thành công", XamlRoot? xamlRoot = null)
         {
-            await ShowMessageDialogAsync(title, message, "Đóng", xamlRoot);
+            if (MainWindow.Current != null && xamlRoot == null)
+            {
+                MainWindow.Current.ShowSuccessNotification(title, message);
+                return Task.CompletedTask;
+            }
+            return ShowMessageDialogAsync(title, message, "Đóng", xamlRoot);
         }
 
         /// <summary>

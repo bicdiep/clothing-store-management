@@ -1,81 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <defs>
-    <linearGradient id="furGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#FFF0F2" />
-    </linearGradient>
-    <linearGradient id="collarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F43F5E" />
-      <stop offset="100%" stop-color="#BE123C" />
-    </linearGradient>
-    <linearGradient id="bellGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FDE047" />
-      <stop offset="100%" stop-color="#EAB308" />
-    </linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#F43F5E" flood-opacity="0.15" />
-    </filter>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46">
+  <!-- Circular container background -->
+  <circle cx="23" cy="23" r="21.5" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2"/>
+  
+  <!-- Body -->
+  <ellipse cx="23" cy="33" rx="14" ry="10" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2"/>
 
-  <!-- Group Mascot -->
-  <g filter="url(#shadow)">
-    <!-- Body -->
-    <ellipse cx="50" cy="72" rx="34" ry="24" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="2"/>
-    
-    <!-- Left Hand (Waving paw / Vẫy tay may mắn) -->
-    <g transform="rotate(-15 28 55)">
-      <rect x="22" y="38" width="14" height="26" rx="7" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="1.8"/>
-      <!-- Pink pads on paw -->
-      <ellipse cx="29" cy="45" rx="3.5" ry="3" fill="#FDA4AF" />
-      <circle cx="25.5" cy="40.5" r="1.3" fill="#FDA4AF" />
-      <circle cx="29" cy="39.5" r="1.3" fill="#FDA4AF" />
-      <circle cx="32.5" cy="40.5" r="1.3" fill="#FDA4AF" />
-    </g>
+  <!-- Left Ear -->
+  <polygon points="10,16 7,4 18,10" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="11,14 9,8 16,11" fill="#F43F6E"/>
 
-    <!-- Right Paw (Holding Gold Koban Coin) -->
-    <rect x="64" y="60" width="13" height="18" rx="6.5" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="1.8"/>
-    <!-- Gold Coin: "Triệu lượng / Kim Vận" -->
-    <ellipse cx="70" cy="72" rx="9" ry="12" fill="url(#bellGrad)" stroke="#CA8A04" stroke-width="1.2"/>
-    <text x="70" y="74.5" font-size="6.5" font-weight="bold" fill="#854D0E" text-anchor="middle" font-family="sans-serif">CAT</text>
+  <!-- Right Ear -->
+  <polygon points="36,16 39,4 28,10" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="35,14 37,8 30,11" fill="#F43F6E"/>
 
-    <!-- Ears -->
-    <!-- Left Ear -->
-    <path d="M 24 35 L 20 12 L 40 24 Z" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M 25 31 L 22 17 L 36 24 Z" fill="#F43F5E" />
-    <!-- Right Ear -->
-    <path d="M 76 35 L 80 12 L 60 24 Z" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M 75 31 L 78 17 L 64 24 Z" fill="#F43F5E" />
+  <!-- Head -->
+  <ellipse cx="23" cy="19" rx="15" ry="12" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2"/>
 
-    <!-- Head -->
-    <ellipse cx="50" cy="42" rx="32" ry="27" fill="url(#furGradient)" stroke="#FFE4E6" stroke-width="2"/>
+  <!-- Happy closed eyes -->
+  <path d="M 14,17 Q 16.5,14 19,17" stroke="#181826" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <path d="M 27,17 Q 29.5,14 32,17" stroke="#181826" stroke-width="1.8" stroke-linecap="round" fill="none"/>
 
-    <!-- Calico Pattern / Đốm cam & đỏ may mắn -->
-    <path d="M 72 26 Q 81 34 76 46 Q 66 40 68 28 Z" fill="#FB923C" opacity="0.85" />
-    <path d="M 28 26 Q 20 34 25 44 Q 32 38 30 28 Z" fill="#F43F5E" opacity="0.3" />
+  <!-- Blush cheeks -->
+  <ellipse cx="14.25" cy="21.5" rx="2.75" ry="1.5" fill="#FF94B8" opacity="0.85"/>
+  <ellipse cx="31.75" cy="21.5" rx="2.75" ry="1.5" fill="#FF94B8" opacity="0.85"/>
 
-    <!-- Cheeks (Blush) -->
-    <ellipse cx="32" cy="48" rx="5" ry="3" fill="#FB7185" opacity="0.6" />
-    <ellipse cx="68" cy="48" rx="5" ry="3" fill="#FB7185" opacity="0.6" />
+  <!-- Nose & Smile -->
+  <polygon points="23,19.5 21.5,18 24.5,18" fill="#D81B60"/>
+  <path d="M 20,21 Q 23,23.5 23,21 Q 23,23.5 26,21" stroke="#181826" stroke-width="1.1" stroke-linecap="round" fill="none"/>
 
-    <!-- Eyes (Híp mắt cười dễ thương Maneki Neko) -->
-    <path d="M 31 39 Q 36 34 41 39" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
-    <path d="M 59 39 Q 64 34 69 39" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
+  <!-- Raspberry Collar & Golden Bell -->
+  <path d="M 14,28 Q 23,32 32,28" stroke="#D81B60" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  <circle cx="23" cy="31" r="3" fill="#FBBF24" stroke="#D97706" stroke-width="0.8"/>
 
-    <!-- Whiskers -->
-    <line x1="20" y1="44" x2="10" y2="42" stroke="#FDA4AF" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="20" y1="47" x2="10" y2="48" stroke="#FDA4AF" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="80" y1="44" x2="90" y2="42" stroke="#FDA4AF" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="80" y1="47" x2="90" y2="48" stroke="#FDA4AF" stroke-width="1.8" stroke-linecap="round"/>
-
-    <!-- Nose & Mouth -->
-    <polygon points="50,44 48,41.5 52,41.5" fill="#E11D48" />
-    <path d="M 46 45.5 Q 50 49 50 45.5 Q 50 49 54 45.5" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
-
-    <!-- Red Collar & Golden Bell (Chuông vàng vòng cổ đỏ đặc trưng) -->
-    <path d="M 32 58 Q 50 67 68 58 Q 50 72 32 58 Z" fill="url(#collarGrad)" />
-    <!-- Bell -->
-    <circle cx="50" cy="65" r="5.5" fill="url(#bellGrad)" stroke="#CA8A04" stroke-width="1"/>
-    <line x1="46" y1="64" x2="54" y2="64" stroke="#854D0E" stroke-width="1"/>
-    <circle cx="50" cy="67" r="1.2" fill="#854D0E" />
+  <!-- Waving Paw (Left) -->
+  <g transform="translate(3, 16) rotate(-20 7.6 12)">
+    <rect x="0" y="0" width="9.5" height="15" rx="4.75" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.2"/>
+    <ellipse cx="4.75" cy="4" rx="2" ry="1.5" fill="#FF94B8"/>
   </g>
 </svg>

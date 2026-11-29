@@ -128,6 +128,22 @@ namespace catstume.UI
             ErrorInfoBar.IsOpen = true;
         }
 
+        private void TogglePasswordReveal_Click(object sender, RoutedEventArgs e)
+        {
+            if (PasswordBox.PasswordRevealMode == PasswordRevealMode.Visible)
+            {
+                PasswordBox.PasswordRevealMode = PasswordRevealMode.Hidden;
+                PasswordRevealIcon.Glyph = "\uED1A"; // Icon mắt mở (bấm để xem)
+                ToolTipService.SetToolTip(TogglePasswordRevealBtn, "Hiện mật khẩu");
+            }
+            else
+            {
+                PasswordBox.PasswordRevealMode = PasswordRevealMode.Visible;
+                PasswordRevealIcon.Glyph = "\uED1B"; // Icon mắt gạch chéo (bấm để ẩn)
+                ToolTipService.SetToolTip(TogglePasswordRevealBtn, "Ẩn mật khẩu");
+            }
+        }
+
         private void SetLoading(bool isLoading)
         {
             LoginBtn.Visibility = isLoading ? Visibility.Collapsed : Visibility.Visible;
@@ -137,6 +153,7 @@ namespace catstume.UI
             UsernameBox.IsEnabled = !isLoading;
             PasswordBox.IsEnabled = !isLoading;
             RememberMeCheckBox.IsEnabled = !isLoading;
+            TogglePasswordRevealBtn.IsEnabled = !isLoading;
         }
     }
 }

@@ -43,7 +43,7 @@ public class ReportApiTests : ApiTestBase
         Assert.True(kpi.TotalRevenue >= 0);
         Assert.True(kpi.CompletedRevenue >= 0);
         Assert.True(kpi.TotalOrders >= 0);
-        Assert.True(kpi.ActiveCustomers >= 0);
+        Assert.True(kpi.TotalCustomers >= 0);
     }
 
     [Fact]
@@ -110,8 +110,8 @@ public class ReportApiTests : ApiTestBase
 
         var mySales = await res.Content.ReadFromJsonAsync<MySalesSummaryDto>();
         Assert.NotNull(mySales);
-        Assert.True(mySales.MyTotalRevenue >= 0);
-        Assert.True(mySales.MyTotalOrders >= 0);
+        Assert.True(mySales.TotalRevenue >= 0);
+        Assert.True(mySales.TotalOrders >= 0);
     }
 
     // ---------- Biên: days=1 và limit=50 ----------

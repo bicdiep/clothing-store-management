@@ -25,6 +25,8 @@ namespace catstume.Categories
 
         private void CategoriesPage_Loaded(object sender, RoutedEventArgs e)
         {
+            bool canManage = AuthService.Instance.CurrentRole == "Admin" || AuthService.Instance.CurrentRole == "Manager";
+            AddCategoryQuickBtn.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
             LoadCategories(string.Empty);
         }
 
@@ -207,36 +209,40 @@ namespace catstume.Categories
                     };
                     right.Children.Add(badge);
 
-                    // Nút Chỉnh sửa
-                    var editBtn = new Button
+                    bool canManage = AuthService.Instance.CurrentRole == "Admin" || AuthService.Instance.CurrentRole == "Manager";
+                    if (canManage)
                     {
-                        Content = "Sửa",
-                        Height = 32,
-                        CornerRadius = new CornerRadius(8),
-                        Background = ProductCardFactory.BrushFromHex("#F8FAFC"),
-                        FontSize = 12
-                    };
-                    editBtn.Click += async (s, e) =>
-                    {
-                        await ShowEditCategoryDialogAsync(cat);
-                    };
-                    right.Children.Add(editBtn);
+                        // Nút Chỉnh sửa
+                        var editBtn = new Button
+                        {
+                            Content = "Sửa",
+                            Height = 32,
+                            CornerRadius = new CornerRadius(8),
+                            Background = ProductCardFactory.BrushFromHex("#F8FAFC"),
+                            FontSize = 12
+                        };
+                        editBtn.Click += async (s, e) =>
+                        {
+                            await ShowEditCategoryDialogAsync(cat);
+                        };
+                        right.Children.Add(editBtn);
 
-                    // Nút Xóa
-                    var delBtn = new Button
-                    {
-                        Content = "Xóa",
-                        Height = 32,
-                        CornerRadius = new CornerRadius(8),
-                        Background = ProductCardFactory.BrushFromHex("#FFF1F2"),
-                        Foreground = ProductCardFactory.BrushFromHex("#E11D48"),
-                        FontSize = 12
-                    };
-                    delBtn.Click += async (s, e) =>
-                    {
-                        await HandleDeleteCategoryAsync(cat);
-                    };
-                    right.Children.Add(delBtn);
+                        // Nút Xóa
+                        var delBtn = new Button
+                        {
+                            Content = "Xóa",
+                            Height = 32,
+                            CornerRadius = new CornerRadius(8),
+                            Background = ProductCardFactory.BrushFromHex("#FFF1F2"),
+                            Foreground = ProductCardFactory.BrushFromHex("#E11D48"),
+                            FontSize = 12
+                        };
+                        delBtn.Click += async (s, e) =>
+                        {
+                            await HandleDeleteCategoryAsync(cat);
+                        };
+                        right.Children.Add(delBtn);
+                    }
 
                     Grid.SetColumn(right, 2);
                     grid.Children.Add(right);

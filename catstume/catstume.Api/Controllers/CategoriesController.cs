@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
+using catstume.Api.Authorization;
 using catstume.Api.Data;
 using catstume.Core.DTOs.Categories;
 
@@ -16,6 +18,7 @@ namespace catstume.Api.Controllers
         /// <summary>
         /// Lấy toàn bộ danh mục kèm số lượng sản phẩm liên kết (hỗ trợ tìm kiếm theo từ khóa).
         /// </summary>
+        [Authorize(Policy = AuthPolicies.AllRoles)]
         [HttpGet]
         public async Task<ActionResult<List<CategoryDto>>> GetAll([FromQuery] string? keyword = "")
         {
@@ -58,6 +61,7 @@ namespace catstume.Api.Controllers
         /// <summary>
         /// Lấy thông tin chi tiết một danh mục theo ID.
         /// </summary>
+        [Authorize(Policy = AuthPolicies.AllRoles)]
         [HttpGet("{id:int}")]
         public async Task<ActionResult<CategoryDto>> GetById(int id)
         {
@@ -102,6 +106,7 @@ namespace catstume.Api.Controllers
         /// <summary>
         /// Thêm mới một danh mục vào cơ sở dữ liệu.
         /// </summary>
+        [Authorize(Policy = AuthPolicies.AdminOrManager)]
         [HttpPost]
         public async Task<ActionResult<CategoryDto>> Create([FromBody] CreateCategoryRequest request)
         {
@@ -151,6 +156,7 @@ namespace catstume.Api.Controllers
         /// <summary>
         /// Cập nhật thông tin danh mục.
         /// </summary>
+        [Authorize(Policy = AuthPolicies.AdminOrManager)]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateCategoryRequest request)
         {
@@ -207,6 +213,7 @@ namespace catstume.Api.Controllers
         /// <summary>
         /// Xóa một danh mục khỏi hệ thống (chặn xóa nếu đang có sản phẩm liên kết).
         /// </summary>
+        [Authorize(Policy = AuthPolicies.AdminOrManager)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -249,6 +256,7 @@ namespace catstume.Api.Controllers
         /// <summary>
         /// Bật/tắt trạng thái hoạt động của danh mục.
         /// </summary>
+        [Authorize(Policy = AuthPolicies.AdminOrManager)]
         [HttpPatch("{id:int}/status")]
         public async Task<IActionResult> ToggleStatus(int id, [FromQuery] bool isActive)
         {

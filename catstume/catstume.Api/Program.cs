@@ -202,6 +202,15 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// U18: khóa mặc định nằm công khai trong mã nguồn và lịch sử Git, ai có repo cũng ký được token giả.
+// Chỉ chấp nhận cho máy dev; máy demo/nộp bài phải đặt JWT_SECRET_KEY riêng trong .env.
+if (jwtSecretKey == TokenService.DefaultSecretKey || jwtSecretKey.StartsWith("replace_with_", StringComparison.Ordinal))
+{
+    app.Logger.LogWarning(
+        "JWT_SECRET_KEY chưa được đặt trong .env, API đang dùng khóa mặc định công khai. " +
+        "Hãy đặt một chuỗi ngẫu nhiên >= 32 ký tự (xem docs/task-u18-db-api-setup-guide.md, mục 4).");
+}
+
 // 7. Kích hoạt Middleware xử lý lỗi tập trung theo chuẩn RFC 7807 ProblemDetails
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 

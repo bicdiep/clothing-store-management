@@ -6,3 +6,6 @@
 /HowToConnectDB.txt
 /Ke_hoach_do_an_giua_ky.pdf
 /k8-testcases.csv
+
+# Visual Studio (chứa đường dẫn máy cá nhân)
+.vs/

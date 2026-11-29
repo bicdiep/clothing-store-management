@@ -534,12 +534,13 @@ namespace catstume.Orders
                     Content = new ScrollViewer
                     {
                         Content = BuildOrderDetailView(detail.Order, detail.Lines),
-                        MaxHeight = 520,
+                        MaxHeight = 540,
+                        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                         VerticalScrollBarVisibility = ScrollBarVisibility.Auto
                     },
                     CloseButtonText = "Đóng",
                     DefaultButton = ContentDialogButton.Close,
-                    XamlRoot = XamlRoot
+                    XamlRoot = this.XamlRoot ?? DialogHelper.GetDefaultXamlRoot()
                 };
                 await dialog.ShowAsync();
             }
@@ -555,7 +556,7 @@ namespace catstume.Orders
 
         private UIElement BuildOrderDetailView(OrderSummary order, IReadOnlyList<OrderDetailLine> lines)
         {
-            var root = new StackPanel { Spacing = 12, Width = 520 };
+            var root = new StackPanel { Spacing = 12, Width = 480 };
 
             // 1. Header Card: Thông tin cơ bản & Trạng thái
             var headerCard = new Border
@@ -658,8 +659,8 @@ namespace catstume.Orders
 
             var tableHeader = new Grid();
             tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(50) });
-            tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100) });
+            tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(45) });
+            tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(95) });
             tableHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
 
             var th1 = new TextBlock { Text = "SẢN PHẨM", FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextSecondaryBrush"] };
@@ -678,8 +679,8 @@ namespace catstume.Orders
             {
                 var row = new Grid { Margin = new Thickness(0, 3, 0, 3) };
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(50) });
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(45) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(95) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
 
                 var prodCol = new StackPanel { Spacing = 2 };

@@ -30,9 +30,10 @@ namespace catstume.Api.Services.Ai.Tools
         public string Name => "search_orders";
 
         public string Description =>
-            "Tra cứu đơn hàng theo mã đơn, tên hoặc số điện thoại khách, trạng thái (Pending, Confirmed, Shipping, Completed, Cancelled) và khoảng ngày; " +
-            "hoặc truyền orderId để xem chi tiết một đơn kèm các dòng sản phẩm. " +
-            "Kết quả đã được máy chủ giới hạn theo quyền: nhân viên Sales chỉ thấy đơn do chính mình lập (scope = \"own\").";
+            "Tra cứu danh sách đơn hàng hoặc xem chi tiết một đơn hàng. " +
+            "Có thể để trống tất cả tham số để lấy danh sách các đơn hàng mới nhất hoặc đơn hàng cần xuất kho. " +
+            "Hỗ trợ lọc theo mã đơn (orderId), từ khóa tên hoặc SĐT khách (keyword), trạng thái (Pending, Confirmed, Shipping, Completed, Cancelled) và khoảng ngày. " +
+            "Mọi vai trò (Admin, Manager, Sales, Warehouse) đều có quyền tra cứu đơn hàng để phục vụ quản lý và xuất kho; riêng nhân viên Sales máy chủ tự động giới hạn chỉ thấy đơn do mình lập.";
 
         public IReadOnlyCollection<UserRole> AllowedRoles => Roles;
         public bool IsProposalOnly => false;

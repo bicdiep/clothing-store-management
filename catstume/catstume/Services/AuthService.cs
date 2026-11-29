@@ -71,6 +71,7 @@ namespace catstume.Services
 
                 // Lưu token vào ApiClient cho các request tiếp theo
                 ApiClient.Instance.SetToken(response.Token);
+                AiClientService.Instance.ClearHistory();
                 CurrentUser = response.User;
 
                 // Ghi nhớ đăng nhập an toàn bằng DPAPI
@@ -99,6 +100,7 @@ namespace catstume.Services
         {
             ApiClient.Instance.ClearToken();
             CredentialStorage.ClearCredentials();
+            AiClientService.Instance.ClearHistory();
             CurrentUser = null;
             await Task.CompletedTask;
         }
@@ -171,6 +173,7 @@ namespace catstume.Services
 
         private void OnUnauthorized()
         {
+            AiClientService.Instance.ClearHistory();
             CurrentUser = null;
         }
     }

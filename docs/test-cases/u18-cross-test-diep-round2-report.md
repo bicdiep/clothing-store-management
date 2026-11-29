@@ -14,9 +14,9 @@ Vòng này chỉ bổ sung những gì bộ test D15 (`CategoryApiTests`, `Repor
 | Nhóm | Ca test | Đạt | Lỗi (Skip, chờ sửa) |
 | :--- | :---: | :---: | :---: |
 | Báo cáo: phân quyền | 11 | 11 | 0 |
-| Báo cáo: đối chiếu số liệu, biên | 11 | 10 | 1 (BUG-XT-02) |
-| Danh mục: phân quyền, biên, toàn vẹn | 13 | 12 | 1 (BUG-XT-01) |
-| **Tổng** | **35** | **33** | **2** |
+| Báo cáo: đối chiếu số liệu, biên | 11 | 11 | 0 (Đã sửa BUG-XT-02) |
+| Danh mục: phân quyền, biên, toàn vẹn | 13 | 13 | 0 (Đã sửa BUG-XT-01) |
+| **Tổng** | **35** | **35** | **0** |
 
 Bộ test của cả nhóm trước khi thêm file này: `Passed 329 / 329`.
 
@@ -27,14 +27,14 @@ cd catstume
 dotnet test catstume.Api.Tests --filter "FullyQualifiedName~U18CrossTestDiepTests"
 ```
 
-Kết quả đúng: `Passed: 33, Skipped: 2`. Sau khi sửa lỗi, xóa `Skip = ...` ở hai ca `XT_CAT_11` và `XT_REP_13` rồi chạy lại.
+Kết quả sau khi sửa lỗi: `Passed: 35, Failed: 0, Skipped: 0`. Đã xóa `Skip = ...` ở hai ca `XT_CAT_11` và `XT_REP_13`.
 
-## 2. Lỗi phát hiện
+## 2. Lỗi phát hiện (Đã xử lý)
 
-| Mã | Mức độ | Mô tả | Tái hiện | Đề xuất sửa |
+| Mã | Mức độ | Mô tả | Tái hiện | Trạng thái & Cách sửa |
 | :--- | :---: | :--- | :--- | :--- |
-| **BUG-XT-01** | Trung bình | DTO cho phép mô tả danh mục tối đa **500** ký tự, nhưng cột `categories.description` là `VARCHAR(300)`. Mô tả dài 301–500 ký tự qua được validation rồi lỗi ở DB, khiến API trả **500** thay vì 400. | `POST /api/categories` với `description` dài 301 ký tự (ca `XT_CAT_11`) | Đổi `[StringLength(500)]` thành `300` ở `CreateCategoryRequest` và `UpdateCategoryRequest` (file `CategoryDtos.cs`). Không cần đổi schema. |
-| **BUG-XT-02** | Thấp | `GET /api/reports/my-sales?toDate=2026-11-21` hiểu `toDate` là `21/11 00:00`, nên **bỏ sót các đơn trong chính ngày đó**. Client hiện chưa truyền ngày nên chưa ảnh hưởng UI, chỉ ảnh hưởng Postman hoặc gọi API trực tiếp. | Lọc `fromDate = toDate =` ngày của đơn gần nhất thì không thấy đơn đó (ca `XT_REP_13`) | Khi `toDate` không có giờ (`toDate.TimeOfDay == 0`) thì dùng điều kiện `order_date < toDate + 1 ngày`. |
+| **BUG-XT-01** | Trung bình | DTO cho phép mô tả danh mục tối đa **500** ký tự, nhưng cột `categories.description` là `VARCHAR(300)`. Mô tả dài 301–500 ký tự qua được validation rồi lỗi ở DB, khiến API trả **500** thay vì 400. | `POST /api/categories` với `description` dài 301 ký tự (ca `XT_CAT_11`) | **Đã sửa**: Đổi `[StringLength(500)]` thành `[StringLength(300)]` ở `CreateCategoryRequest` và `UpdateCategoryRequest` (file `CategoryDtos.cs`). |
+| **BUG-XT-02** | Thấp | `GET /api/reports/my-sales?toDate=2026-11-21` hiểu `toDate` là `21/11 00:00`, nên **bỏ sót các đơn trong chính ngày đó**. Client hiện chưa truyền ngày nên chưa ảnh hưởng UI, chỉ ảnh hưởng Postman hoặc gọi API trực tiếp. | Lọc `fromDate = toDate =` ngày của đơn gần nhất thì không thấy đơn đó (ca `XT_REP_13`) | **Đã sửa**: Khi `toDate` không có giờ (`toDate.TimeOfDay == TimeSpan.Zero`) thì xử lý `order_date < toDate + 1 ngày` trong `ReportsController.cs`. |
 | **BUG-XT-03** | Cần nhóm quyết | Ma trận phân quyền (mục 2) và hợp đồng API ghi `best-selling` chỉ cho **Admin, Manager**. REST làm đúng (Sales nhận 403, ca `XT_REP_01`), nhưng tool AI `get_sales_report` lại cho Sales lấy `best_selling`, **kèm `totalRevenue` từng sản phẩm**, tức là doanh thu toàn hệ thống. | Đăng nhập `staff`, hỏi AI "top sản phẩm bán chạy" thì nhận được doanh thu theo sản phẩm | Theo quy ước nhóm, ma trận được ưu tiên: bỏ `best_selling` khỏi danh sách Sales được phép trong `GetSalesReportTool`. Nếu nhóm muốn Sales xem để tư vấn khách thì phải sửa ma trận và bỏ `totalRevenue` khỏi kết quả trả cho Sales. Cần sửa kèm `AiSalesReportToolTests`. |
 
 ## 3. Quan sát (không chặn nộp bài)
@@ -64,7 +64,7 @@ Kết quả đúng: `Passed: 33, Skipped: 2`. Sau khi sửa lỗi, xóa `Skip = 
 | XT_REP_10 | Biên | `revenue/daily?days=100000` | 200, tối đa 365 dòng | PASS |
 | XT_REP_11 | Biên | `my-sales` với `fromDate` sau `toDate` | 200, rỗng | PASS |
 | XT_REP_12 | Không hợp lệ | `fromDate=khong-phai-ngay` | 400 | PASS |
-| XT_REP_13 | Biên | `toDate` chỉ có ngày phải gồm cả đơn trong ngày đó | Có đơn đó | **FAIL**, BUG-XT-02 |
+| XT_REP_13 | Biên | `toDate` chỉ có ngày phải gồm cả đơn trong ngày đó | Có đơn đó | PASS (Đã sửa BUG-XT-02) |
 
 ### 4.2 Danh mục
 
@@ -80,7 +80,7 @@ Kết quả đúng: `Passed: 33, Skipped: 2`. Sau khi sửa lỗi, xóa `Skip = 
 | XT_CAT_08 | Hợp lệ | Tắt trạng thái rồi đọc lại | `IsActive = false` | PASS |
 | XT_CAT_09 (×2) | Bảo mật | Từ khóa `' OR 1=1 --`, `'; DROP TABLE categories; --` | 200 rỗng, bảng vẫn còn | PASS |
 | XT_CAT_10 | Dữ liệu | Warehouse xem danh sách: ≥ 5 danh mục, tổng ≥ 20 sản phẩm | Đúng | PASS |
-| XT_CAT_11 | Biên | Mô tả 301 ký tự | 400 | **FAIL** (500), BUG-XT-01 |
+| XT_CAT_11 | Biên | Mô tả 301 ký tự | 400 | PASS (Đã sửa BUG-XT-01) |
 
 Mọi danh mục do test tạo ra đều bị xóa trong `finally`.
 

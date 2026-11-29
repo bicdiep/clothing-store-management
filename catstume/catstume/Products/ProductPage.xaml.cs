@@ -8,9 +8,7 @@ using catstume.Services;
 using catstume.Shared;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using Npgsql;
-using Windows.UI;
 
 namespace catstume.Products
 {
@@ -40,12 +38,10 @@ namespace catstume.Products
             CanManageProducts ||
             string.Equals(AuthService.Instance.CurrentRole, RoleNames.Warehouse, StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>Khởi tạo trang quản lý sản phẩm, kết nối danh sách và áp dụng màu theo theme.</summary>
+        /// <summary>Khởi tạo trang quản lý sản phẩm và kết nối danh sách.</summary>
         public ProductPage()
         {
             InitializeComponent();
-            ActualThemeChanged += ProductPage_ActualThemeChanged;
-            ApplyProductThemeResources();
             ApplyRolePermissions();
             ProductsList.ItemsSource = _productItems;
             VariantProductBox.ItemsSource = _variantProductItems;
@@ -59,50 +55,9 @@ namespace catstume.Products
             ProductFormColumn.Width = canManage ? new GridLength(340) : new GridLength(0);
         }
 
-        /// <summary>Cập nhật bảng màu của trang khi Windows đổi sáng/tối.</summary>
-        private void ProductPage_ActualThemeChanged(FrameworkElement sender, object args) =>
-            ApplyProductThemeResources();
-
-        /// <summary>Gán màu chữ, nền, viền và màu nhấn phù hợp với theme hiện tại của trang.</summary>
-        private void ApplyProductThemeResources()
-        {
-            bool dark = ActualTheme == ElementTheme.Dark;
-
-            SetThemeBrush("TextPrimaryBrush", dark ? "#FFF4F6FB" : "#FF1A2138");
-            SetThemeBrush("TextSecondaryBrush", dark ? "#FFD1D6E2" : "#FF4A5578");
-            SetThemeBrush("TextMutedBrush", dark ? "#FFAEB6C8" : "#FF6B7895");
-            SetThemeBrush("TextControlHeaderForeground", dark ? "#FFF4F6FB" : "#FF1A2138");
-            SetThemeBrush("ComboBoxHeaderForeground", dark ? "#FFF4F6FB" : "#FF1A2138");
-            SetThemeBrush("TextControlPlaceholderForeground", dark ? "#FFAEB6C8" : "#FF7E8BA8");
-            SetThemeBrush("ComboBoxPlaceHolderForeground", dark ? "#FFAEB6C8" : "#FF7E8BA8");
-            SetThemeBrush("PrimaryDarkBrush", dark ? "#FFFF91B4" : "#FFC91A58");
-            SetThemeBrush("SecondaryDarkBrush", dark ? "#FF7DD3FC" : "#FF0369A1");
-            SetThemeBrush("BorderSubtleBrush", dark ? "#FF42495A" : "#FFDCE6F5");
-            SetThemeBrush("GlassCardBrush", dark ? "#FF252B38" : "#FFF8FAFD");
-            SetThemeBrush("GlassCardSoftBrush", dark ? "#FF303747" : "#FFFFFFFF");
-            SetThemeBrush("GlassInputBrush", dark ? "#FF303747" : "#FFF9FBFF");
-            SetThemeBrush("GlassButtonBrush", dark ? "#FF343B4D" : "#FFF8FAFC");
-            SetThemeBrush("Glass3DBorderBrush", dark ? "#FF555D70" : "#FFDCE6F5");
-            SetThemeBrush("PrimarySoftBrush", dark ? "#FF382735" : "#FFFFF0F6");
-            SetThemeBrush("SecondarySoftBrush", dark ? "#FF203442" : "#FFEAF6FF");
-        }
-
-        /// <summary>Tạo cọ màu từ mã ARGB và gán vào tài nguyên giao diện của trang.</summary>
-        /// <param name="key">Tên resource brush cần cập nhật.</param>
-        /// <param name="color">Mã màu dạng #AARRGGBB.</param>
-        private void SetThemeBrush(string key, string color)
-        {
-            Resources[key] = new SolidColorBrush(Color.FromArgb(
-                Convert.ToByte(color.Substring(1, 2), 16),
-                Convert.ToByte(color.Substring(3, 2), 16),
-                Convert.ToByte(color.Substring(5, 2), 16),
-                Convert.ToByte(color.Substring(7, 2), 16)));
-        }
-
         /// <summary>Tải danh mục và danh sách sản phẩm lần đầu khi trang được mở.</summary>
         private async void ProductPage_Loaded(object sender, RoutedEventArgs e)
         {
-            ApplyProductThemeResources();
             ApplyRolePermissions();
             if (_loaded) return;
             _loaded = true;

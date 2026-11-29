@@ -5,11 +5,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:catstume"
     xmlns:shared="using:catstume.Shared"
-    xmlns:ui="using:catstume.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
-    Title="Catstume — Playful Fashion Boutique">
+    Title="Catstume — Quản lý Cửa hàng Thời trang">
 
     <Window.SystemBackdrop>
         <MicaBackdrop/>
@@ -135,169 +134,31 @@
                     </Button>
                 </StackPanel>
 
-                <!-- ── B. Clean Pill Search Bar with Trend Shortcuts (Aligned with Hero Left) ── -->
-                <Border x:Name="SearchGlassBorder"
-                        Grid.Column="1"
-                        Background="{ThemeResource SoftGlassInputBrush}"
-                        BorderBrush="{StaticResource SoftGlassBorderBrush}"
-                        BorderThickness="1.2"
-                        CornerRadius="22"
-                        Height="44"
-                        Width="470"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Margin="26,0,18,0"
-                        Padding="16,0,8,0">
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                <!-- ── B. Spacer ── -->
+                <Grid Grid.Column="1"/>
 
-                        <Image Grid.Column="0"
-                               Source="ms-appx:///Assets/Icons/search_pink.svg"
-                               Width="18"
-                               Height="18"
-                               VerticalAlignment="Center"/>
-
-                        <TextBox x:Name="HeaderSearchBox"
-                                 Grid.Column="1"
-                                 Background="Transparent"
-                                 BorderThickness="0"
-                                 Padding="4,6,4,6"
-                                 FontSize="13.5"
-                                 Foreground="{ThemeResource TextPrimaryBrush}"
-                                 PlaceholderText="Tìm áo, váy, phụ kiện..."
-                                 VerticalAlignment="Center"
-                                 TextChanged="HeaderSearchBox_TextChanged"/>
-
-                        <!-- Quick Trend Tag Chips inside Search Bar (Soft Sky Blue Border & Accent) -->
-                        <StackPanel Grid.Column="2"
-                                    Orientation="Horizontal"
-                                    Spacing="6"
-                                    VerticalAlignment="Center">
-                            <StackPanel x:Name="HeaderTrendTagsPanel"
-                                        Orientation="Horizontal"
-                                        Spacing="6"
-                                        VerticalAlignment="Center">
-                                <Button x:Name="TagHoodieBtn"
-                                        Background="{ThemeResource SecondarySoftBrush}"
-                                        BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                        BorderThickness="1,1,1,1.8"
-                                        CornerRadius="14"
-                                        Height="28"
-                                        Padding="10,0"
-                                        Tag="Hoodie"
-                                        Click="QuickSearchTag_Click">
-                                    <TextBlock Text="#Hoodie" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
-                                </Button>
-                                <Button x:Name="TagBabydollBtn"
-                                        Background="{ThemeResource SecondarySoftBrush}"
-                                        BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                        BorderThickness="1,1,1,1.8"
-                                        CornerRadius="14"
-                                        Height="28"
-                                        Padding="10,0"
-                                        Tag="Babydoll"
-                                        Click="QuickSearchTag_Click">
-                                    <TextBlock Text="#Babydoll" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
-                                </Button>
-                            </StackPanel>
-                            <Button x:Name="ClearSearchBtn"
-                                    Visibility="Collapsed"
-                                    Background="{ThemeResource PrimaryPaleBrush}"
-                                    BorderThickness="0"
-                                    CornerRadius="14"
-                                    Width="28"
-                                    Height="28"
-                                    Padding="0"
-                                    Click="ClearSearchBtn_Click">
-                                <FontIcon Glyph="&#xE711;" FontSize="10" Foreground="{ThemeResource PrimaryDarkBrush}"/>
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- ── C. Right Header Actions (Matches Reference Image Layout) ── -->
+                <!-- ── C. Right Header Actions (Store Management Workspace) ── -->
                 <StackPanel Grid.Column="2"
                             Orientation="Horizontal"
                             Spacing="10"
                             VerticalAlignment="Center">
 
-                    <!-- 1. Voucher Pill Button -->
-                    <Button x:Name="HeaderVoucherBtn"
-                            Background="{StaticResource SoftGlassPillBtnBrush}"
-                            BorderBrush="{StaticResource SoftGlassBorderBrush}"
-                            BorderThickness="1.2"
-                            CornerRadius="21"
-                            Height="42"
-                            Padding="15,0"
-                            Click="VoucherQuick_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                            <Image Source="ms-appx:///Assets/Icons/voucher_ticket.svg" Width="18" Height="18" VerticalAlignment="Center"/>
-                            <TextBlock Text="Voucher" FontSize="13" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                    <!-- 1. Admin DB Connection Badge -->
+                    <Border x:Name="AdminDbStatusBadge"
+                            Background="#F0FDF4"
+                            BorderBrush="#BBF7D0"
+                            BorderThickness="1"
+                            CornerRadius="18"
+                            Height="38"
+                            Padding="12,0"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="#16A34A"/>
+                            <TextBlock Text="Supabase Online" FontSize="11" FontWeight="Bold" Foreground="#15803D" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Button>
+                    </Border>
 
-                    <!-- 2. Notification Bell Circular Button with Pink Count Badge -->
-                    <Button x:Name="HeaderNotifBtn"
-                            Style="{StaticResource IconButtonStyle}"
-                            Background="{StaticResource SoftGlassPillBtnBrush}"
-                            BorderBrush="{StaticResource SoftGlassBorderBrush}"
-                            ToolTipService.ToolTip="Thông báo">
-                        <Grid Width="26" Height="26">
-                            <Image Source="ms-appx:///Assets/Icons/bell_notif.svg"
-                                   Width="19"
-                                   Height="19"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
-                            <Border Background="{StaticResource PrimaryBrush}"
-                                    CornerRadius="8"
-                                    MinWidth="16" Height="16"
-                                    Padding="4,0"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Top"
-                                    Margin="0,-4,-5,0">
-                                <TextBlock Text="3"
-                                           FontSize="9.5"
-                                           FontWeight="ExtraBold"
-                                           Foreground="White"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Border>
-                        </Grid>
-                        <Button.Flyout>
-                            <Flyout Placement="BottomEdgeAlignedRight">
-                                <StackPanel Width="250" Spacing="8">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Image Source="ms-appx:///Assets/Icons/sparkle.svg" Width="16" Height="16"/>
-                                        <TextBlock Text="Thông báo mới" FontSize="13.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                                    </StackPanel>
-                                    <Border Background="{ThemeResource PrimarySoftBrush}" CornerRadius="10" Padding="10,8">
-                                        <StackPanel Spacing="2">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <Image Source="ms-appx:///Assets/Icons/truck_fast.svg" Width="16" Height="16"/>
-                                                <TextBlock Text="Đơn #CAT-0025 đang giao" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
-                                            </StackPanel>
-                                            <TextBlock Text="Dự kiến giao trong hôm nay." FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Background="{ThemeResource SecondarySoftBrush}" CornerRadius="10" Padding="10,8">
-                                        <StackPanel Spacing="2">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <Image Source="ms-appx:///Assets/Icons/voucher_ticket.svg" Width="16" Height="16"/>
-                                                <TextBlock Text="Mã CATSTUME50" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
-                                            </StackPanel>
-                                            <TextBlock Text="Giảm ngay 50.000đ cho đơn từ 299K." FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Flyout>
-                        </Button.Flyout>
-                    </Button>
-
-                    <!-- 2.5 AI Assistant Button (D13) with Cat Mascot -->
+                    <!-- 2. AI Assistant Button (D13) with Cat Mascot -->
                     <Button x:Name="HeaderAiButton"
                             Background="{ThemeResource SecondarySoftBrush}"
                             BorderBrush="{ThemeResource BorderSubtleBrush}"
@@ -317,116 +178,7 @@
                         </StackPanel>
                     </Button>
 
-                    <!-- 3. Shopping Cart Candy-Pink Pill Button (Matches Reference: Cart Icon + Total + >) -->
-                    <Button x:Name="HeaderCartButton"
-                            Background="{StaticResource PrimaryGradientBrush}"
-                            BorderBrush="{StaticResource Primary3DLipBrush}"
-                            BorderThickness="1,1,1,2.2"
-                            CornerRadius="21"
-                            Height="42"
-                            Padding="16,0"
-                            Click="CartDrawerToggle_Click"
-                            ToolTipService.ToolTip="Giỏ hàng">
-                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Image Source="ms-appx:///Assets/Icons/cart_white.svg" Width="19" Height="19" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="HeaderCartTotalText"
-                                       Text="897.000đ"
-                                       FontSize="13.5"
-                                       FontWeight="ExtraBold"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"/>
-                            <Image Source="ms-appx:///Assets/Icons/chevron_right_white.svg" Width="13" Height="13" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="HeaderCartBadgeText" Visibility="Collapsed" Text="3"/>
-                        </StackPanel>
-                    </Button>
-
-                    <!-- Hidden Fav Badge holder for code-behind sync -->
-                    <Button x:Name="HeaderFavBtn" Visibility="Collapsed" IsHitTestVisible="False" Opacity="0" Width="0" Height="0" Padding="0" Click="FavoriteQuick_Click">
-                        <StackPanel Visibility="Collapsed">
-                            <TextBlock x:Name="HeaderFavBadgeText" Text="3"/>
-                            <TextBlock x:Name="NavFavCountText" Text="3"/>
-                            <TextBlock x:Name="NavCartCountText" Text="3"/>
-                        </StackPanel>
-                    </Button>
-
-                    <!-- 5. Customer Profile Pill (MA | Minh Anh | VIP) -->
-                    <Button x:Name="HeaderProfileBtn"
-                            Background="{StaticResource SoftGlassPillBtnBrush}"
-                            BorderBrush="{StaticResource SoftGlassBorderBrush}"
-                            BorderThickness="1.2"
-                            CornerRadius="21"
-                            Height="42"
-                            Padding="5,0,14,0">
-                        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
-                            <Border Width="32" Height="32"
-                                    CornerRadius="16"
-                                    Background="{StaticResource PrimaryGradientBrush}">
-                                <TextBlock Text="MA"
-                                           FontSize="11.5"
-                                           FontWeight="ExtraBold"
-                                           Foreground="White"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                            </Border>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Minh Anh" FontSize="12.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="VIP" FontSize="10" FontWeight="ExtraBold" Foreground="{StaticResource PrimaryBrush}"/>
-                                    <Image Source="ms-appx:///Assets/Icons/crown_vip.svg" Width="12" Height="12" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </StackPanel>
-                        <Button.Flyout>
-                            <Flyout Placement="BottomEdgeAlignedRight">
-                                <StackPanel Width="220" Spacing="8">
-                                    <TextBlock Text="Nguyễn Minh Anh" FontSize="13.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                                    <Border Background="{ThemeResource PrimarySoftBrush}" CornerRadius="10" Padding="10,7">
-                                        <Grid>
-                                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                                <Image Source="ms-appx:///Assets/Icons/cat_paw.svg" Width="15" Height="15"/>
-                                                <TextBlock Text="Điểm tích lũy" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                            </StackPanel>
-                                            <TextBlock Text="1.250 điểm" FontSize="11.5" FontWeight="ExtraBold" Foreground="{ThemeResource PrimaryDarkBrush}" HorizontalAlignment="Right"/>
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Flyout>
-                        </Button.Flyout>
-                    </Button>
-
-                    <!-- ── Admin Mode Tools (Shown in Admin Workspace) ── -->
-                    <!-- 6. Admin DB Connection Badge -->
-                    <Border x:Name="AdminDbStatusBadge"
-                            Background="#F0FDF4"
-                            BorderBrush="#BBF7D0"
-                            BorderThickness="1"
-                            CornerRadius="18"
-                            Height="38"
-                            Padding="12,0"
-                            VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <Ellipse Width="7" Height="7" Fill="#16A34A"/>
-                            <TextBlock Text="Supabase Online" FontSize="11" FontWeight="Bold" Foreground="#15803D" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 7. Admin Quick Preview Store Button -->
-                    <Button x:Name="AdminPreviewStoreBtn"
-                            Background="{ThemeResource SecondarySoftBrush}"
-                            BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,1.8"
-                            CornerRadius="19"
-                            Height="40"
-                            Padding="13,0"
-                            Click="AdminPreviewStoreBtn_Click"
-                            ToolTipService.ToolTip="Xem trước giao diện khách hàng nhìn thấy">
-                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE7B3;" FontSize="13" Foreground="{ThemeResource SecondaryDarkBrush}"/>
-                            <TextBlock Text="Xem Cửa hàng ↗" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource SecondaryDarkBrush}"/>
-                        </StackPanel>
-                    </Button>
-
-                    <!-- 8. Admin Profile Pill (Quản trị viên) -->
+                    <!-- 3. Staff / Admin Profile Pill -->
                     <Button x:Name="AdminProfileBtn"
                             Background="{StaticResource SoftGlassPillBtnBrush}"
                             BorderBrush="{StaticResource SoftGlassBorderBrush}"
@@ -486,13 +238,13 @@
         </Border>
 
         <!-- ================================================================ -->
-        <!-- 2. APP BODY: CLEAN FROSTED SIDEBAR + MAIN SHOPPING WORKSPACE     -->
+        <!-- 2. APP BODY: CLEAN FROSTED SIDEBAR + MAIN MANAGEMENT WORKSPACE   -->
         <!-- ================================================================ -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <!-- Left Boutique Glass Navigation Sidebar -->
-                <ColumnDefinition Width="220"/>
-                <!-- Main Shopping Workspace -->
+                <ColumnDefinition x:Name="SidebarColumn" Width="220"/>
+                <!-- Main Management Workspace -->
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
@@ -638,131 +390,16 @@
                                 </Grid>
                             </Button>
 
-                            <!-- Subtle Glass Divider -->
-                            <Border Height="1" Background="{ThemeResource SoftDividerBrush}" Margin="8,6"/>
-
-                            <!-- Nhãn Xem trước Cửa hàng khách mua -->
-                            <TextBlock Text="GIAO DIỆN MUA HÀNG" FontSize="10" FontWeight="ExtraBold" Foreground="{ThemeResource TextMutedBrush}" Margin="8,0,0,3"/>
-
-                            <!-- Trang chủ -->
-                            <Button x:Name="NavHome"
-                                    Style="{StaticResource NavButtonStyle}"
-                                    Click="NavButton_Click"
-                                    Tag="Home">
-                                <Grid HorizontalAlignment="Stretch">
-                                    <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
-                                            <Image Source="ms-appx:///Assets/Icons/home_pink.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <TextBlock Text="Cửa hàng (Xem trước)" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
-
-                            <!-- Danh mục mua sắm -->
-                            <Button x:Name="NavCategory"
-                                    Style="{StaticResource NavButtonStyle}"
-                                    Click="NavButton_Click"
-                                    Tag="Category">
-                                <Grid HorizontalAlignment="Stretch">
-                                    <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
-                                            <FontIcon Glyph="&#xE8EC;" FontSize="16" Foreground="{ThemeResource SecondaryDarkBrush}"/>
-                                        </Border>
-                                        <TextBlock Text="Bộ sưu tập" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
-
-                            <!-- Ưu đãi -->
-                            <Button x:Name="NavDiscount"
-                                    Style="{StaticResource NavButtonStyle}"
-                                    Click="NavButton_Click"
-                                    Tag="Discount">
-                                <Grid HorizontalAlignment="Stretch">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12">
-                                        <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource SecondarySoftBrush}" BorderBrush="#D0EAFF" BorderThickness="1">
-                                            <Image Source="ms-appx:///Assets/Icons/voucher_ticket.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <TextBlock Text="Ưu đãi" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                    </StackPanel>
-                                    <Border Grid.Column="1"
-                                            Background="{StaticResource PrimaryGradientBrush}"
-                                            CornerRadius="10"
-                                            Padding="8,3"
-                                            VerticalAlignment="Center">
-                                        <TextBlock Text="HOT" FontSize="9.5" FontWeight="ExtraBold" Foreground="White"/>
-                                    </Border>
-                                </Grid>
-                            </Button>
-
-                            <!-- Hỗ trợ -->
-                            <Button x:Name="NavSupportBtn"
-                                    Style="{StaticResource NavButtonStyle}"
-                                    Click="SupportButton_Click">
-                                <StackPanel Orientation="Horizontal" Spacing="12">
-                                    <Border Width="34" Height="34" CornerRadius="11" Background="{ThemeResource AccentMintSoftBrush}" BorderBrush="#C3F3E2" BorderThickness="1">
-                                        <Image Source="ms-appx:///Assets/Icons/shield_return.svg" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <TextBlock Text="Hỗ trợ" VerticalAlignment="Center" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                </StackPanel>
-                            </Button>
                         </StackPanel>
                     </ScrollViewer>
-
-                    <!-- Flexible Spacer -->
-                    <Grid Grid.Row="1"/>
-
-                    <!-- Bottom: Interactive Lucky Cat Mascot Glass Widget -->
-                    <ui:LuckyCatWidget Grid.Row="2" Margin="0,8,0,0"/>
                 </Grid>
             </Border>
 
             <!-- ════════════════════════════════════════════════════════════ -->
-            <!-- MAIN CONTENT WORKSPACE + SLIDE-OVER GLASS CART DRAWER        -->
+            <!-- MAIN CONTENT WORKSPACE + AI CHAT ASSISTANT DRAWER            -->
             <!-- ════════════════════════════════════════════════════════════ -->
             <Grid Grid.Column="1">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- Storefront Preview Mode Notification Bar -->
-                    <Border x:Name="StorefrontPreviewNoticeBar"
-                            Grid.Row="0"
-                            Visibility="Collapsed"
-                            Background="#F0F9FF"
-                            BorderBrush="#BAE6FD"
-                            BorderThickness="0,0,0,1"
-                            Padding="22,8">
-                        <Grid>
-                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
-                                <Border Width="22" Height="22" CornerRadius="11" Background="#0284C7">
-                                    <FontIcon Glyph="&#xE7B3;" FontSize="11" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Text="CHẾ ĐỘ XEM TRƯỚC: Đây là giao diện người mua hàng nhìn thấy khi ghé thăm Catstume Store"
-                                           FontSize="12" FontWeight="Bold" Foreground="#0369A1" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <Button x:Name="BackToDashboardBtn"
-                                    HorizontalAlignment="Right"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    Padding="8,2"
-                                    Click="BackToDashboardBtn_Click">
-                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <TextBlock Text="← Quay lại Dashboard Quản trị" FontSize="11.5" FontWeight="Bold" Foreground="#0284C7"/>
-                                </StackPanel>
-                            </Button>
-                        </Grid>
-                    </Border>
-
-                    <Frame x:Name="ContentFrame" Grid.Row="1"/>
-                </Grid>
+                <Frame x:Name="ContentFrame"/>
 
                 <InfoBar x:Name="GlobalNotificationBar"
                          IsOpen="False"
@@ -772,112 +409,6 @@
                          HorizontalAlignment="Stretch"
                          VerticalAlignment="Top"
                          Margin="14" />
-
-                <!-- Slide-Over Shopping Cart Drawer (Frosted iOS Glass) -->
-                <Grid x:Name="CartDrawerOverlay"
-                      Visibility="Collapsed"
-                      Background="#40181826">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="385"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Backdrop click to close -->
-                    <Border Grid.Column="0"
-                            Background="Transparent"
-                            PointerReleased="CartBackdrop_PointerReleased"/>
-
-                    <!-- Cart Drawer Glass Panel -->
-                    <Border x:Name="CartDrawerGlassPanel"
-                            Grid.Column="1"
-                            Background="{ThemeResource GlassCardBrush}"
-                            BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                            BorderThickness="2,0,0,0"
-                            Padding="20,18">
-                        <Grid RowSpacing="14">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-
-                            <!-- Drawer Header -->
-                            <Grid Grid.Row="0">
-                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                    <Border Width="38" Height="38" CornerRadius="13" Background="{StaticResource PrimaryGradientBrush}">
-                                        <Image Source="ms-appx:///Assets/Icons/cart_white.svg" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <StackPanel>
-                                        <TextBlock Text="Giỏ hàng" FontSize="16.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                                        <TextBlock x:Name="CartDrawerSubtitle" Text="3 sản phẩm · Freeship" FontSize="12" Foreground="{ThemeResource TextMutedBrush}"/>
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <Button x:Name="CartCloseBtn"
-                                        Width="34" Height="34"
-                                        CornerRadius="17"
-                                        Padding="0"
-                                        Background="{ThemeResource GlassCardBrush}"
-                                        BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                                        BorderThickness="1,1,1,2.5"
-                                        HorizontalAlignment="Right"
-                                        Click="CartDrawerClose_Click">
-                                    <FontIcon Glyph="&#xE711;" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                </Button>
-                            </Grid>
-
-                            <!-- Cart Items List -->
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                <StackPanel x:Name="CartDrawerItemsPanel" Spacing="10"/>
-                            </ScrollViewer>
-
-                            <!-- Cart Summary & 3D Tactile Checkout Footer -->
-                            <Border Grid.Row="2"
-                                    Background="{ThemeResource GlassCardBrush}"
-                                    BorderBrush="{ThemeResource Glass3DBorderBrush}"
-                                    BorderThickness="1.2,1.2,1.2,3.2"
-                                    CornerRadius="20"
-                                    Padding="16,14">
-                                <StackPanel Spacing="8">
-                                    <!-- Applied Voucher Row -->
-                                    <Grid>
-                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                            <Image Source="ms-appx:///Assets/Icons/voucher_ticket.svg" Width="17" Height="17"/>
-                                            <TextBlock Text="Voucher" FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                        </StackPanel>
-                                        <Border Background="{ThemeResource PrimaryPaleBrush}" CornerRadius="8" Padding="8,2" HorizontalAlignment="Right">
-                                            <TextBlock x:Name="CartDrawerVoucherText" Text="CATSTUME50 (-50K)" FontSize="11.5" FontWeight="ExtraBold" Foreground="{ThemeResource PrimaryDarkBrush}"/>
-                                        </Border>
-                                    </Grid>
-
-                                    <Grid>
-                                        <TextBlock Text="Tạm tính" FontSize="12.5" Foreground="{ThemeResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="CartDrawerSubtotalText" Text="947.000đ" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" HorizontalAlignment="Right"/>
-                                    </Grid>
-
-                                    <Border Height="1" Background="{ThemeResource SoftDividerBrush}" Margin="0,2"/>
-
-                                    <Grid>
-                                        <TextBlock Text="Tổng cộng" FontSize="14.5" FontWeight="ExtraBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="CartDrawerFinalTotalText" Text="897.000đ" FontSize="18.5" FontWeight="ExtraBold" Foreground="{ThemeResource PrimaryDarkBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                    </Grid>
-
-                                    <Button x:Name="CheckoutCartBtn"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            HorizontalAlignment="Stretch"
-                                            Height="46"
-                                            Margin="0,4,0,0"
-                                            Click="CheckoutCartBtn_Click">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Image Source="ms-appx:///Assets/Icons/check_circle.svg" Width="19" Height="19"/>
-                                            <TextBlock Text="Đặt hàng ngay" FontSize="14" FontWeight="ExtraBold" Foreground="White"/>
-                                        </StackPanel>
-                                    </Button>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-                    </Border>
-                </Grid>
 
                 <!-- D13: Slide-Over AI Chat Assistant Drawer -->
                 <Grid x:Name="AiChatDrawerOverlay"

@@ -80,7 +80,6 @@ namespace catstume
         private Button? _activeNavButton;
         private readonly List<Button> _navButtons = new();
         private readonly DispatcherQueueTimer _errorNotificationTimer;
-        private bool _suppressSearchEvent;
 
         public MainWindow()
         {
@@ -90,15 +89,6 @@ namespace catstume
             _errorNotificationTimer.Interval = TimeSpan.FromSeconds(3);
             _errorNotificationTimer.IsRepeating = false;
             _errorNotificationTimer.Tick += (_, _) => GlobalNotificationBar.IsOpen = false;
-            try
-            {
-                StoreCatalogService.EnsureInitialized();
-                StoreCatalogService.StateChanged += OnStoreStateChanged;
-            }
-            catch (Exception ex)
-            {
-                File.WriteAllText("catalog_init_error.txt", ex.ToString());
-            }
 
             try
             {
@@ -128,36 +118,21 @@ namespace catstume
             try
             {
                 _navButtons.AddRange(new[] {
-                    NavDashboard, NavCategories, NavProducts, NavCustomers, NavOrders, NavInventory, NavReports, NavUsers,
-                    NavHome, NavCategory, NavDiscount
+                    NavDashboard, NavCategories, NavProducts, NavCustomers, NavOrders, NavInventory, NavReports, NavUsers
                 });
                 _activeNavButton = NavDashboard;
 
                 // Attach iOS Clean Glass elevation shadows (Moderate Depth)
                 ProductCardFactory.AttachGlassElevation(HeaderGlassBorder, 8f);
-                ProductCardFactory.AttachGlassElevation(SearchGlassBorder, 6f);
                 ProductCardFactory.AttachGlassElevation(SidebarGlassBorder, 8f);
-                ProductCardFactory.AttachGlassElevation(CartDrawerGlassPanel, 16f);
                 ProductCardFactory.AttachGlassElevation(AiChatDrawerGlassPanel, 16f);
 
                 // Attach real 3D Tactile Push-Button mechanics (Moderate Elevation)
-                ProductCardFactory.AttachTactilePress(HeaderVoucherBtn, 2.0, 6f);
-                ProductCardFactory.AttachTactilePress(HeaderFavBtn, 1.8, 6f);
-                ProductCardFactory.AttachTactilePress(HeaderCartButton, 2.2, 6f);
                 ProductCardFactory.AttachTactilePress(HeaderAiButton, 2.0, 6f);
-                ProductCardFactory.AttachTactilePress(HeaderNotifBtn, 1.8, 6f);
-                ProductCardFactory.AttachTactilePress(HeaderProfileBtn, 2.0, 6f);
-                ProductCardFactory.AttachTactilePress(AdminPreviewStoreBtn, 1.8, 6f);
                 ProductCardFactory.AttachTactilePress(AdminProfileBtn, 2.0, 6f);
-                ProductCardFactory.AttachTactilePress(TagHoodieBtn, 1.8, 4f);
-                ProductCardFactory.AttachTactilePress(TagBabydollBtn, 1.8, 4f);
-                ProductCardFactory.AttachTactilePress(CheckoutCartBtn, 2.4, 8f);
-                ProductCardFactory.AttachTactilePress(CartCloseBtn, 1.8, 6f);
                 ProductCardFactory.AttachTactilePress(AiChatSendBtn, 2.0, 6f);
                 ProductCardFactory.AttachTactilePress(AiDrawerCloseBtn, 1.8, 6f);
                 ProductCardFactory.AttachTactilePress(AiClearHistoryBtn, 1.8, 6f);
-
-                RefreshHeaderAndCartDrawer();
 
                 // Lắng nghe thay đổi trạng thái xác thực và phiên làm việc
                 AuthService.Instance.CurrentUserChanged += user =>
@@ -210,21 +185,7 @@ namespace catstume
                 string? screenshotPath = Environment.GetEnvironmentVariable("CATSTUME_SCREENSHOT");
                 if (!string.IsNullOrWhiteSpace(screenshotPath))
                 {
-                    string? scrollOffsetStr = Environment.GetEnvironmentVariable("CATSTUME_SCROLL");
-                    string? openCartStr = Environment.GetEnvironmentVariable("CATSTUME_OPEN_CART");
                     await Task.Delay(900);
-                    if (openCartStr == "1")
-                    {
-                        CartDrawerOverlay.Visibility = Visibility.Visible;
-                    }
-                    if (!string.IsNullOrWhiteSpace(scrollOffsetStr) && double.TryParse(scrollOffsetStr, out double offset))
-                    {
-                        if (ContentFrame.Content is HomePage hp)
-                        {
-                            hp.ScrollToOffset(offset);
-                        }
-                    }
-                    await Task.Delay(700);
                     await CaptureWindowScreenshotAsync(screenshotPath);
                     Application.Current.Exit();
                 }
@@ -266,217 +227,13 @@ namespace catstume
             }
         }
 
-        private void OnStoreStateChanged()
-        {
-            DispatcherQueue.TryEnqueue(RefreshHeaderAndCartDrawer);
-        }
-
-        public void RefreshHeaderAndCartDrawer()
-        {
-            int cartCount = StoreCatalogService.TotalCartCount;
-            int favCount = StoreCatalogService.TotalFavoriteCount;
-            decimal finalTotal = StoreCatalogService.CartFinalTotal;
-
-            HeaderCartBadgeText.Text = cartCount.ToString();
-            NavCartCountText.Text = cartCount.ToString();
-            HeaderCartTotalText.Text = ProductItem.FormatVnd(finalTotal);
-
-            HeaderFavBadgeText.Text = favCount.ToString();
-            NavFavCountText.Text = favCount.ToString();
-
-            RebuildCartDrawerItems();
-        }
-
-        private void RebuildCartDrawerItems()
-        {
-            CartDrawerItemsPanel.Children.Clear();
-            var items = StoreCatalogService.CartItems;
-            int totalQty = StoreCatalogService.TotalCartCount;
-
-            CartDrawerSubtitle.Text = totalQty > 0
-                ? $"{totalQty} sản phẩm · Freeship"
-                : "Giỏ hàng trống";
-
-            var glassBrush = (Brush)Application.Current.Resources["GlassCardBrush"];
-            var borderBrush = (Brush)Application.Current.Resources["Glass3DBorderBrush"];
-
-            if (items.Count == 0)
-            {
-                var emptyCard = new Border
-                {
-                    Background = glassBrush,
-                    BorderBrush = borderBrush,
-                    BorderThickness = new Thickness(1.2, 1.2, 1.2, 3),
-                    CornerRadius = new CornerRadius(16),
-                    Padding = new Thickness(20, 24, 20, 24),
-                    Child = new StackPanel
-                    {
-                        Spacing = 6,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        Children =
-                        {
-                            ProductCardFactory.CreateSvgIcon("bag_add.svg", 22),
-                            new TextBlock
-                            {
-                                Text = "Chưa có sản phẩm",
-                                FontSize = 13.5,
-                                FontWeight = FontWeights.ExtraBold,
-                                Foreground = ProductCardFactory.BrushFromHex("#181826"),
-                                HorizontalAlignment = HorizontalAlignment.Center
-                            }
-                        }
-                    }
-                };
-                CartDrawerItemsPanel.Children.Add(emptyCard);
-            }
-            else
-            {
-                foreach (var item in items)
-                {
-                    var rowBorder = new Border
-                    {
-                        Background = glassBrush,
-                        BorderBrush = borderBrush,
-                        BorderThickness = new Thickness(1.2, 1.2, 1.2, 3.0),
-                        CornerRadius = new CornerRadius(16),
-                        Padding = new Thickness(12, 10, 12, 10)
-                    };
-                    ProductCardFactory.AttachGlassElevation(rowBorder, 10f);
-
-                    var rowGrid = new Grid { ColumnSpacing = 12 };
-                    rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(54) });
-                    rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-                    // Mini garment preview
-                    var thumbBorder = new Border
-                    {
-                        Width = 54,
-                        Height = 54,
-                        CornerRadius = new CornerRadius(12),
-                        Background = ProductCardFactory.BrushFromHex(item.Product.StudioBgHex),
-                        BorderBrush = new SolidColorBrush(Colors.White),
-                        BorderThickness = new Thickness(1),
-                        Child = new Viewbox
-                        {
-                            Width = 42,
-                            Height = 42,
-                            Child = ProductCardFactory.BuildGarmentIllustration(item.Product)
-                        }
-                    };
-                    Grid.SetColumn(thumbBorder, 0);
-                    rowGrid.Children.Add(thumbBorder);
-
-                    // Concise Item details
-                    var infoStack = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-                    infoStack.Children.Add(new TextBlock
-                    {
-                        Text = item.Product.Name,
-                        FontSize = 12.5,
-                        FontWeight = FontWeights.ExtraBold,
-                        Foreground = ProductCardFactory.BrushFromHex("#181826"),
-                        TextTrimming = TextTrimming.CharacterEllipsis,
-                        MaxLines = 1
-                    });
-                    infoStack.Children.Add(new TextBlock
-                    {
-                        Text = $"{item.SelectedColor} · Size {item.SelectedSize}",
-                        FontSize = 11,
-                        Foreground = ProductCardFactory.BrushFromHex("#7C82A1")
-                    });
-                    infoStack.Children.Add(new TextBlock
-                    {
-                        Text = item.SubtotalFormatted,
-                        FontSize = 13,
-                        FontWeight = FontWeights.ExtraBold,
-                        Foreground = ProductCardFactory.BrushFromHex("#D81B60")
-                    });
-                    Grid.SetColumn(infoStack, 1);
-                    rowGrid.Children.Add(infoStack);
-
-                    // Tactile 3D Quantity controls (- 1 +)
-                    var qtyStack = new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = 6,
-                        VerticalAlignment = VerticalAlignment.Center
-                    };
-
-                    var minusBtn = new Button
-                    {
-                        Content = "−",
-                        Width = 28,
-                        Height = 28,
-                        Padding = new Thickness(0),
-                        CornerRadius = new CornerRadius(9),
-                        Background = new SolidColorBrush(Colors.White),
-                        BorderBrush = borderBrush,
-                        BorderThickness = new Thickness(1, 1, 1, 2.5),
-                        FontSize = 12,
-                        FontWeight = FontWeights.ExtraBold
-                    };
-                    ProductCardFactory.AttachTactilePress(minusBtn, 2.5, 6f);
-                    minusBtn.Click += (s, e) => StoreCatalogService.UpdateCartQuantity(item, -1);
-
-                    var qtyText = new TextBlock
-                    {
-                        Text = item.Quantity.ToString(),
-                        FontSize = 12.5,
-                        FontWeight = FontWeights.ExtraBold,
-                        VerticalAlignment = VerticalAlignment.Center
-                    };
-
-                    var plusBtn = new Button
-                    {
-                        Content = "+",
-                        Width = 28,
-                        Height = 28,
-                        Padding = new Thickness(0),
-                        CornerRadius = new CornerRadius(9),
-                        Background = ProductCardFactory.BrushFromHex("#FFF0F5"),
-                        BorderBrush = ProductCardFactory.BrushFromHex("#FF94B8"),
-                        BorderThickness = new Thickness(1, 1, 1, 2.5),
-                        Foreground = ProductCardFactory.BrushFromHex("#D81B60"),
-                        FontSize = 12,
-                        FontWeight = FontWeights.ExtraBold
-                    };
-                    ProductCardFactory.AttachTactilePress(plusBtn, 2.5, 6f);
-                    plusBtn.Click += (s, e) => StoreCatalogService.UpdateCartQuantity(item, 1);
-
-                    qtyStack.Children.Add(minusBtn);
-                    qtyStack.Children.Add(qtyText);
-                    qtyStack.Children.Add(plusBtn);
-                    Grid.SetColumn(qtyStack, 2);
-                    rowGrid.Children.Add(qtyStack);
-
-                    rowBorder.Child = rowGrid;
-                    CartDrawerItemsPanel.Children.Add(rowBorder);
-                }
-            }
-
-            decimal subtotal = StoreCatalogService.CartSubtotal;
-            decimal discount = StoreCatalogService.CartDiscount;
-            decimal finalTotal = StoreCatalogService.CartFinalTotal;
-
-            CartDrawerSubtotalText.Text = ProductItem.FormatVnd(subtotal);
-            CartDrawerFinalTotalText.Text = ProductItem.FormatVnd(finalTotal);
-            CartDrawerVoucherText.Text = discount > 0
-                ? $"{StoreCatalogService.AppliedVoucherCode} (-{ProductItem.FormatVnd(discount)})"
-                : "Chưa áp dụng";
-        }
-
         public void NavigateToTag(string tag, string? categoryCode = null)
         {
-            if (!string.IsNullOrEmpty(categoryCode))
-            {
-                StoreCatalogService.CurrentCategoryCode = categoryCode;
-            }
-
             // Kiểm tra phân quyền truy cập trang theo vai trò người dùng (RBAC UI Layer)
             string? currentRole = AuthService.Instance.CurrentUser?.Role;
             if (!CanUserAccessPage(currentRole, tag))
             {
-                string roleText = !string.IsNullOrEmpty(currentRole) ? GetRoleDisplayName(currentRole) : "Khách vãng lai";
+                string roleText = !string.IsNullOrEmpty(currentRole) ? GetRoleDisplayName(currentRole) : "Chưa đăng nhập";
                 ShowErrorNotification("Từ chối truy cập", $"Vai trò '{roleText}' không có quyền truy cập chức năng này.");
                 return;
             }
@@ -502,7 +259,6 @@ namespace catstume
                     ContentFrame.Navigate(typeof(CustomerPage));
                     break;
                 case "Orders":
-                case "Order":
                 case "OrderList":
                 case "AdminOrders":
                     SetActiveNavButton(NavOrders);
@@ -524,21 +280,6 @@ namespace catstume
                     SetActiveNavButton(NavUsers);
                     ContentFrame.Navigate(typeof(catstume.Users.UsersPage));
                     break;
-                case "Home":
-                    SetActiveNavButton(NavHome);
-                    ContentFrame.Navigate(typeof(HomePage));
-                    break;
-                case "Category":
-                    SetActiveNavButton(NavCategory);
-                    ContentFrame.Navigate(typeof(CategoryPage));
-                    break;
-                case "Discount":
-                    SetActiveNavButton(NavDiscount);
-                    ContentFrame.Navigate(typeof(DiscountPage));
-                    break;
-                case "Favorite":
-                    ContentFrame.Navigate(typeof(FavoritePage));
-                    break;
                 case "Login":
                     SetActiveNavButton(null);
                     ContentFrame.Navigate(typeof(LoginPage));
@@ -552,201 +293,31 @@ namespace catstume
 
         private void UpdateHeaderMode(string tag)
         {
-            if (tag == "Login")
-            {
-                AdminDbStatusBadge.Visibility = Visibility.Collapsed;
-                AdminPreviewStoreBtn.Visibility = Visibility.Collapsed;
-                AdminProfileBtn.Visibility = Visibility.Collapsed;
-                HeaderVoucherBtn.Visibility = Visibility.Collapsed;
-                HeaderFavBtn.Visibility = Visibility.Collapsed;
-                HeaderCartButton.Visibility = Visibility.Collapsed;
-                HeaderProfileBtn.Visibility = Visibility.Collapsed;
-                HeaderTrendTagsPanel.Visibility = Visibility.Collapsed;
-                StorefrontPreviewNoticeBar.Visibility = Visibility.Collapsed;
-                HeaderSearchBox.PlaceholderText = "Đăng nhập để tiếp tục...";
-                return;
-            }
-
-            bool isStorefront = tag == "Home" || tag == "Category" || tag == "Discount" || tag == "Favorite";
-
-            if (isStorefront)
-            {
-                // Giao diện người mua hàng (Storefront preview)
-                AdminDbStatusBadge.Visibility = Visibility.Collapsed;
-                AdminPreviewStoreBtn.Visibility = Visibility.Collapsed;
-                AdminProfileBtn.Visibility = Visibility.Collapsed;
-
-                HeaderVoucherBtn.Visibility = Visibility.Visible;
-                HeaderCartButton.Visibility = Visibility.Visible;
-                HeaderProfileBtn.Visibility = Visibility.Visible;
-                HeaderTrendTagsPanel.Visibility = Visibility.Visible;
-
-                StorefrontPreviewNoticeBar.Visibility = Visibility.Visible;
-                HeaderSearchBox.PlaceholderText = "Tìm áo, váy, phụ kiện...";
-            }
-            else
-            {
-                // Giao diện quản trị viên (Admin workspace)
-                AdminDbStatusBadge.Visibility = Visibility.Visible;
-                AdminPreviewStoreBtn.Visibility = Visibility.Visible;
-                AdminProfileBtn.Visibility = Visibility.Visible;
-
-                HeaderVoucherBtn.Visibility = Visibility.Collapsed;
-                HeaderFavBtn.Visibility = Visibility.Collapsed;
-                HeaderCartButton.Visibility = Visibility.Collapsed;
-                HeaderProfileBtn.Visibility = Visibility.Collapsed;
-                HeaderTrendTagsPanel.Visibility = Visibility.Collapsed;
-
-                StorefrontPreviewNoticeBar.Visibility = Visibility.Collapsed;
-                HeaderSearchBox.PlaceholderText = "Tìm kiếm đơn hàng, khách hàng, mã SKU...";
-            }
-        }
-
-        private void AdminPreviewStoreBtn_Click(object sender, RoutedEventArgs e)
-        {
-            NavigateToTag("Home");
-        }
-
-        private void BackToDashboardBtn_Click(object sender, RoutedEventArgs e)
-        {
-            NavigateToTag("Dashboard");
+            bool isLogin = tag == "Login";
+            AdminDbStatusBadge.Visibility = isLogin ? Visibility.Collapsed : Visibility.Visible;
+            HeaderAiButton.Visibility = isLogin ? Visibility.Collapsed : Visibility.Visible;
+            AdminProfileBtn.Visibility = isLogin ? Visibility.Collapsed : Visibility.Visible;
+            SidebarGlassBorder.Visibility = isLogin ? Visibility.Collapsed : Visibility.Visible;
+            SidebarColumn.Width = isLogin ? new GridLength(0) : new GridLength(220);
         }
 
         private void NavButton_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button clickedButton) return;
-            var tag = clickedButton.Tag?.ToString() ?? "Home";
+            var tag = clickedButton.Tag?.ToString() ?? "Dashboard";
             NavigateToTag(tag);
         }
 
         private void LogoButton_Click(object sender, RoutedEventArgs e)
         {
-            SetSearchQuery(string.Empty);
-            StoreCatalogService.CurrentCategoryCode = "all";
-            NavigateToTag("Home");
-        }
-
-        public void SetSearchQuery(string query)
-        {
-            _suppressSearchEvent = true;
-            HeaderSearchBox.Text = query;
-            ClearSearchBtn.Visibility = string.IsNullOrWhiteSpace(query) ? Visibility.Collapsed : Visibility.Visible;
-            _suppressSearchEvent = false;
-            StoreCatalogService.CurrentSearchQuery = query;
-            StoreCatalogService.NotifyStateChanged();
-        }
-
-        private void HeaderSearchBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            if (_suppressSearchEvent) return;
-            string q = HeaderSearchBox.Text.Trim();
-            ClearSearchBtn.Visibility = string.IsNullOrWhiteSpace(q) ? Visibility.Collapsed : Visibility.Visible;
-            StoreCatalogService.CurrentSearchQuery = q;
-
-            if (ContentFrame.Content is not HomePage && ContentFrame.Content is not CategoryPage)
+            if (AuthService.Instance.CurrentUser != null)
             {
-                NavigateToTag("Home");
+                NavigateToTag("Dashboard");
             }
             else
             {
-                StoreCatalogService.NotifyStateChanged();
+                NavigateToTag("Login");
             }
-        }
-
-        private void QuickSearchTag_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button btn && btn.Tag is string tagText)
-            {
-                SetSearchQuery(tagText);
-                if (ContentFrame.Content is not HomePage && ContentFrame.Content is not CategoryPage)
-                {
-                    NavigateToTag("Home");
-                }
-            }
-        }
-
-        private void ClearSearchBtn_Click(object sender, RoutedEventArgs e)
-        {
-            SetSearchQuery(string.Empty);
-        }
-
-        private void VoucherQuick_Click(object sender, RoutedEventArgs e)
-        {
-            NavigateToTag("Discount");
-        }
-
-        private void FavoriteQuick_Click(object sender, RoutedEventArgs e)
-        {
-            NavigateToTag("Favorite");
-        }
-
-        public void ToggleCartDrawer(bool? forceOpen = null)
-        {
-            bool show = forceOpen ?? (CartDrawerOverlay.Visibility != Visibility.Visible);
-            if (show) RefreshHeaderAndCartDrawer();
-            CartDrawerOverlay.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        }
-
-        private void CartDrawerToggle_Click(object sender, RoutedEventArgs e)
-        {
-            ToggleCartDrawer();
-        }
-
-        private void CartDrawerClose_Click(object sender, RoutedEventArgs e)
-        {
-            ToggleCartDrawer(false);
-        }
-
-        private void CartBackdrop_PointerReleased(object sender, PointerRoutedEventArgs e)
-        {
-            ToggleCartDrawer(false);
-        }
-
-        private async void CheckoutCartBtn_Click(object sender, RoutedEventArgs e)
-        {
-            if (StoreCatalogService.TotalCartCount == 0) return;
-
-            var newOrder = StoreCatalogService.CheckoutCart("Nguyễn Minh Anh", "Transfer");
-            ToggleCartDrawer(false);
-
-            if (newOrder != null && RootGrid.XamlRoot != null)
-            {
-                var dlg = new ContentDialog
-                {
-                    XamlRoot = RootGrid.XamlRoot,
-                    Title = "Đặt hàng thành công",
-                    Content = $"Mã đơn {newOrder.OrderCode} ({newOrder.TotalFormatted}) đã được ghi nhận.",
-                    PrimaryButtonText = "Xem đơn hàng",
-                    CloseButtonText = "Đóng",
-                    DefaultButton = ContentDialogButton.Primary
-                };
-                var res = await dlg.ShowAsync();
-                if (res == ContentDialogResult.Primary)
-                {
-                    NavigateToTag("Order");
-                }
-            }
-        }
-
-        private async void SupportButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (RootGrid.XamlRoot == null) return;
-            var dlg = new ContentDialog
-            {
-                XamlRoot = RootGrid.XamlRoot,
-                Title = "Hỗ trợ Catstume",
-                Content = new StackPanel
-                {
-                    Spacing = 6,
-                    Children =
-                    {
-                        new TextBlock { Text = "Hotline: 1900 6868 (8:00 - 22:00)", FontWeight = FontWeights.Bold },
-                        new TextBlock { Text = "Đổi size tận nhà miễn phí trong 15 ngày.", Foreground = ProductCardFactory.BrushFromHex("#4A4E69") }
-                    }
-                },
-                CloseButtonText = "Đóng"
-            };
-            await dlg.ShowAsync();
         }
 
         private void SetActiveNavButton(Button? activeButton)
@@ -879,8 +450,7 @@ namespace catstume
         /// </summary>
         public static bool CanUserAccessPage(string? role, string tag)
         {
-            // Các trang dùng chung hoặc trang xác thực
-            if (tag == "Login" || tag == "Home" || tag == "Category" || tag == "Discount" || tag == "Favorite")
+            if (tag == "Login")
             {
                 return true;
             }
@@ -895,12 +465,12 @@ namespace catstume
                 "Dashboard" => true,
                 "Categories" => true,
                 "Products" => true,
-                "Orders" or "Order" or "OrderList" or "AdminOrders" or "CreateOrder" => true,
+                "Orders" or "OrderList" or "AdminOrders" or "CreateOrder" => true,
                 "Customers" => role == "Admin" || role == "Manager" || role == "Sales",
                 "Inventory" => role == "Admin" || role == "Manager" || role == "Warehouse",
                 "Reports" => role == "Admin" || role == "Manager" || role == "Sales",
                 "Users" => role == "Admin",
-                _ => true
+                _ => false
             };
         }
 
@@ -974,12 +544,6 @@ namespace catstume
             bool show = forceOpen ?? (AiChatDrawerOverlay.Visibility != Visibility.Visible);
             if (show)
             {
-                // Đóng giỏ hàng nếu đang mở để tránh chồng chéo
-                if (CartDrawerOverlay.Visibility == Visibility.Visible)
-                {
-                    CartDrawerOverlay.Visibility = Visibility.Collapsed;
-                }
-
                 var user = AuthService.Instance.CurrentUser;
                 AiDrawerRoleBadge.Text = user != null ? $"Vai trò: {user.Role}" : "Khách";
 
@@ -1074,7 +638,7 @@ namespace catstume
                 "Admin" or "Manager" => "Tôi có thể hỗ trợ bạn theo dõi doanh thu & KPI toàn hệ thống, kiểm tra hàng tồn kho thấp, tra cứu đơn hàng và gợi ý đề xuất tạo đơn nhanh.",
                 "Sales" => "Tôi có thể hỗ trợ bạn tra cứu doanh số cá nhân, top sản phẩm bán chạy, kiểm tra đơn hàng do bạn lập, kiểm tra tồn kho và tìm kiếm mẫu trang phục cho khách.",
                 "Warehouse" => "Tôi có thể hỗ trợ bạn kiểm tra các mặt hàng sắp hết tồn kho (Low Stock), tra cứu tồn kho từng biến thể sản phẩm và kiểm tra danh sách đơn hàng cần xuất kho.",
-                _ => "Chào mừng bạn đến với Catstume! Tôi có thể tư vấn mẫu mã, tìm kiếm sản phẩm và giải đáp thông tin mua sắm. Vui lòng đăng nhập để sử dụng tính năng nội bộ."
+                _ => "Vui lòng đăng nhập bằng tài khoản nhân viên hoặc quản trị để sử dụng Trợ lý Catstume AI."
             };
 
             var descText = new TextBlock
@@ -1183,13 +747,8 @@ namespace catstume
                     ("tshirt.svg", "Tra cứu thông tin hàng hóa", "Kiểm tra danh sách các loại áo thun")
                 },
 
-                // 4. Khách vãng lai (Chưa đăng nhập): Chỉ gợi ý tìm kiếm sản phẩm cơ bản
-                _ => new (string IconSvg, string Title, string Query)[]
-                {
-                    ("tshirt.svg", "Mẫu áo thun hot", "Shop có mẫu áo thun nào đẹp không?"),
-                    ("tshirt.svg", "Tìm áo sơ mi pastel", "Tìm áo sơ mi phong cách pastel"),
-                    ("ai_hot_flame.svg", "Sản phẩm xu hướng", "Các sản phẩm nào đang hot nhất?")
-                }
+                // 4. Chưa đăng nhập
+                _ => Array.Empty<(string IconSvg, string Title, string Query)>()
             };
         }
 

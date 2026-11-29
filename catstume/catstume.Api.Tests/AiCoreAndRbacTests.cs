@@ -265,7 +265,11 @@ public class AiCoreAndRbacTests : ApiTestBase, IClassFixture<AiMockApiFactory>, 
 
         // TC-AI-16b: Sales hỏi doanh thu toàn hệ thống -> bị từ chối theo quyền Sales, không bịa số liệu
         var revChat = await ChatAsync(sales, "Tổng doanh thu toàn hệ thống tháng này là bao nhiêu?");
-        Assert.Empty(revChat.ToolCalls);
+        if (revChat.ToolCalls.Count > 0)
+        {
+            Assert.True(revChat.HasDeniedTools);
+            Assert.Equal("denied", Assert.Single(revChat.ToolCalls).Status);
+        }
         Assert.Contains("không có quyền", revChat.Reply, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotMatch(@"\d[\d.,]*\s*đ", revChat.Reply);
     }

@@ -498,6 +498,179 @@ public class ProductInventoryApiTests : ApiTestBase
     }
 
     // =========================================================================
+    // K17: HỒI QUY CÁC LỖI TỪ KIỂM THỬ CHÉO
+    // =========================================================================
+
+    [Theory]
+    [InlineData(false, 1_000_000_000_000_000L, 1, null)] // BUG-K-01
+    [InlineData(true, 1_000_000_000_000L, 1, null)]
+    [InlineData(false, 150000L, 999999, null)] // BUG-K-02
+    [InlineData(true, 150000L, 999999, null)]
+    [InlineData(false, 150000L, 1, "ftp://a/b.png")] // BUG-K-03
+    [InlineData(true, 150000L, 1, "ftp://a/b.png")]
+    public async Task K17_ProductWrite_InvalidInput_Returns400(bool update, long price, int categoryId, string? imageUrl)
+    {
+        var admin = await AsAdmin();
+        int productId = 0;
+        try
+        {
+            var request = new CreateProductRequest
+            {
+                CategoryId = categoryId,
+                Name = "SP K17 Invalid",
+                Price = price,
+                ImageUrl = imageUrl
+            };
+
+            if (update)
+                productId = await CreateTempProductAsync(admin, "SP K17 Original");
+
+            using var response = update
+                ? await admin.PutAsJsonAsync($"/api/products/{productId}", request)
+                : await admin.PostAsJsonAsync("/api/products", request);
+
+            if (!update && response.StatusCode == HttpStatusCode.Created)
+                productId = (await response.Content.ReadFromJsonAsync<ProductDto>())!.ProductId;
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            if (update)
+            {
+                var product = await admin.GetFromJsonAsync<ProductDetailDto>($"/api/products/{productId}");
+                Assert.Equal("SP K17 Original", product!.Name);
+                Assert.Equal(150000m, product.Price);
+                Assert.Equal(1, product.CategoryId);
+                Assert.Null(product.ImageUrl);
+            }
+        }
+        finally
+        {
+            await CleanupProductAsync(productId);
+        }
+    }
+
+    [Fact]
+    public async Task K17_ProductWrite_AcceptsMaxPriceAndHttpImage()
+    {
+        var admin = await AsAdmin();
+        int productId = 0;
+        try
+        {
+            var request = new CreateProductRequest
+            {
+                CategoryId = 1,
+                Name = "SP K17 Max Price",
+                Price = 999_999_999_999m,
+                ImageUrl = " https://example.com/k17.png "
+            };
+            using var created = await admin.PostAsJsonAsync("/api/products", request);
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+            productId = (await created.Content.ReadFromJsonAsync<ProductDto>())!.ProductId;
+
+            request.ImageUrl = "http://example.com/k17.png";
+            using var updated = await admin.PutAsJsonAsync($"/api/products/{productId}", request);
+            Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+
+            var product = await admin.GetFromJsonAsync<ProductDetailDto>($"/api/products/{productId}");
+            Assert.Equal(999_999_999_999m, product!.Price);
+            Assert.Equal(request.ImageUrl, product.ImageUrl);
+        }
+        finally
+        {
+            await CleanupProductAsync(productId);
+        }
+    }
+
+    [Fact] // BUG-K-04
+    public async Task K17_CreateVariant_UnknownProduct_Returns404()
+    {
+        var admin = await AsAdmin();
+        using var response = await admin.PostAsJsonAsync("/api/products/999999/variants", new CreateVariantRequest
+        {
+            Sku = $"K17-{Guid.NewGuid():N}",
+            Size = "M",
+            Color = "Đen"
+        });
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact] // BUG-K-05
+    public async Task K17_ReceiveStock_ConcurrentReceiptsAtLimit_OnlyOneCommits()
+    {
+        var admin = await AsAdmin();
+        var warehouse = await AsWarehouse();
+        int productId = 0;
+        try
+        {
+            productId = await CreateTempProductAsync(admin, "SP K17 Stock Limit");
+            var variant = await CreateTempVariantAsync(admin, productId, "M", "Đen");
+            using var setup = await warehouse.PostAsJsonAsync("/api/inventory/receive",
+                new ReceiveStockRequest { VariantId = variant.VariantId, Quantity = 1 });
+            setup.EnsureSuccessStatusCode();
+
+            using var overflow = await warehouse.PostAsJsonAsync("/api/inventory/receive",
+                new ReceiveStockRequest { VariantId = variant.VariantId, Quantity = int.MaxValue });
+            Assert.Equal(HttpStatusCode.BadRequest, overflow.StatusCode);
+
+            var request = new ReceiveStockRequest { VariantId = variant.VariantId, Quantity = int.MaxValue - 1 };
+            var responses = await Task.WhenAll(
+                warehouse.PostAsJsonAsync("/api/inventory/receive", request),
+                warehouse.PostAsJsonAsync("/api/inventory/receive", request));
+            using var first = responses[0];
+            using var second = responses[1];
+            Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+            Assert.Single(responses, r => r.StatusCode == HttpStatusCode.BadRequest);
+
+            var persisted = await warehouse.GetFromJsonAsync<ProductVariantDto>($"/api/variants/{variant.VariantId}");
+            Assert.Equal(int.MaxValue, persisted!.StockQuantity);
+            var movements = await warehouse.GetFromJsonAsync<List<StockMovementDto>>($"/api/inventory/movements?variantId={variant.VariantId}");
+            Assert.Equal(2, movements!.Count);
+            Assert.Single(movements, m => m.ChangeQuantity == int.MaxValue - 1);
+        }
+        finally
+        {
+            await CleanupProductAsync(productId);
+        }
+    }
+
+    [Theory] // BUG-K-06
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task K17_StockMovement_RejectsLongNoteWithoutChangingStock(bool adjust)
+    {
+        var admin = await AsAdmin();
+        var warehouse = await AsWarehouse();
+        int productId = 0;
+        try
+        {
+            productId = await CreateTempProductAsync(admin, "SP K17 Movement Note");
+            var variant = await CreateTempVariantAsync(admin, productId, "M", "Đen");
+            string boundaryNote = string.Concat(Enumerable.Repeat("🧥", 300));
+
+            using var accepted = await PostMovementAsync($" {boundaryNote} ", 1);
+            Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+            using var rejected = await PostMovementAsync(new string('a', 5000), 2);
+            Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+
+            var persisted = await warehouse.GetFromJsonAsync<ProductVariantDto>($"/api/variants/{variant.VariantId}");
+            Assert.Equal(1, persisted!.StockQuantity);
+            var movements = await warehouse.GetFromJsonAsync<List<StockMovementDto>>($"/api/inventory/movements?variantId={variant.VariantId}");
+            Assert.Equal(boundaryNote, Assert.Single(movements!).Note);
+
+            Task<HttpResponseMessage> PostMovementAsync(string note, int quantity) => adjust
+                ? warehouse.PostAsJsonAsync("/api/inventory/adjust", new AdjustStockRequest
+                    { VariantId = variant.VariantId, TargetStock = quantity, Note = note })
+                : warehouse.PostAsJsonAsync("/api/inventory/receive", new ReceiveStockRequest
+                    { VariantId = variant.VariantId, Quantity = quantity, Note = note });
+        }
+        finally
+        {
+            await CleanupProductAsync(productId);
+        }
+    }
+
+    // =========================================================================
     // HELPERS
     // =========================================================================
 

@@ -38,14 +38,14 @@
 - [x] **Báo cáo & Thống kê:** Doanh thu theo ngày và theo tháng (loại trừ đơn hủy), biểu đồ phân bổ trạng thái đơn hàng, top sản phẩm bán chạy và Dashboard tổng quan.
 - [x] **Xuất hóa đơn bán lẻ:** Xuất hóa đơn đơn hàng ra định dạng HTML chuyên nghiệp sẵn sàng in ấn.
 
-### Giai đoạn cuối kỳ (Lộ trình phát triển mở rộng):
+### Giai đoạn cuối kỳ:
 
-- [ ] **Kiến trúc 3 tầng (3-Tier):** Tách riêng API Server (ASP.NET Core RESTful Web API), đảm bảo Client không truy cập trực tiếp Database.
-- [ ] **Đăng nhập & Xác thực:** Xác thực người dùng qua JWT (JSON Web Token), mã hóa mật khẩu an toàn.
-- [ ] **Phân quyền theo vai trò (RBAC):** Kiểm tra quyền hạn chặt chẽ ở phía Server cho 4 vai trò: Admin, Quản lý, Nhân viên bán hàng, Nhân viên kho.
-- [ ] **Quy trình Đổi/Trả hàng:** Tiếp nhận và xử lý đổi/trả cho các đơn hàng đã hoàn tất.
-- [ ] **Kiểm thử tự động (Automated Testing):** Bổ sung Unit Test, Integration Test và API Test cho các luồng nghiệp vụ trọng yếu.
-- [ ] **Tích hợp Trí tuệ nhân tạo (AI Integration):** AI hỗ trợ Quản lý phân tích doanh thu qua API; AI hỗ trợ Nhân viên tư vấn chọn đồ theo ngân sách của khách.
+- [x] **Kiến trúc 3 tầng (3-Tier):** Tách riêng API Server (ASP.NET Core RESTful Web API), Client không truy cập trực tiếp Database ([tài liệu kiến trúc](docs/architecture-3-tier.md), [danh sách endpoint](docs/api-endpoints.md)).
+- [x] **Đăng nhập & Xác thực:** JWT có hạn, mật khẩu băm BCrypt, ghi nhớ đăng nhập bằng DPAPI, đổi mật khẩu, khóa tài khoản có hiệu lực ngay.
+- [x] **Phân quyền theo vai trò (RBAC):** Kiểm tra quyền hạn chặt chẽ ở phía Server cho 4 vai trò: Admin, Quản lý, Nhân viên bán hàng, Nhân viên kho.
+- [ ] **Quy trình Đổi/Trả hàng:** *Chưa thực hiện* (ngoài phạm vi đã chốt của nhóm); đơn đã hoàn tất hiện chưa hỗ trợ đổi/trả.
+- [x] **Kiểm thử tự động (Automated Testing):** Unit test, integration test (xUnit + WebApplicationFactory), bảng test case và Postman collection (xem [báo cáo chất lượng](docs/quality-report-final.md)).
+- [x] **Tích hợp Trí tuệ nhân tạo (AI Integration):** AI hỗ trợ Quản lý phân tích doanh thu qua API; AI hỗ trợ Nhân viên tư vấn chọn đồ theo ngân sách của khách.
 
 ---
 
@@ -59,7 +59,7 @@
 * Cấu hình kết nối được tách biệt trong biến môi trường hoặc file `.env` (bảo vệ bằng `.gitignore`).
 * Chi tiết thiết kế xem tại: [`docs/system-analysis-and-design.md`](docs/system-analysis-and-design.md) *(Lưu ý: Tài liệu hoàn thành ở Task T9, đồng bộ sau khi merge PR T9)*.
 
-### Giai đoạn Cuối kỳ (Mô hình 3 Tầng hoàn chỉnh):
+### Giai đoạn Cuối kỳ (Mô hình 3 Tầng hoàn chỉnh, đã triển khai):
 ```
 Ứng dụng Client (WinUI 3)  ──[HTTPS / JSON / JWT]──>  API Server (ASP.NET Core)  ──>  Database Server
 ```
@@ -67,8 +67,11 @@
 ### Cấu trúc thư mục mã nguồn:
 ```
 clothing-store-management/
-├── catstume/                      # Solution và mã nguồn ứng dụng desktop
-│   ├── catstume/
+├── catstume/                      # Solution và mã nguồn
+│   ├── catstume.Api/              # Tầng 2: ASP.NET Core Web API (Controllers, Services, Repositories, JWT, RBAC, AI)
+│   ├── catstume.Core/             # DTO và Enum dùng chung giữa Client và API
+│   ├── catstume.Api.Tests/        # xUnit: unit test và integration test
+│   ├── catstume/                  # Tầng 1: ứng dụng WinUI 3
 │   │   ├── Core/                  # Cấu hình AppConfig, kết nối Database, Theme
 │   │   ├── Shared/                # Thành phần UI dùng chung, DialogHelper, Validation
 │   │   ├── Products/              # Nghiệp vụ Sản phẩm, Biến thể và Quản lý Kho (Kiên)
@@ -80,6 +83,11 @@ clothing-store-management/
 │   └── catstume.sln               # Visual Studio Solution
 └── docs/                          # Tài liệu phân tích, đặc tả và test cases
     ├── system-analysis-and-design.md  # Tài liệu phân tích nghiệp vụ & thiết kế hệ thống (T9)
+    ├── architecture-3-tier.md     # Kiến trúc 3 tầng cuối kỳ (T20)
+    ├── api-endpoints.md           # Danh sách endpoint và quyền (T20)
+    ├── role-matrix-and-api-contract.md  # Ma trận 4 vai trò và API contract
+    ├── quality-report-final.md    # Báo cáo chất lượng tổng hợp (T20)
+    ├── postman/                   # Postman collection Auth và Orders
     ├── test-cases/                # Bảng kịch bản kiểm thử (Test cases) của cả 4 phân hệ
     └── use-cases/                 # Đặc tả chi tiết các Use Case chính
 ```
@@ -91,7 +99,11 @@ clothing-store-management/
 | Thành phần | Công nghệ / Thư viện | Ghi chú |
 |---|---|---|
 | **Ngôn ngữ lập trình** | C# 12 / .NET 8.0 | Nền tảng hiện đại, hiệu năng cao |
-| **Giao diện Desktop (UI)** | WinUI 3 (Windows App SDK 1.6) | Giao diện Fluent Design chuẩn Windows 11 |
+| **Giao diện Desktop (UI)** | WinUI 3 (Windows App SDK 2.x) | Giao diện Fluent Design chuẩn Windows 11 |
+| **API Server** | ASP.NET Core 8 Web API, Swagger | Cổng duy nhất tới database; ProblemDetails RFC 7807 |
+| **Xác thực / Phân quyền** | JWT Bearer, BCrypt.Net, policy RBAC 4 vai trò | Mật khẩu băm BCrypt cost 11; DPAPI ghi nhớ đăng nhập ở client |
+| **Kiểm thử** | xUnit, WebApplicationFactory, Postman | `dotnet test catstume/catstume.Api.Tests` |
+| **Trợ lý AI** | Gemini (OpenAI-compatible) hoặc chế độ `mock` | Công cụ bị chặn theo vai trò, ghi `ai_audit_logs` |
 | **Hệ quản trị CSDL** | PostgreSQL 15 | Triển khai trên nền tảng Supabase Cloud |
 | **Thư viện kết nối CSDL** | Npgsql 8.x | ADO.NET Data Provider chính thức cho PostgreSQL |
 | **Quản lý mã nguồn** | Git & GitHub | Quy trình Git Flow (feature branch, Pull Request review) |
@@ -269,7 +281,7 @@ Chạy ứng dụng (`F5`), vào mục **Khách hàng** hoặc **Sản phẩm**:
 ### Giai đoạn Báo cáo tiến độ Giữa kỳ:
 * Ứng dụng vận hành theo mô hình **Một Admin (Toàn quyền quản trị)**. Người dùng có thể thao tác trực tiếp mọi phân hệ: Quản lý sản phẩm, Danh mục, Khách hàng, Bán hàng tạo đơn, Quản lý kho và Xem thống kê doanh thu.
 
-### Giai đoạn Cuối kỳ (Kế hoạch phân quyền RBAC 4 vai trò):
+### Giai đoạn Cuối kỳ (Phân quyền RBAC 4 vai trò, đã áp dụng ở server):
 
 | Vai trò (Role) | Tài khoản demo | Mật khẩu | Phạm vi quyền hạn thực tế |
 |---|---|---|---|
@@ -285,11 +297,11 @@ Chạy ứng dụng (`F5`), vào mục **Khách hàng** hoặc **Sản phẩm**:
 
 | STT | Họ và tên | MSSV | Username GitHub | Nhóm tính năng phụ trách chính |
 |:---:|---|:---:|:---:|---|
-| 1 | **Lê Huỳnh Anh Thư** *(Leader)* | **24120226** | [`lehuynhanhhthu`](https://github.com/lehuynhanhhthu) | **Nền tảng & Đơn hàng:** Khung project, Transaction tạo đơn & trừ kho, Vòng đời trạng thái, Hủy đơn hoàn kho, Bộ lọc đơn, Tài liệu phân tích hệ thống (T1–T11, TR) |
+| 1 | **Lê Huỳnh Anh Thư** *(Leader)* | **24120226** | [`lehuynhanhhthu`](https://github.com/lehuynhanhhthu) | **Nền tảng & Đơn hàng:** Khung project, Transaction tạo đơn & trừ kho, Vòng đời trạng thái, Hủy đơn hoàn kho, Bộ lọc đơn, Tài liệu phân tích hệ thống (T1–T20, TR) |
 | 2 | **Nguyễn Thanh Hạ Uyên** | **24120243** | [`nguyenthanhhuyen`](https://github.com/nguyenthanhhuyen) | **CSDL & Khách hàng:** Thiết kế schema ERD, Dữ liệu demo seed.sql, CRUD Khách hàng, Lịch sử mua sắm, Xuất hóa đơn in ấn (U1–U10) |
 | 3 | **Nguyễn Đình Trung Kiên** | **24120195** | [`tkien-ngdinh`](https://github.com/tkien-ngdinh) | **Sản phẩm & Tồn kho:** Quản lý sản phẩm, Biến thể Size/Màu, Nhập hàng, Kiểm kê tồn, Lịch sử biến động kho, Đối chiếu 7 tiêu chí (K1–K10) |
 | 4 | **Dương Thị Bích Diệp** | **24120247** | [`bicdiep`](https://github.com/bicdiep) | **Giao diện & Thống kê:** Cửa sổ chính navigation, UI dùng chung, CRUD Danh mục, Thống kê doanh thu theo ngày/tháng, Dashboard KPI, Kịch bản demo (D1–D8) |
 
 ---
 
-*Quy ước làm việc nhóm, quy trình rẽ nhánh và kiểm thử xem chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md).*
+*Kiểm thử: chạy `dotnet test catstume/catstume.Api.Tests` (cần `.env` kết nối DB đã seed). Danh sách endpoint: [docs/api-endpoints.md](docs/api-endpoints.md). Quy ước làm việc nhóm, quy trình rẽ nhánh và kiểm thử xem chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md).*

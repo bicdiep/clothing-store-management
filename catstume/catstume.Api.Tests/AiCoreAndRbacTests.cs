@@ -7,6 +7,7 @@ using System.Net.Http.Json;
 using System.Threading.Tasks;
 using catstume.Api.Data;
 using catstume.Api.Services.Ai;
+using catstume.Api.Services.Ai.Llm;
 using catstume.Core.DTOs.Ai;
 using catstume.Core.DTOs.Inventory;
 using catstume.Core.DTOs.Products;
@@ -28,6 +29,10 @@ public sealed class AiMissingKeyApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
         => builder.ConfigureTestServices(services =>
         {
+            // Program.cs chọn ILlmClient (mock hay thật) từ .env lúc khởi động; ép về client thật
+            // để test không phụ thuộc LLM_PROVIDER trong .env của từng máy.
+            services.RemoveAll<ILlmClient>();
+            services.AddScoped<ILlmClient, OpenAiCompatibleLlmClient>();
             services.RemoveAll<LlmOptions>();
             services.AddSingleton(new LlmOptions
             {

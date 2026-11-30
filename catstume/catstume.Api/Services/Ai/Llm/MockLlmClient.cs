@@ -177,7 +177,7 @@ namespace catstume.Api.Services.Ai.Llm
             }
 
             // U16-b. Tra cứu đơn hàng -> search_orders (máy chủ tự giới hạn Sales chỉ thấy đơn của mình)
-            if (HasTool(tools, "search_orders") && lower.Contains("đơn"))
+            if (HasTool(tools, "search_orders") && (lower.Contains("đơn") || lower.Contains("xuất kho")))
             {
                 var args = new Dictionary<string, object?>();
                 var phone = PhoneRegex.Match(userText);
@@ -192,6 +192,10 @@ namespace catstume.Api.Services.Ai.Llm
                 }
 
                 string? status = DetectOrderStatus(lower);
+                if (status == null && (lower.Contains("cần xuất") || lower.Contains("xuất kho")))
+                {
+                    status = "Confirmed";
+                }
                 if (status != null) args["status"] = status;
 
                 return Task.FromResult(SingleToolCall("search_orders", args));

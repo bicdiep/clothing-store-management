@@ -23,7 +23,7 @@ namespace catstume.Core.DTOs.Categories
         [StringLength(100, MinimumLength = 2, ErrorMessage = "Tên danh mục phải có từ 2 đến 100 ký tự.")]
         public string Name { get; set; } = string.Empty;
 
-        [StringLength(500, ErrorMessage = "Mô tả không vượt quá 500 ký tự.")]
+        [StringLength(300, ErrorMessage = "Mô tả không vượt quá 300 ký tự.")]
         public string? Description { get; set; }
     }
 
@@ -36,7 +36,7 @@ namespace catstume.Core.DTOs.Categories
         [StringLength(100, MinimumLength = 2, ErrorMessage = "Tên danh mục phải có từ 2 đến 100 ký tự.")]
         public string Name { get; set; } = string.Empty;
 
-        [StringLength(500, ErrorMessage = "Mô tả không vượt quá 500 ký tự.")]
+        [StringLength(300, ErrorMessage = "Mô tả không vượt quá 300 ký tự.")]
         public string? Description { get; set; }
 
         public bool IsActive { get; set; } = true;

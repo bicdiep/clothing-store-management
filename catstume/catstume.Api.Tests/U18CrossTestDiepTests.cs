@@ -183,7 +183,7 @@ public class U18CrossTestDiepTests : ApiTestBase
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
     }
 
-    [Fact(Skip = "BUG-XT-02: toDate dạng ngày (yyyy-MM-dd) bị hiểu là 00:00 nên bỏ sót đơn trong chính ngày đó. Bỏ Skip sau khi Diệp sửa.")]
+    [Fact]
     public async Task XT_REP_13_MySales_ToDateOnly_IncludesOrdersOfThatDay()
     {
         var client = await AsSales();
@@ -279,7 +279,7 @@ public class U18CrossTestDiepTests : ApiTestBase
         }
     }
 
-    [Fact(Skip = "BUG-XT-01: DTO cho mô tả tới 500 ký tự nhưng cột categories.description là VARCHAR(300) nên API trả 500. Bỏ Skip sau khi Diệp sửa.")]
+    [Fact]
     public async Task XT_CAT_11_Description301To500_Returns400NotServerError()
     {
         var client = await AsAdmin();

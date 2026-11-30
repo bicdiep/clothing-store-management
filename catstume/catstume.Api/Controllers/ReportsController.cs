@@ -414,6 +414,10 @@ namespace catstume.Api.Controllers
 
             await using var conn = await _factory.OpenConnectionAsync();
 
+            // Xử lý toDate: nếu toDate chỉ có phần ngày (00:00:00), lấy hết cả ngày đó (order_date < toDate + 1 ngày)
+            bool isDateOnly = toDate.HasValue && toDate.Value.TimeOfDay == TimeSpan.Zero;
+            DateTime? toDateParam = isDateOnly ? toDate!.Value.Date.AddDays(1) : toDate;
+
             // 1. Thống kê số đơn và doanh thu cá nhân (kèm lọc thời gian nếu có)
             string kpiSql = @"
                 SELECT 
@@ -426,13 +430,16 @@ namespace catstume.Api.Controllers
                 FROM orders
                 WHERE created_by = @userId
                   AND (CAST(@fromDate AS TIMESTAMP) IS NULL OR order_date >= CAST(@fromDate AS TIMESTAMP))
-                  AND (CAST(@toDate AS TIMESTAMP) IS NULL OR order_date <= CAST(@toDate AS TIMESTAMP))";
+                  AND (CAST(@toDate AS TIMESTAMP) IS NULL OR 
+                       (@isDateOnly = TRUE AND order_date < CAST(@toDate AS TIMESTAMP)) OR
+                       (@isDateOnly = FALSE AND order_date <= CAST(@toDate AS TIMESTAMP)))";
 
             using (var cmd = new NpgsqlCommand(kpiSql, conn))
             {
                 cmd.Parameters.AddWithValue("userId", userId.Value);
                 cmd.Parameters.AddWithValue("fromDate", (object?)fromDate ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("toDate", (object?)toDate ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("toDate", (object?)toDateParam ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("isDateOnly", isDateOnly);
 
                 using var reader = await cmd.ExecuteReaderAsync();
                 if (await reader.ReadAsync())
@@ -465,7 +472,9 @@ namespace catstume.Api.Controllers
                 LEFT JOIN customers c ON o.customer_id = c.customer_id
                 WHERE o.created_by = @userId
                   AND (CAST(@fromDate AS TIMESTAMP) IS NULL OR o.order_date >= CAST(@fromDate AS TIMESTAMP))
-                  AND (CAST(@toDate AS TIMESTAMP) IS NULL OR o.order_date <= CAST(@toDate AS TIMESTAMP))
+                  AND (CAST(@toDate AS TIMESTAMP) IS NULL OR 
+                       (@isDateOnly = TRUE AND o.order_date < CAST(@toDate AS TIMESTAMP)) OR
+                       (@isDateOnly = FALSE AND o.order_date <= CAST(@toDate AS TIMESTAMP)))
                 ORDER BY o.order_date DESC
                 LIMIT 10";
 
@@ -473,7 +482,8 @@ namespace catstume.Api.Controllers
             {
                 listCmd.Parameters.AddWithValue("userId", userId.Value);
                 listCmd.Parameters.AddWithValue("fromDate", (object?)fromDate ?? DBNull.Value);
-                listCmd.Parameters.AddWithValue("toDate", (object?)toDate ?? DBNull.Value);
+                listCmd.Parameters.AddWithValue("toDate", (object?)toDateParam ?? DBNull.Value);
+                listCmd.Parameters.AddWithValue("isDateOnly", isDateOnly);
 
                 using var reader = await listCmd.ExecuteReaderAsync();
                 while (await reader.ReadAsync())

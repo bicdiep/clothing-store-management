@@ -80,6 +80,7 @@ namespace catstume
         private Button? _activeNavButton;
         private readonly List<Button> _navButtons = new();
         private readonly DispatcherQueueTimer _errorNotificationTimer;
+        private Guid? _activeChatUserId;
 
         public MainWindow()
         {
@@ -144,6 +145,7 @@ namespace catstume
                 {
                     DispatcherQueue.TryEnqueue(() =>
                     {
+                        ToggleAiChatDrawer(false);
                         ShowErrorNotification("Phiên làm việc hết hạn", "Mã xác thực không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.");
                         UpdateUserProfileUI(null);
                         NavigateToTag("Login");
@@ -384,9 +386,24 @@ namespace catstume
                 ApplyRoleBasedMenuVisibility(null);
             }
 
-            // Đồng bộ vai trò trên header của AI Chat Drawer và cập nhật gợi ý câu hỏi theo đúng phân quyền
+            // Đồng bộ vai trò trên header của AI Chat Drawer
             AiDrawerRoleBadge.Text = user != null ? $"Vai trò: {user.Role}" : "Khách";
-            if (AiChatMessagesPanel.Children.Count <= 1)
+
+            // D13/D14 User Session Isolation: Khi đăng xuất hoặc chuyển đổi sang tài khoản khác,
+            // bắt buộc phải xóa sạch hội thoại cũ để tránh rò rỉ dữ liệu nhạy cảm giữa các vai trò (RBAC)
+            // và ngăn chặn nhiễm bẩn ngữ cảnh (context poisoning).
+            Guid? newUserId = user?.Id;
+            if (user == null)
+            {
+                _activeChatUserId = null;
+                ResetAiChatSession();
+            }
+            else if (_activeChatUserId != newUserId)
+            {
+                _activeChatUserId = newUserId;
+                ResetAiChatSession();
+            }
+            else if (AiChatMessagesPanel.Children.Count <= 1)
             {
                 RenderAiWelcomeMessage();
             }
@@ -526,6 +543,7 @@ namespace catstume
 
         private async void OnFlyoutLogoutClick(object sender, RoutedEventArgs e)
         {
+            ToggleAiChatDrawer(false);
             await AuthService.Instance.LogoutAsync();
             UpdateUserProfileUI(null);
             ShowSuccessNotification("Đã đăng xuất", "Bạn đã đăng xuất khỏi hệ thống an toàn.");
@@ -573,12 +591,22 @@ namespace catstume
             ToggleAiChatDrawer(false);
         }
 
-        private void AiClearHistory_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// D13/D14 - Đặt lại phiên trò chuyện AI khi đăng xuất hoặc đổi tài khoản.
+        /// Xóa sạch lịch sử tin nhắn trong bộ nhớ RAM (AiClientService) và giao diện UI (AiChatMessagesPanel),
+        /// đồng thời vẽ lại thẻ chào mừng phù hợp theo vai trò người dùng hiện tại.
+        /// </summary>
+        public void ResetAiChatSession()
         {
             AiClientService.Instance.ClearHistory();
             AiChatMessagesPanel.Children.Clear();
             AiDeniedNoticeBar.IsOpen = false;
             RenderAiWelcomeMessage();
+        }
+
+        private void AiClearHistory_Click(object sender, RoutedEventArgs e)
+        {
+            ResetAiChatSession();
         }
 
         private async void AiChatSend_Click(object sender, RoutedEventArgs e)
@@ -743,7 +771,7 @@ namespace catstume
                 {
                     ("ai_box_warning.svg", "Cảnh báo hàng sắp hết kho", "Kiểm tra các mặt hàng sắp hết tồn kho"),
                     ("box_order.svg", "Tra cứu tồn kho chi tiết", "Tra cứu tồn kho các biến thể sản phẩm"),
-                    ("ai_tool_wrench.svg", "Kiểm tra đơn hàng cần xuất", "Xem danh sách đơn hàng"),
+                    ("ai_tool_wrench.svg", "Kiểm tra đơn hàng cần xuất", "Kiểm tra danh sách đơn hàng cần xuất kho"),
                     ("tshirt.svg", "Tra cứu thông tin hàng hóa", "Kiểm tra danh sách các loại áo thun")
                 },
 

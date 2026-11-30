@@ -1,0 +1,124 @@
+=====================================================================
+CATSTUME - THONG TIN BAI NOP CUOI KY
+Ung dung quan ly va ban hang thoi trang (WinUI 3 + ASP.NET Core + PostgreSQL)
+Mon: Phat trien Ung dung Quan ly 2 (UDQL2) & Lap trinh Desktop
+=====================================================================
+
+1. NHOM THUC HIEN
+---------------------------------------------------------------------
+STT  Ho va ten                    MSSV       GitHub
+1    Le Huynh Anh Thu (Truong nhom) 24120226  lehuynhanhhthu
+2    Nguyen Thanh Ha Uyen         24120243   nguyenthanhhuyen
+3    Nguyen Dinh Trung Kien       24120195   tkien-ngdinh
+4    Duong Thi Bich Diep          24120247   bicdiep
+
+Chu de: cua hang quan ao, balo, tui xach (nhom chu de cuoi MSSV 3, 4).
+Repository (private): https://github.com/lehuynhanhhthu/clothing-store-management
+
+2. KIEN TRUC
+---------------------------------------------------------------------
+Ung dung WinUI 3 (catstume)  --HTTP/JSON + JWT-->  ASP.NET Core 8 Web API
+(catstume.Api)  --Npgsql/SSL-->  PostgreSQL tren Supabase.
+Du an dung chung catstume.Core chua DTO va Enum.
+Ung dung desktop KHONG ket noi truc tiep database.
+Chi tiet: docs/architecture-3-tier.md, docs/api-endpoints.md
+
+3. TINH NANG DA LAM
+---------------------------------------------------------------------
+Giua ky (2 tang) va cuoi ky (3 tang):
+  - San pham va bien the (size x mau), ton kho theo bien the, nhap hang,
+    kiem ke, lich su bien dong kho, canh bao sap het hang.
+  - Danh muc san pham (chan xoa khi con san pham).
+  - Khach hang: them, sua, ngung hoat dong, so dien thoai duy nhat,
+    lich su mua va tong chi tieu.
+  - Don hang: lap don tai quay, tinh tien, kiem ton, tao don + tru ton
+    trong MOT transaction, doi trang thai 4 buoc, huy don hoan ton kho,
+    loc theo trang thai / ngay / tu khoa, xuat hoa don HTML.
+  - Bao cao: doanh thu theo ngay / thang, top ban chay, phan bo trang
+    thai, doanh so nhan vien, Dashboard KPI.
+Cuoi ky:
+  - Kien truc 3 tang: Web API + ApiClient dung chung, Swagger co nut
+    nhap JWT, loi tra ve dang ProblemDetails (RFC 7807), cau hinh .env.
+  - Dang nhap JWT co han, mat khau BCrypt, ghi nho dang nhap bang DPAPI,
+    dang xuat, doi mat khau; token sai / het han / tai khoan bi khoa
+    deu bi tu choi (401).
+  - Phan quyen RBAC o server cho 4 vai tro (Admin, Manager, Sales,
+    Warehouse); Sales chi xem don do minh lap; huy don chi Admin va
+    Manager; giao dien an menu theo vai tro.
+  - Quan ly nguoi dung (chi Admin): tao, khoa/mo khoa, doi vai tro,
+    dat lai mat khau.
+  - Server tu tinh lai tong tien don, khong tin gia tu client.
+  - Tro ly AI (Gemini hoac che do mock offline): goi cong cu theo dung
+    quyen nguoi hoi, ghi nhat ky vao bang ai_audit_logs, AI chi DE XUAT
+    don hang, nguoi dung xac nhan thi moi tao don.
+  - Kiem thu tu dong va du lieu demo day du (xem muc 5).
+
+4. TINH NANG CHUA LAM
+---------------------------------------------------------------------
+  - Quy trinh Doi/Tra hang cho don da hoan tat: CHUA lam (ngoai pham vi
+    nhom da chot). Don da hoan tat hien chi xem, khong doi/tra duoc.
+  - Chua trien khai API len may chu cong khai; Web API chay o may cuc
+    bo (http://localhost:5000) va WinUI goi toi dia chi nay.
+
+5. KIEM THU VA CHAT LUONG
+---------------------------------------------------------------------
+  - Bo test tu dong xUnit: dotnet test catstume/catstume.Api.Tests
+    (can file .env noi toi database da seed). Ket qua va bang test case
+    nam trong docs/quality-report-final.md va docs/test-cases/.
+  - Unit test tinh tien, trang thai don (khong can database).
+  - Integration test (WebApplicationFactory): dang nhap -> tao don ->
+    kiem ton -> tru ton; 401/403 theo tung vai tro; ma tran quyen.
+  - Postman collection Auth va Orders: docs/postman/.
+  - Bang test case theo mau chuan (Test case, Muc tieu, Input,
+    Expected, Actual, Status) co ca bien.
+  - Kiem thu cheo giua cac thanh vien 2 vong; da quet va khong commit
+    thong tin bi mat (tools/scan_secrets.py, docs/task-u18-secret-and-seed-audit.md).
+
+6. DU LIEU DEMO
+---------------------------------------------------------------------
+  10 danh muc, 25 san pham (175 bien the), 14 khach hang, 25 don hang du
+  5 trang thai do 4 nhan vien lap, 5 tai khoan demo:
+    admin / Admin@123          manager / Manager@123
+    staff / Staff@123          staff2 / Staff2@123
+    warehouse / Warehouse@123
+
+7. DONG GOP CUA TUNG THANH VIEN
+---------------------------------------------------------------------
+Le Huynh Anh Thu (Truong nhom): khung du an va quy uoc nhom (T1-T3);
+  don hang, transaction, trang thai, huy don hoan kho, loc don (T4-T7);
+  tai lieu phan tich thiet ke (T9); khung Web API, ApiClient (T12-T13);
+  dang nhap JWT (T14); RBAC server (T15); don hang qua API (T16);
+  quy tac don theo vai tro (T17); integration test (T18); unit test va
+  test case (T19); tai lieu, README, dong goi nop bai (T20); merge PR va
+  dieu phoi nhom.
+Nguyen Thanh Ha Uyen: thiet ke schema va ERD, seed.sql, khach hang,
+  xuat hoa don, API khach hang, quan ly nguoi dung, nhat ky AI
+  (ai_audit_logs) va cong cu AI don hang, du lieu seed cuoi ky.
+Nguyen Dinh Trung Kien: san pham, bien the, ton kho, nhap hang, kiem ke,
+  RBAC san pham va kho, loi AI (tool-calling, RBAC gate), AI de xuat tao
+  don, bang doi chieu 7 tieu chi, kiem thu cheo.
+Duong Thi Bich Diep: khung giao dien chinh va UI dung chung, danh muc,
+  bao cao va Dashboard, giao dien an menu theo vai tro, giao dien tro ly
+  AI, kich ban demo.
+(Chi tiet tung nguoi: cac file docs/info-*.md va lich su Pull Request.)
+
+8. DIEM NHAN DE NGHI CONG DIEM
+---------------------------------------------------------------------
+  - Bao mat nhieu lop: phan quyen o server cho moi endpoint, phien bi
+    thu hoi ngay khi khoa tai khoan / doi vai tro, mat khau BCrypt,
+    DPAPI o client, endpoint quen gan [Authorize] van bi chan mac dinh.
+  - Tinh toan tien o server + khoa dong FOR UPDATE chong ban am va huy
+    don hai lan.
+  - Tro ly AI tuan thu RBAC va co nhat ky kiem toan; AI khong tu ghi
+    database.
+  - Bo test tu dong lon (xem muc 5), chay lai duoc bang mot lenh.
+  - Tai lieu day du: kien truc 3 tang, danh sach endpoint, ma tran
+    quyen, huong dan cai dat tu may sach.
+
+9. TAI LIEU DI KEM TRONG REPO
+---------------------------------------------------------------------
+  README.md, instructions.txt, docs/architecture-3-tier.md,
+  docs/api-endpoints.md, docs/role-matrix-and-api-contract.md,
+  docs/system-analysis-and-design.md, docs/quality-report-final.md,
+  docs/test-cases/, docs/postman/
+=====================================================================

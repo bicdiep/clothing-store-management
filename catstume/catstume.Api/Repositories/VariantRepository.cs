@@ -64,10 +64,19 @@ namespace catstume.Api.Repositories
             ValidateVariant(request.Sku, request.Size, request.Color);
 
             await using var conn = await _connectionFactory.OpenConnectionAsync();
+            await using var tx = await conn.BeginTransactionAsync();
+
+            const string productSql = "SELECT 1 FROM products WHERE product_id = @productId FOR KEY SHARE";
+            await using (var cmdProduct = new NpgsqlCommand(productSql, conn, tx))
+            {
+                cmdProduct.Parameters.AddWithValue("productId", productId);
+                if (await cmdProduct.ExecuteScalarAsync() is null)
+                    throw new KeyNotFoundException($"Không tìm thấy sản phẩm mã {productId} để thêm biến thể.");
+            }
 
             // 1. Check duplicate SKU
             const string checkSkuSql = "SELECT COUNT(*) FROM product_variants WHERE UPPER(sku) = UPPER(@sku)";
-            await using (var cmdSku = new NpgsqlCommand(checkSkuSql, conn))
+            await using (var cmdSku = new NpgsqlCommand(checkSkuSql, conn, tx))
             {
                 cmdSku.Parameters.AddWithValue("sku", request.Sku.Trim());
                 long count = Convert.ToInt64(await cmdSku.ExecuteScalarAsync());
@@ -79,7 +88,7 @@ namespace catstume.Api.Repositories
             const string checkComboSql = @"
                 SELECT COUNT(*) FROM product_variants
                 WHERE product_id = @productId AND UPPER(size) = UPPER(@size) AND UPPER(color) = UPPER(@color)";
-            await using (var cmdCombo = new NpgsqlCommand(checkComboSql, conn))
+            await using (var cmdCombo = new NpgsqlCommand(checkComboSql, conn, tx))
             {
                 cmdCombo.Parameters.AddWithValue("productId", productId);
                 cmdCombo.Parameters.AddWithValue("size", request.Size.Trim());
@@ -96,16 +105,19 @@ namespace catstume.Api.Repositories
                 RETURNING variant_id, (SELECT name FROM products WHERE product_id = @productId),
                                       (SELECT price FROM products WHERE product_id = @productId)";
 
-            await using var cmdInsert = new NpgsqlCommand(insertSql, conn);
+            await using var cmdInsert = new NpgsqlCommand(insertSql, conn, tx);
             cmdInsert.Parameters.AddWithValue("productId", productId);
             cmdInsert.Parameters.AddWithValue("sku", request.Sku.Trim());
             cmdInsert.Parameters.AddWithValue("size", request.Size.Trim());
             cmdInsert.Parameters.AddWithValue("color", request.Color.Trim());
 
-            await using var reader = await cmdInsert.ExecuteReaderAsync();
-            if (await reader.ReadAsync())
+            ProductVariantDto created;
+            await using (var reader = await cmdInsert.ExecuteReaderAsync())
             {
-                return new ProductVariantDto
+                if (!await reader.ReadAsync())
+                    throw new InvalidOperationException("Không thể tạo biến thể.");
+
+                created = new ProductVariantDto
                 {
                     VariantId = reader.GetInt32(0),
                     ProductId = productId,
@@ -118,7 +130,8 @@ namespace catstume.Api.Repositories
                 };
             }
 
-            throw new InvalidOperationException("Không thể tạo biến thể.");
+            await tx.CommitAsync();
+            return created;
         }
 
         public async Task<ProductVariantDto?> UpdateAsync(int productId, int variantId, UpdateVariantRequest request)

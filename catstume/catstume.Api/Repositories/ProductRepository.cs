@@ -172,7 +172,7 @@ namespace catstume.Api.Repositories
 
         public async Task<ProductDto> CreateAsync(CreateProductRequest request)
         {
-            ValidateProductRequest(request.Name, request.Price, request.CategoryId);
+            ValidateProductRequest(request.Name, request.Price, request.CategoryId, request.ImageUrl);
 
             await using var conn = await _connectionFactory.OpenConnectionAsync();
             const string sql = @"
@@ -189,7 +189,7 @@ namespace catstume.Api.Repositories
             cmd.Parameters.AddWithValue("imageUrl", (object?)request.ImageUrl?.Trim() ?? DBNull.Value);
             cmd.Parameters.AddWithValue("status", request.IsActive ? "Active" : "Inactive");
 
-            await using var reader = await cmd.ExecuteReaderAsync();
+            await using var reader = await ExecuteProductWriteAsync(cmd);
             if (await reader.ReadAsync())
             {
                 return new ProductDto
@@ -212,7 +212,7 @@ namespace catstume.Api.Repositories
 
         public async Task<ProductDto?> UpdateAsync(int id, UpdateProductRequest request)
         {
-            ValidateProductRequest(request.Name, request.Price, request.CategoryId);
+            ValidateProductRequest(request.Name, request.Price, request.CategoryId, request.ImageUrl);
 
             await using var conn = await _connectionFactory.OpenConnectionAsync();
             const string sql = @"
@@ -237,7 +237,7 @@ namespace catstume.Api.Repositories
             cmd.Parameters.AddWithValue("imageUrl", (object?)request.ImageUrl?.Trim() ?? DBNull.Value);
             cmd.Parameters.AddWithValue("status", request.IsActive ? "Active" : "Inactive");
 
-            await using var reader = await cmd.ExecuteReaderAsync();
+            await using var reader = await ExecuteProductWriteAsync(cmd);
             if (await reader.ReadAsync())
             {
                 return new ProductDto
@@ -307,7 +307,20 @@ namespace catstume.Api.Repositories
             return list;
         }
 
-        private static void ValidateProductRequest(string name, decimal price, int categoryId)
+        private static async Task<NpgsqlDataReader> ExecuteProductWriteAsync(NpgsqlCommand command)
+        {
+            try
+            {
+                return await command.ExecuteReaderAsync();
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation &&
+                                               ex.ConstraintName == "products_category_id_fkey")
+            {
+                throw new ArgumentException("Danh mục sản phẩm không tồn tại.", "categoryId", ex);
+            }
+        }
+
+        private static void ValidateProductRequest(string name, decimal price, int categoryId, string? imageUrl)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Tên sản phẩm không được để trống.", nameof(name));
@@ -315,10 +328,16 @@ namespace catstume.Api.Repositories
                 throw new ArgumentException("Tên sản phẩm không được vượt quá 200 ký tự.", nameof(name));
             if (price <= 0)
                 throw new ArgumentException("Giá bán phải lớn hơn 0.", nameof(price));
+            if (price > 999_999_999_999m) // NUMERIC(12,0)
+                throw new ArgumentException("Giá bán không được vượt quá 999.999.999.999 VND.", nameof(price));
             if (decimal.Truncate(price) != price)
                 throw new ArgumentException("Giá bán phải là số nguyên VND.", nameof(price));
             if (categoryId <= 0)
                 throw new ArgumentException("Danh mục sản phẩm không hợp lệ.", nameof(categoryId));
+            if (!string.IsNullOrWhiteSpace(imageUrl) &&
+                (!Uri.TryCreate(imageUrl.Trim(), UriKind.Absolute, out Uri? imageUri) ||
+                 (imageUri.Scheme != Uri.UriSchemeHttp && imageUri.Scheme != Uri.UriSchemeHttps)))
+                throw new ArgumentException("Đường dẫn ảnh phải là URL bắt đầu bằng http:// hoặc https://.", nameof(imageUrl));
         }
 
         private static ProductDto MapProductDto(NpgsqlDataReader reader)

@@ -59,6 +59,7 @@ namespace catstume.Api.Controllers
         [ProducesResponseType(typeof(ProductVariantDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> CreateVariant(int productId, [FromBody] CreateVariantRequest request)
         {
             var created = await _variantRepository.CreateAsync(productId, request);

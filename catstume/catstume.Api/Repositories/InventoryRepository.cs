@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using catstume.Api.Data;
@@ -82,28 +83,25 @@ namespace catstume.Api.Repositories
                 throw new ArgumentOutOfRangeException(nameof(variantId), "Mã biến thể không hợp lệ.");
             if (quantity <= 0)
                 throw new ArgumentException("Số lượng nhập phải lớn hơn 0.", nameof(quantity));
+            note = NormalizeMovementNote(note);
 
             await using var conn = await _connectionFactory.OpenConnectionAsync();
             await using var tx = await conn.BeginTransactionAsync();
 
+            int currentStock = await GetStockForUpdateAsync(conn, tx, variantId);
+            if (quantity > int.MaxValue - currentStock)
+                throw new ArgumentException("Tồn kho sau khi nhập không được vượt quá 2.147.483.647.", nameof(quantity));
+
             const string updateSql = @"
                 UPDATE product_variants
-                SET stock_qty = stock_qty + @quantity
-                WHERE variant_id = @variantId
-                RETURNING stock_qty";
+                SET stock_qty = @newStock
+                WHERE variant_id = @variantId";
 
+            int newStock = currentStock + quantity;
             await using var cmdUpdate = new NpgsqlCommand(updateSql, conn, tx);
             cmdUpdate.Parameters.AddWithValue("variantId", variantId);
-            cmdUpdate.Parameters.AddWithValue("quantity", quantity);
-
-            object? result = await cmdUpdate.ExecuteScalarAsync();
-            if (result == null || result == DBNull.Value)
-            {
-                await tx.RollbackAsync();
-                throw new KeyNotFoundException($"Không tìm thấy biến thể mã {variantId} để nhập hàng.");
-            }
-
-            int newStock = Convert.ToInt32(result);
+            cmdUpdate.Parameters.AddWithValue("newStock", newStock);
+            await cmdUpdate.ExecuteNonQueryAsync();
 
             const string movementSql = @"
                 INSERT INTO stock_movements (variant_id, change_qty, reason, note)
@@ -112,7 +110,7 @@ namespace catstume.Api.Repositories
             await using var cmdMovement = new NpgsqlCommand(movementSql, conn, tx);
             cmdMovement.Parameters.AddWithValue("variantId", variantId);
             cmdMovement.Parameters.AddWithValue("quantity", quantity);
-            cmdMovement.Parameters.AddWithValue("note", (object?)note?.Trim() ?? DBNull.Value);
+            cmdMovement.Parameters.AddWithValue("note", (object?)note ?? DBNull.Value);
             await cmdMovement.ExecuteNonQueryAsync();
 
             await tx.CommitAsync();
@@ -125,22 +123,12 @@ namespace catstume.Api.Repositories
                 throw new ArgumentOutOfRangeException(nameof(variantId), "Mã biến thể không hợp lệ.");
             if (targetStock < 0)
                 throw new ArgumentException("Số lượng tồn kho thực tế không được âm.", nameof(targetStock));
+            note = NormalizeMovementNote(note);
 
             await using var conn = await _connectionFactory.OpenConnectionAsync();
             await using var tx = await conn.BeginTransactionAsync();
 
-            const string selectSql = "SELECT stock_qty FROM product_variants WHERE variant_id = @variantId FOR UPDATE";
-            await using var cmdSelect = new NpgsqlCommand(selectSql, conn, tx);
-            cmdSelect.Parameters.AddWithValue("variantId", variantId);
-
-            object? currentResult = await cmdSelect.ExecuteScalarAsync();
-            if (currentResult == null || currentResult == DBNull.Value)
-            {
-                await tx.RollbackAsync();
-                throw new KeyNotFoundException($"Không tìm thấy biến thể mã {variantId} để điều chỉnh kho.");
-            }
-
-            int currentStock = Convert.ToInt32(currentResult);
+            int currentStock = await GetStockForUpdateAsync(conn, tx, variantId);
             int diff = targetStock - currentStock;
 
             if (diff != 0)
@@ -157,12 +145,32 @@ namespace catstume.Api.Repositories
                 await using var cmdMovement = new NpgsqlCommand(movementSql, conn, tx);
                 cmdMovement.Parameters.AddWithValue("variantId", variantId);
                 cmdMovement.Parameters.AddWithValue("diff", diff);
-                cmdMovement.Parameters.AddWithValue("note", (object?)note?.Trim() ?? DBNull.Value);
+                cmdMovement.Parameters.AddWithValue("note", (object?)note ?? DBNull.Value);
                 await cmdMovement.ExecuteNonQueryAsync();
             }
 
             await tx.CommitAsync();
             return targetStock;
+        }
+
+        private static async Task<int> GetStockForUpdateAsync(NpgsqlConnection conn, NpgsqlTransaction tx, int variantId)
+        {
+            const string sql = "SELECT stock_qty FROM product_variants WHERE variant_id = @variantId FOR UPDATE";
+            await using var cmd = new NpgsqlCommand(sql, conn, tx);
+            cmd.Parameters.AddWithValue("variantId", variantId);
+
+            return await cmd.ExecuteScalarAsync() is int stock
+                ? stock
+                : throw new KeyNotFoundException($"Không tìm thấy biến thể mã {variantId}.");
+        }
+
+        private static string? NormalizeMovementNote(string? note)
+        {
+            string? trimmed = note?.Trim();
+            if (trimmed is not null && trimmed.EnumerateRunes().Count() > 300)
+                throw new ArgumentException("Ghi chú tồn kho không được vượt quá 300 ký tự.", nameof(note));
+
+            return trimmed;
         }
 
         public async Task<List<StockMovementDto>> GetMovementsAsync(int? variantId = null, int limit = 100)

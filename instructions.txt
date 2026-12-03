@@ -8,9 +8,18 @@ Tai lieu nay huong dan di tu ma nguon den ung dung chay duoc:
   2. Lay ma nguon
   3. Cai dat database (schema.sql, seed.sql)
   4. Cau hinh ket noi (file .env)
-  5. Bien dich va chay
+  5. Chay Web API, roi chay ung dung WinUI
   6. Dong goi thanh tap tin thuc thi (.exe)
   7. Loi thuong gap
+
+Ung dung chay theo 3 tang, phai bat DUNG THU TU:
+  Database -> Web API -> ung dung WinUI
+
+  WinUI (catstume.exe) --HTTP + JWT--> Web API (localhost:5000)
+                                         --Npgsql/SSL--> PostgreSQL
+
+  Ung dung WinUI chi goi API (API_BASE_URL). Chi Web API moi ket noi
+  database va giu mat khau DB.
 
 ---------------------------------------------------------------------
 1. YEU CAU MOI TRUONG
@@ -20,20 +29,27 @@ He dieu hanh : Windows 10 (ban 1809 tro len) hoac Windows 11.
 
 Cong cu bien dich (chon MOT trong hai cach):
   Cach A - Visual Studio 2022 (khuyen nghi 17.10 tro len)
-           Workload ".NET Desktop Development"
-           (them goi tuy chon "Windows App SDK C# Templates").
+           Workload ".NET Desktop Development" va "ASP.NET and web
+           development" (them goi tuy chon "Windows App SDK C#
+           Templates").
   Cach B - Dong lenh
            .NET SDK 8.0 tro len (da thu voi .NET SDK 9.0.306;
-           ung dung nham toi net8.0-windows10.0.19041.0).
+           ung dung nham toi net8.0-windows10.0.19041.0, Web API nham
+           toi net8.0).
            Kiem tra:  dotnet --list-sdks
 
 Thu vien NuGet (tu dong tai ve khi build, can Internet lan dau):
-  Microsoft.WindowsAppSDK, Npgsql, Microsoft.Data.SqlClient,
-  Microsoft.Windows.SDK.BuildTools
+  WinUI : Microsoft.WindowsAppSDK, Npgsql, Microsoft.Data.SqlClient,
+          Microsoft.Windows.SDK.BuildTools,
+          System.Security.Cryptography.ProtectedData
+  API   : Npgsql, Microsoft.AspNetCore.Authentication.JwtBearer,
+          BCrypt.Net-Next, Swashbuckle.AspNetCore
 
 Database:
   PostgreSQL (khuyen nghi dung Supabase Cloud, goi mien phi la du).
   Can ket noi Internet de toi database tren Supabase.
+  Neu tu cai PostgreSQL: ban 15 tro len, co extension pgcrypto va
+  PHAI bat SSL (Web API luon ket noi voi SslMode=Require).
 
 Luu y: project cau hinh WindowsPackageType=None (khong dong goi MSIX),
 nen chay duoc truc tiep, khong can cai chung chi hay goi ung dung.
@@ -46,65 +62,98 @@ nen chay duoc truc tiep, khong can cai chung chi hay goi ung dung.
 
 Cau truc chinh:
   catstume/catstume.sln              Solution Visual Studio
-  catstume/catstume/catstume.csproj  Project ung dung
-  catstume/catstume/database/        schema.sql, seed.sql
+  catstume/catstume/catstume.csproj  Ung dung WinUI 3 (tang 1)
+  catstume/catstume.Api/             ASP.NET Core Web API (tang 2)
+  catstume/catstume.Core/            DTO, Enum dung chung
+  catstume/catstume.Api.Tests/       xUnit test
+  catstume/catstume/database/        schema.sql, seed.sql, migrations/
   .env.example                       File mau cau hinh ket noi
   README.md                          Gioi thieu chung
 
 ---------------------------------------------------------------------
 3. CAI DAT DATABASE
 ---------------------------------------------------------------------
-Hai script nam o catstume/catstume/database/ :
+Cac script nam o catstume/catstume/database/ :
   schema.sql  Tao 9 bang (categories, products, product_variants,
               customers, orders, order_items, stock_movements, users,
               ai_audit_logs), khoa chinh/ngoai, rang buoc CHECK/UNIQUE,
-              index, bat RLS.
+              index, bat RLS, cai extension pgcrypto.
   seed.sql    Nap du lieu demo: 5 tai khoan demo, 10 danh muc,
-              25 san pham kem bien the, 14 khach hang, 25 don hang
+              25 san pham kem 175 bien the, 14 khach hang, 25 don hang
               (du 5 trang thai, do 4 nhan vien lap), lich su kho.
+  migrations/002_final.sql
+              Chi dung de nang cap DB giai doan giua ky (7 bang, chua
+              co bang users) len cuoi ky.
 
-Neu da co san project Supabase dung chung: BO QUA buoc 3.1 - 3.3,
-xin thong tin ket noi tu truong nhom va di thang toi muc 4.
+3.1 Chon tinh huong
 
-3.1 Tao project Supabase
+  Tinh huong                          Lam gi
+  ----------------------------------  -------------------------------
+  Dung DB Supabase chung cua nhom     BO QUA muc 3, xin thong tin ket
+                                      noi tu truong nhom (kenh rieng)
+                                      roi di thang toi muc 4.
+  Tao DB moi (may cham, DB rieng)     3.2 -> schema.sql -> seed.sql
+  DB tu giai doan giua ky             migrations/002_final.sql
+                                      -> seed.sql
+  Chi muon dua du lieu demo ve        seed.sql
+  ban dau
+
+3.2 Tao project Supabase (chi khi tao DB moi)
   - Vao https://supabase.com, dang nhap (co the dung tai khoan GitHub).
   - New project -> dat ten (vi du: catstume), chon region gan Viet Nam
     (Singapore).
-  - Dat Database Password va LUU LAI NGAY (khong xem lai duoc).
+  - Dat Database Password va LUU LAI NGAY (khong xem lai duoc, chi dat
+    lai duoc).
   - Doi project tao xong (khoang 1-2 phut).
   - Khong can tao database rieng: Supabase co san database "postgres".
 
-3.2 Tao bang
-  - Supabase -> SQL Editor -> New query.
-  - Mo file catstume/catstume/database/schema.sql, sao chep TOAN BO noi
-    dung, dan vao editor, bam Run.
-  - Vao Table Editor, kiem tra du 9 bang nhu tren.
+3.3 Chay script
+  Cach A - Supabase SQL Editor (khuyen nghi)
+    1. Supabase -> SQL Editor -> New query.
+    2. Mo file catstume/catstume/database/schema.sql, sao chep TOAN BO
+       noi dung, dan vao editor, bam Run.
+    3. Vao Table Editor, kiem tra du 9 bang nhu tren.
+    4. New query moi, dan TOAN BO noi dung seed.sql, bam Run.
 
-3.3 Nap du lieu demo
-  - New query moi, dan TOAN BO noi dung seed.sql, bam Run.
-  - Script chay trong 1 transaction va tu kiem tra du lieu o cuoi; neu
-    loi thi tu rollback, khong nap do dang.
-  - Kiem tra bang cau lenh sau, ket qua dung la 10 - 25 - 14 - 25 - 5:
+  Cach B - psql (neu da cai PostgreSQL client), tai thu muc goc repo:
+      psql "host=<host> port=5432 dbname=postgres user=<user> sslmode=require" -f catstume/catstume/database/schema.sql
+      psql "host=<host> port=5432 dbname=postgres user=<user> sslmode=require" -f catstume/catstume/database/seed.sql
 
-      SELECT (SELECT COUNT(*) FROM categories) AS danh_muc,
-             (SELECT COUNT(*) FROM products)   AS san_pham,
-             (SELECT COUNT(*) FROM customers)  AS khach_hang,
-             (SELECT COUNT(*) FROM orders)     AS don_hang,
-             (SELECT COUNT(*) FROM users
+  Thu tu bat buoc: schema.sql (hoac 002_final.sql) TRUOC, seed.sql SAU.
+  Neu quen, seed.sql se bao loi "Thieu bang users hoac cot
+  orders.created_by" va khong nap gi.
+
+3.4 Kiem tra ket qua
+  seed.sql chay trong 1 transaction va tu kiem tra o cuoi (tong tien,
+  ton kho, nguoi lap don, mat khau demo). Neu sai o dau, script bao loi
+  va rollback toan bo, khong nap do dang.
+
+  Chay cau lenh sau de kiem tra:
+
+      SELECT (SELECT COUNT(*) FROM users
                WHERE username IN ('admin','manager','staff',
-                                  'staff2','warehouse')) AS tai_khoan_demo;
+                                  'staff2','warehouse')
+                 AND is_active)                      AS tai_khoan_demo,
+             (SELECT COUNT(*) FROM categories)       AS danh_muc,
+             (SELECT COUNT(*) FROM products)         AS san_pham,
+             (SELECT COUNT(*) FROM product_variants) AS bien_the,
+             (SELECT COUNT(*) FROM customers)        AS khach_hang,
+             (SELECT COUNT(*) FROM orders)           AS don_hang,
+             (SELECT COUNT(*) FROM order_items)      AS dong_don;
+
+  Ket qua dung:  5 - 10 - 25 - 175 - 14 - 25 - 50
 
   !!! CANH BAO MAT DU LIEU !!!
     - schema.sql XOA TOAN BO bang cu roi tao lai.
     - seed.sql  XOA SACH du lieu trong 7 bang nghiep vu (TRUNCATE) roi
                 nap lai; dat lai 5 tai khoan demo ve mat khau mac dinh
-                (admin/Admin@123, manager/Manager@123, staff/Staff@123,
-                staff2/Staff2@123, warehouse/Warehouse@123).
-    Chi chay tren database demo/ca nhan. Thu tu khi cai moi:
-    schema.sql truoc, seed.sql sau. DB giai doan giua ky: chay
-    migrations/002_final.sql truoc roi moi chay seed.sql.
+                (tai khoan khac giu nguyen).
+    Chi chay tren database demo/ca nhan. Tren DB chung cua nhom: chi
+    chay khi ca nhom da dong y, va KHONG chay luc co nguoi dang quay
+    video demo. Muon nap lai du lieu mau thi chi can chay seed.sql,
+    khong can chay lai schema.sql.
 
-3.4 Lay thong tin ket noi
+3.5 Lay thong tin ket noi
   - Bam nut "Connect" o dau trang project Supabase.
   - Chon "Session pooler" (host dang aws-0-...pooler.supabase.com,
     port 5432). KHONG dung "Direct connection" vi mac dinh dung IPv6,
@@ -115,12 +164,13 @@ xin thong tin ket noi tu truong nhom va di thang toi muc 4.
 ---------------------------------------------------------------------
 4. CAU HINH KET NOI (FILE .env)
 ---------------------------------------------------------------------
-Ung dung doc cau hinh tu file ".env" - KHONG ghi mat khau trong code.
+Ca Web API va ung dung WinUI doc cau hinh tu MOT file ".env" -
+KHONG ghi mat khau trong code.
 
 4.1 Tao file .env (o THU MUC GOC cua repo, ngang hang README.md):
       copy .env.example .env
 
-4.2 Mo .env va dien thong tin that (khong de dau ngoac kep thua):
+4.2 Mo .env va dien thong tin that lay o muc 3.5:
 
       DB_HOST=aws-0-xxx.pooler.supabase.com
       DB_PORT=5432
@@ -128,49 +178,96 @@ Ung dung doc cau hinh tu file ".env" - KHONG ghi mat khau trong code.
       DB_USER=postgres.xxxxxxxxxxxx
       DB_PASSWORD=mat_khau_cua_ban
       DB_TIMEOUT=5
+      JWT_SECRET_KEY=<chuoi ngau nhien, xem 4.3>
+      API_BASE_URL=http://localhost:5000/api
+      LLM_PROVIDER=mock
 
-  Bien        Bat buoc  Y nghia
-  DB_HOST     Co        Dia chi may chu database
-  DB_PORT     Khong     Cong ket noi (mac dinh 5432)
-  DB_NAME     Co        Ten database (postgres)
-  DB_USER     Co        Ten dang nhap; voi pooler phai co phan
-                        "postgres.<project-ref>"
-  DB_PASSWORD Co        Mat khau database
-  DB_TIMEOUT  Khong     Thoi gian cho ket noi, giay (mac dinh 5)
+  Bien             Bat buoc  Dung boi  Y nghia
+  DB_HOST          Co        API       Host Session pooler
+  DB_PORT          Khong     API       Cong ket noi (mac dinh 5432)
+  DB_NAME          Co        API       Ten database (postgres)
+  DB_USER          Co        API       Ten dang nhap; voi pooler phai
+                                       co phan "postgres.<project-ref>"
+  DB_PASSWORD      Co        API       Mat khau database
+  DB_TIMEOUT       Khong     API       Thoi gian cho ket noi, giay
+  JWT_SECRET_KEY   Nen co    API       Khoa ky token (muc 4.3)
+  JWT_ISSUER       Khong     API       Mac dinh CatstumeApi
+  JWT_AUDIENCE     Khong     API       Mac dinh CatstumeClient
+  JWT_EXPIRE_MINUTES Khong   API       Han token, phut (mac dinh 480)
+  API_BASE_URL     Khong     WinUI     Dia chi API
+                                       (mac dinh http://localhost:5000/api)
+  LLM_PROVIDER     Khong     API       openai-compatible (Gemini) hoac
+                                       mock (chay offline, khong can khoa)
+  LLM_API_KEY      Khi dung  API       Khoa rieng cua tung nguoi,
+                   Gemini              KHONG chia se
+  LLM_BASE_URL, LLM_MODEL, LLM_TIMEOUT_SECONDS, LLM_MAX_TOOL_ITERATIONS
+                   Khong     API       Giu nguyen nhu .env.example
 
-  Cac bien cua Web API va tro ly AI:
-  JWT_SECRET_KEY Nen co  Khoa ky token, chuoi ngau nhien >= 32 ky tu.
-                         Tao bang PowerShell:
-                         [Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))
-                         Bo trong thi API dung khoa mac dinh cong khai
-                         va in canh bao khi khoi dong.
-  API_BASE_URL   Khong   Dia chi API cho WinUI
-                         (mac dinh http://localhost:5000/api)
-  LLM_PROVIDER   Khong   openai-compatible (Gemini) hoac mock (offline)
-  LLM_API_KEY    Khi dung Gemini: khoa rieng cua tung nguoi
+4.3 Dat khoa ky JWT rieng
+  Neu thieu JWT_SECRET_KEY (hoac van de gia tri mau "replace_with_..."),
+  API dung khoa mac dinh dang nam cong khai trong ma nguon: ai co repo
+  cung tu ky duoc token Admin gia. Khi do luc khoi dong API in canh bao:
+      warn: JWT_SECRET_KEY chua duoc dat trong .env, API dang dung
+            khoa mac dinh cong khai...
+
+  Tao khoa bang PowerShell roi dan vao .env:
+      [Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))
+
+      JWT_SECRET_KEY=<chuoi vua tao>
+
+  Moi may chay API dung mot khoa rieng. Khoa khong luu trong DB nen
+  doi luc nao cung duoc: token cu het hieu luc, chi can dang nhap lai.
 
 Quy tac doc cau hinh:
   - Bien moi truong cua Windows (neu da dat) duoc UU TIEN hon .env.
   - Ung dung tim .env bat dau tu thu muc chay (bin\...\) roi di len cac
-    thu muc cha cho den khi gap. Dat .env o thu muc goc repo la du.
-  - Luon bat SSL (SslMode=Require), khong can cau hinh them.
-  - Sua .env xong phai TAT va CHAY LAI ung dung.
+    thu muc cha cho den khi gap. Dat .env o thu muc goc repo la du cho
+    ca API lan WinUI.
+  - Khong de dau ngoac kep thua, khong de khoang trang quanh dau "=".
+  - API luon bat SSL (SslMode=Require), khong can cau hinh them.
+  - Sua .env xong phai TAT va CHAY LAI API (va ung dung).
 
 !!! BAO MAT: .env chua mat khau that va da nam trong .gitignore.
-    TUYET DOI khong commit file nay len GitHub. Mat khau cua nhom nhan
-    tu truong nhom qua kenh rieng.
+    TUYET DOI khong commit file nay len GitHub, khong dan vao issue,
+    PR hay anh chup man hinh. Mat khau cua nhom nhan tu truong nhom
+    qua kenh rieng.
 
 ---------------------------------------------------------------------
-5. BIEN DICH VA CHAY
+5. CHAY WEB API, ROI CHAY UNG DUNG WINUI
 ---------------------------------------------------------------------
-Buoc 1 - Bat Web API TRUOC (ung dung WinUI chi goi API, khong noi DB):
+Buoc 1 - Bat Web API TRUOC (terminal thu nhat, tai thu muc goc repo):
       cd catstume
       dotnet run --project catstume.Api
-  Cho dong "Now listening on: http://localhost:5000", giu nguyen cua so.
-  Kiem tra: mo http://localhost:5000/api/health (Healthy) hoac
-  http://localhost:5000/swagger. Tat API bang Ctrl + C.
 
-Buoc 2 - Chay ung dung WinUI (o cua so terminal thu hai), chon mot cach:
+  Cho dong "Now listening on: http://localhost:5000". Giu nguyen cua
+  so nay trong suot luc dung ung dung; tat API bang Ctrl + C.
+  (Trong Visual Studio: chuot phai catstume.Api -> Set as Startup
+  Project, chon profile "http", nhan Ctrl + F5.)
+
+  Kiem tra API:
+    Dia chi / thao tac                         Ket qua dung
+    http://localhost:5000/api/health           {"status":"Healthy",...}
+                                               (khong can dang nhap)
+    http://localhost:5000/swagger              Trang Swagger, co nut
+                                               "Authorize"
+    Swagger: POST /api/auth/login voi          200, kem "token"
+      admin / Admin@123
+    Cung request, sai mat khau                 401
+    GET /api/customers khong gui token         401
+
+  Kiem tra nhanh bang PowerShell (o terminal khac):
+      Invoke-RestMethod http://localhost:5000/api/health
+      Invoke-RestMethod http://localhost:5000/api/auth/login -Method Post -ContentType 'application/json' -Body '{"username":"admin","password":"Admin@123"}'
+
+  Dung token trong Swagger: copy gia tri "token", bam "Authorize", dan
+  vao o Value (khong can go chu "Bearer"), bam Authorize.
+
+  Muon doi cong (vi du cong 5000 dang bi chiem):
+      dotnet run --project catstume.Api --urls http://localhost:5050
+  roi sua API_BASE_URL=http://localhost:5050/api trong .env.
+
+Buoc 2 - Chay ung dung WinUI (terminal thu hai, API van dang chay),
+chon mot cach:
 
 Cach A - Visual Studio 2022
   1. Mo catstume/catstume.sln.
@@ -178,18 +275,42 @@ Cach A - Visual Studio 2022
   3. Chon project khoi dong "catstume", cau hinh Debug (hoac Release),
      nen tang x64.
   4. Nhan F5 (Start Debugging) de bien dich va chay.
+  (Muon bat ca API lan WinUI bang mot lan F5: chuot phai Solution ->
+  Configure Startup Projects -> Multiple startup projects -> dat
+  catstume.Api va catstume deu la "Start".)
 
 Cach B - Dong lenh (PowerShell hoac CMD, tai thu muc goc repo)
   Bien dich:
-      dotnet build catstume\catstume.csproj -p:Platform=x64
+      dotnet build catstume\catstume\catstume.csproj -p:Platform=x64
 
   Chay:
-      dotnet run --project catstume\catstume.csproj -p:Platform=x64
+      dotnet run --project catstume\catstume\catstume.csproj -p:Platform=x64
   hoac chay truc tiep file da build:
       catstume\catstume\bin\x64\Debug\net8.0-windows10.0.19041.0\catstume.exe
 
-Kiem tra ket noi: mo muc "Khach hang" hoac "San pham"; neu hien danh
-sach du lieu mau (vi du 14 khach hang) la ket noi thanh cong.
+Tai khoan demo (sau khi chay seed.sql):
+  Tai khoan   Mat khau        Vai tro    Dung de demo
+  admin       Admin@123       Admin      Quan ly nguoi dung, toan quyen
+  manager     Manager@123     Manager    Bao cao toan he thong, danh
+                                         muc, san pham
+  staff       Staff@123       Sales      Chi thay don va doanh so cua
+                                         minh (9 don)
+  staff2      Staff2@123      Sales      Sales thu hai (7 don), de so
+                                         sanh voi staff
+  warehouse   Warehouse@123   Warehouse  Kho; bi chan o Khach hang /
+                                         Bao cao
+
+Kiem tra ket noi: dang nhap bang admin, mo muc "Khach hang" hoac
+"San pham"; neu hien danh sach du lieu mau (vi du 14 khach hang) la ca
+3 tang da thong suot.
+
+Chay test tu dong (KHONG can bat API, nhung can .env tro toi DB da
+seed):
+      cd catstume
+      dotnet test catstume.Api.Tests
+  Test tu khoi dong API trong bo nho, ghi vao DB trong .env roi tu don
+  du lieu test. Neu API dang chay bang "dotnet run" thi phai TAT truoc,
+  vi API giu file .dll nen build test se loi.
 
 ---------------------------------------------------------------------
 6. DONG GOI THANH TAP TIN THUC THI (.exe)
@@ -197,16 +318,15 @@ sach du lieu mau (vi du 14 khach hang) la ket noi thanh cong.
 Tao ban chay doc lap (da kem moi thu vien, may dich khong can cai .NET
 hay Windows App SDK):
 
-      dotnet publish catstume\catstume.csproj -c Release ^
+      dotnet publish catstume\catstume\catstume.csproj -c Release ^
           -p:Platform=x64 -r win-x64 --self-contained true -o publish
 
   - Ket qua nam trong thu muc "publish\", file chay: publish\catstume.exe
     (dung luong khoang 80 MB). Ban Release co bat trim/ReadyToRun nen
     thoi gian build lau hon va co the in canh bao IL2xxx (khong anh
     huong viec tao file).
-  - Khi chay ban publish, phai co file .env o CUNG thu muc voi
-    catstume.exe hoac o mot thu muc cha cua no, neu khong ung dung se
-    bao "Thieu cau hinh 'DB_HOST'".
+  - Ban publish van can Web API dang chay (muc 5, Buoc 1) va file .env
+    o CUNG thu muc voi catstume.exe hoac o mot thu muc cha cua no.
   - Muon ban x86 hoac ARM64: doi Platform va -r tuong ung
     (x86/win-x86, ARM64/win-arm64).
 
@@ -216,33 +336,47 @@ hay Windows App SDK):
 Ung dung bao khong ket noi duoc server / dang nhap khong phan hoi
     Chua bat Web API (muc 5, Buoc 1) hoac API_BASE_URL sai cong.
 
-Dang nhap tai khoan demo bi tu choi
+Dang nhap tai khoan demo bi tu choi (401)
     Tai khoan da bi doi mat khau hoac khoa: chay lai seed.sql.
+
+Tat ca request bi 401 sau khi sua .env
+    Da doi JWT_SECRET_KEY: dang nhap lai de lay token moi.
 
 Thieu cau hinh 'DB_...'
     Chua co file .env, hoac thieu bien bat buoc. Kiem tra .env nam o
     thu muc goc repo va da dien du.
 
-Khong ket noi duoc / het thoi gian cho
+API: khong ket noi duoc DB / het thoi gian cho
     Dung Session pooler thay vi Direct connection; kiem tra mang; thu
     tang DB_TIMEOUT.
 
-password authentication failed
-    Sai mat khau, hoac DB_USER thieu phan "postgres.<project-ref>".
+API: password authentication failed
+    Sai DB_PASSWORD, hoac DB_USER thieu phan "postgres.<project-ref>".
 
 Project Supabase bao "Paused"
     Goi free tu tam dung sau 7 ngay khong dung: vao dashboard Supabase,
     bam Restore.
 
-relation "..." does not exist
-    Chua chay schema.sql (hoac chay nham database).
+relation "..." does not exist (vi du relation "users")
+    Chua chay schema.sql (DB moi) hoac 002_final.sql (DB giua ky), hoac
+    chay nham database.
+
+seed.sql bao "Thieu bang users hoac cot orders.created_by"
+    Chay schema.sql (DB moi) hoac migrations/002_final.sql truoc.
 
 Danh sach trong sau khi cai
     Chua chay seed.sql, hoac chay bi loi va da rollback: chay lai va
     doc thong bao loi.
 
-Loi build: file catstume.exe dang bi khoa ("being used by another process")
-    Ung dung dang chay. Tat ung dung roi build lai.
+"Address already in use" / cong 5000 bi chiem
+    Mot API khac dang chay: tat no di, hoac chay voi --urls (muc 5).
+
+Chat AI tra 503
+    Thieu hoac sai LLM_API_KEY, hoac het quota: dat LLM_PROVIDER=mock
+    trong .env de demo offline, roi chay lai API.
+
+Loi build: file .exe/.dll dang bi khoa ("being used by another process")
+    Ung dung hoac API dang chay. Tat no roi build (hoac dotnet test) lai.
 
 Loi build lien quan Windows App SDK / NuGet
     Kiem tra Internet, chay lai "dotnet restore catstume\catstume.sln"

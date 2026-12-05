@@ -313,22 +313,39 @@ seed):
   vi API giu file .dll nen build test se loi.
 
 ---------------------------------------------------------------------
-6. DONG GOI THANH TAP TIN THUC THI (.exe)
+6. DONG GOI THANH BAN PHAT HANH SELF-CONTAINED (.exe)
 ---------------------------------------------------------------------
-Tao ban chay doc lap (da kem moi thu vien, may dich khong can cai .NET
-hay Windows App SDK):
+He thong gom 2 phan (Web API + WinUI App). De tao ban chay doc lap
+(may dich khong can cai .NET SDK hay Windows App SDK):
 
+Cach A - Dung script tu dong (khuyen nghi, PowerShell tai thu muc goc):
+      .\scripts\publish-release.ps1
+
+  Ket qua nam trong thu muc "release\":
+    release\api\catstume.Api.exe   Web API Server (self-contained)
+    release\app\catstume.exe       Ung dung WinUI 3 (self-contained)
+    release\run-catstume.bat       Bat API truoc roi mo WinUI App
+    release\.env.example           Mau cau hinh ket noi
+
+  Cach chay ban dong goi:
+    1. Sao chep "release\.env.example" thanh "release\.env" va dien
+       DB_HOST, DB_USER, DB_PASSWORD (va LLM_API_KEY neu dung AI that).
+    2. Chay "release\run-catstume.bat".
+    (Khong nen kem file .env that khi chia se hay nop bai.)
+
+Cach B - Dong goi thu cong tung project:
+      dotnet publish catstume\catstume.Api\catstume.Api.csproj ^
+          -c Release -r win-x64 --self-contained true -o release\api
       dotnet publish catstume\catstume\catstume.csproj -c Release ^
-          -p:Platform=x64 -r win-x64 --self-contained true -o publish
+          -p:Platform=x64 -r win-x64 --self-contained true -o release\app
 
-  - Ket qua nam trong thu muc "publish\", file chay: publish\catstume.exe
-    (dung luong khoang 80 MB). Ban Release co bat trim/ReadyToRun nen
-    thoi gian build lau hon va co the in canh bao IL2xxx (khong anh
-    huong viec tao file).
-  - Ban publish van can Web API dang chay (muc 5, Buoc 1) va file .env
-    o CUNG thu muc voi catstume.exe hoac o mot thu muc cha cua no.
-  - Muon ban x86 hoac ARM64: doi Platform va -r tuong ung
-    (x86/win-x86, ARM64/win-arm64).
+  - Ban WinUI Release co bat trim/ReadyToRun nen thoi gian build lau
+    hon va co the in canh bao IL2xxx (khong anh huong viec tao file).
+  - Ca catstume.Api.exe va catstume.exe deu tu tim file ".env" tu thu
+    muc chay di nguoc len thu muc cha (dat ".env" o "release\" la du
+    cho ca hai).
+  - Muon ban x86 hoac ARM64: truyen "-Runtime win-x86" hoac "win-arm64"
+    cho script, hoac doi Platform va -r tuong ung.
 
 ---------------------------------------------------------------------
 7. LOI THUONG GAP
